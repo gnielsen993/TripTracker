@@ -63,9 +63,19 @@ MVP should prove one loop, not the whole vision.
   and SwiftData needs.
 
 ### Design system
-- Add local package dependency on `../DesignKit` early.
-- Use DesignKit for tokens and common cards/buttons/chrome.
-- Do not hard-code final UI colors or spacing.
+- **No** dependency on shared `../DesignKit` package. TripTracker is a
+  social hybrid and needs a clean, branded look distinct from the rest
+  of the ecosystem.
+- Build a local `TripTracker/Theme/` module: `Theme` struct (colors,
+  typography, spacing, radii, motion), `ThemePreset` enum, `PresetTheme`
+  anchors, `ThemeMode` (system/light/dark), `ThemeManager` (`@Observable`,
+  `@AppStorage` backed), Settings picker.
+- Adventure palette presets: **Forest, Navy, Sand, Sage, Stone, Dusk**.
+  Each ships light + dark anchor colors. Borrow palette ideas from
+  DesignKit but keep values local.
+- Mode handling: system default + manual light/dark override stored
+  per-user via `@AppStorage`.
+- Do not hard-code final UI colors or spacing in app screens.
 
 ### Data/storage
 - CloudKit + Sign in with Apple should be foundation-level, not a late sync bolt-on.

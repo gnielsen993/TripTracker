@@ -26,8 +26,13 @@ Initial direction from planning docs:
 - tracking should motivate without turning the app into a fitness or
   achievement app first
 
+TripTracker is a **social hybrid**, not a pure personal database. The
+saved-place loop is the foundation, but a sharing dimension raises the
+visual bar above generic ecosystem chrome.
+
 Sister projects / shared ecosystem:
-DesignKit · FitnessTracker / Stack · GameKit / GameDrawer.
+FitnessTracker / Stack · GameKit / GameDrawer. (DesignKit lives in the
+ecosystem but TripTracker does **not** depend on it — local theme only.)
 
 ---
 
@@ -46,7 +51,7 @@ changes.
 | Bundle ID | `lauterstar.TripTracker` locked as generic internal ID | 2026-05-12 |
 | Target iOS | 26.x floor for now | 2026-05-12 |
 | Swift / UI | SwiftUI, generated Swift 5 project; decide Swift 6 before implementation | 2026-05-12 |
-| Design system | Use shared DesignKit by default | 2026-05-12 |
+| Design system | Local app-owned theme (tokens + presets + picker). Adventure palettes (Forest, Navy, Sand, Sage, Stone, Dusk). System + manual light/dark. Do **not** depend on shared `../DesignKit`. | 2026-05-14 |
 | Persistence direction | CloudKit/SIWA-first; local cache only for user-owned data | 2026-05-12 |
 
 ---
@@ -100,7 +105,8 @@ answering from memory.
 - Free collection is important. Put paid value around advanced import,
   route optimization, feasibility checks, trip export, collaboration,
   and refinement.
-- Avoid scope creep into social network, fitness tracker, or full CRM.
+- Sharing/social hybrid is in scope, but avoid scope creep into a full
+  social network/feed, fitness tracker, or full CRM.
 
 ### Privacy / safety
 - Treat location history, saved places, trip dates, photos, and notes as
@@ -112,8 +118,17 @@ answering from memory.
 - Never commit API keys, service plist secrets, or private credentials.
 
 ### Design
-- Use DesignKit semantic tokens for colors, typography, spacing, radii,
-  motion, and reusable components.
+- Local app-owned theme system at `TripTracker/Theme/`. **Do not** add
+  `../DesignKit` as a Swift package dependency — TripTracker is a social
+  hybrid and needs a clean, branded look distinct from the ecosystem
+  shell.
+- Theme module shape: `Theme` struct (colors, typography, spacing, radii,
+  motion), `ThemePreset` enum, `ThemeManager` (`@Observable`,
+  `@AppStorage`-backed), Settings picker.
+- Adventure palette presets: Forest, Navy, Sand, Sage, Stone, Dusk. Each
+  preset ships light + dark anchor colors. Palette ideas can be borrowed
+  from DesignKit, but values live here.
+- Mode handling: system default + manual light/dark override stored per-user.
 - No hard-coded UI colors/radii/spacing in app screens unless they are
   temporary prototypes clearly marked and removed before release.
 - Respect accessibility: Dynamic Type, Reduce Motion, contrast, and
@@ -138,6 +153,7 @@ TripTracker/
     Planner/        trip builder and itinerary views
     Tracking/       visited/completed record layer
     Settings/       privacy, sync, export/import, about
+  Theme/            local theme: tokens, presets, ThemeManager, picker
   Resources/        assets, localization
 docs/
   App-Triage.md     current product/architecture decisions
