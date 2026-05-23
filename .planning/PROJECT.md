@@ -70,6 +70,16 @@ When you're planning a trip to a specific region, instantly see only your saved 
 - **Duplicate pain**: Saving the same waterfall 10 times from different TikToks without realizing it — deduplication by proximity is a real product need
 - **Google Maps migration**: User has existing Google Maps pins they'd want to bring over
 
+## Design Direction
+
+UI inspiration: `UiInspo/` (AllTrails iOS 26, Flighty iOS 12, Tesla iOS 9)
+
+- **Full-bleed hero + bottom sheet**: Map or globe fills the screen; a sheet slides up over it with content. Never navigate away from the map unless necessary. This is the primary UI pattern across all three reference apps.
+- **Map as primary surface** (AllTrails): Pins fill the screen; horizontal scrollable filter chips float on top; results appear in a bottom sheet peek. No separate "list view" navigation — the sheet IS the list.
+- **Globe/map as emotional hero** (Flighty): The adventure tracking screen should be a full-screen visited-countries fill map (globe or flat), not a small dashboard widget. The "wow" moment is seeing where you've been rendered dramatically — sheet slides up for stats and checklists.
+- **Dark, premium, confident** (Tesla + Flighty): The dark adventure palettes (Stone, Dusk, Navy) are the right direction. UI doesn't over-explain. Status and data are presented cleanly.
+- **Minimal floating controls**: A few purposeful floating buttons (layers, filter, location) — not a cluttered toolbar.
+
 ## Constraints
 
 - **Tech / Stack**: SwiftUI, Swift 6, iOS 26.x floor — no exceptions without explicit decision
