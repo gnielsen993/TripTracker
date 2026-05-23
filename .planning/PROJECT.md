@@ -81,6 +81,7 @@ When you're planning a trip to a specific region, instantly see only your saved 
 - **Product / Monetization**: Free to collect, paid to optimize — capture and basic map/list are always free; AI import, route optimization, export, group planning are paid value
 - **Privacy**: Ask for location only when the user clearly benefits (nearby mode, local planning); never upload personal place data to AI without explicit disclosure
 - **Privacy**: No API keys or secrets committed to the repo
+- **Testing**: TDD — write tests as features are built, not after; unit tests for pure logic, persistence round-trips, import parsing, and feasibility; service wrappers must be mockable
 
 ## Key Decisions
 
