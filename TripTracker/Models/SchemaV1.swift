@@ -26,9 +26,15 @@ extension SchemaV1 {
         // CRITICAL: @Attribute(.unique) REMOVED — incompatible with CloudKit.
         // ModelContainer refuses to load with cloudKitDatabase: .automatic if present.
         // Deduplication handled at the application layer before insert (Phase 2 save flow).
-        var id: UUID
-        var name: String
-        var typeRaw: String
+        //
+        // Property-level default values are REQUIRED for CloudKit integration.
+        // CloudKit requires all non-optional attributes to have a default value at the
+        // property level (not just in init parameters). Without these defaults,
+        // ModelContainer fails to load even with isStoredInMemoryOnly: true when the
+        // app binary has iCloud CloudKit entitlements.
+        var id: UUID = UUID()
+        var name: String = ""
+        var typeRaw: String = "other"       // PlaceType.other
         var latitude: Double?
         var longitude: Double?
         var address: String?
@@ -36,12 +42,12 @@ extension SchemaV1 {
         var region: String?
         var country: String?
         var sourceURL: URL?
-        var sourceKindRaw: String
-        var notes: String
-        var priorityRaw: String
-        var statusRaw: String
-        var createdAt: Date
-        var updatedAt: Date
+        var sourceKindRaw: String = "manual"  // PlaceSourceKind.manual
+        var notes: String = ""
+        var priorityRaw: String = "normal"    // PlacePriority.normal
+        var statusRaw: String = "saved"       // PlaceStatus.saved
+        var createdAt: Date = Date.distantPast
+        var updatedAt: Date = Date.distantPast
         var visitedAt: Date?
 
         init(
