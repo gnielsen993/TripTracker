@@ -393,7 +393,7 @@ final class SyncStatusManager {
 
 // In banner "Sign In" button or Settings:
 SignInWithAppleButton(.signIn) { request in
-    request.requestedScopes = [.fullName, .email]  // only sent on first auth
+    request.requestedScopes = []  // D-01: no email/name requested — CloudKit private DB provides identity isolation
 } onCompletion: { result in
     switch result {
     case .success(let auth):
@@ -609,22 +609,25 @@ let state = try await provider.credentialState(forUserID: storedUserID)
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **CKAccountStatus async/await API surface**
    - What we know: `CKContainer.accountStatus(_:)` callback form is confirmed. Swift concurrency async overload should exist.
    - What's unclear: The exact async signature (`func accountStatus() async throws -> CKAccountStatus`) was not verified against official docs in this session.
    - Recommendation: When implementing, check Swift docs or use `withCheckedThrowingContinuation` to wrap the callback form if the async overload is absent.
+   - RESOLVED: Plan 01-04 T1 adopts `withCheckedThrowingContinuation` fallback pattern — works regardless of whether async overload exists.
 
 2. **@Attribute(.unique) removal — deduplication strategy for SavedPlace**
    - What we know: The attribute must be removed for CloudKit. The UUID `id` field is kept.
    - What's unclear: How aggressively Phase 1 should implement app-layer deduplication. Phase 1 only adds one place at a time (no import pipeline yet), so the risk of duplicates is low.
    - Recommendation: Phase 1 removes `@Attribute(.unique)` from the schema definition and documents the intent; application-layer deduplication (fetch by UUID before insert) can be added in Phase 2 when the save flow is built.
+   - RESOLVED: Plan 01-02 T1 removes `@Attribute(.unique)` from `SchemaV1.SavedPlace`; app-layer deduplication deferred to Phase 2 save flow.
 
 3. **SyncStatusManager: where to observe the .synced → nil transition**
    - What we know: D-05 says the "Synced" banner auto-dismisses. This requires a `Task.sleep` or `withAnimation` + `DispatchQueue.main.asyncAfter`.
    - What's unclear: Whether `Task.sleep(for:)` inside an `@Observable @MainActor` class is the right pattern or whether a timer is cleaner.
    - Recommendation: `Task.sleep(for: .seconds(2))` inside an `async` method on the `@MainActor` class is idiomatic Swift 6. Use that approach.
+   - RESOLVED: Plan 01-04 T1 uses `Task.sleep(for: .seconds(2))` inside `checkAccountStatus()` on the `@MainActor` class.
 
 ---
 

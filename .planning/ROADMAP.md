@@ -35,11 +35,24 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans:** 5 plans
 
 Plans:
+
+**Wave 1**
 - [ ] 01-01-PLAN.md — TDD RED: Write failing test suite (SchemaV1Tests, SyncStatusManagerTests, SIWAFlowTests, 3 mocks)
+
+**Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 01-02-PLAN.md — SchemaV1 VersionedSchema + CloudKit ModelContainer + SWIFT_STRICT_CONCURRENCY
 - [ ] 01-03-PLAN.md — Sendable service protocol stubs (PlaceLookupService, ImportService, PlannerEngine)
+
+**Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 01-04-PLAN.md — SyncStatusManager + SyncStatus enum (CKAccountChanged observation, appleUserID storage)
+
+**Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 01-05-PLAN.md — SIWA wiring: SyncStatusBanner overlay + TripTrackerApp injection + SettingsView Account section
+
+**Cross-cutting constraints:**
+- `@Attribute(.unique)` absent from `SchemaV1.SavedPlace` (CloudKit incompatible — enforced in 01-02)
+- Mock implementations confined to `TripTrackerTests/` only — never in production target (enforced in 01-01, 01-03)
+- `SWIFT_STRICT_CONCURRENCY = complete` added as explicit build setting (enforced in 01-02)
 
 ### Phase 2: Core Save Loop
 **Goal:** Users can save places manually, browse them on a full-bleed map with geographic and type filters, view them in a list, and control their theme — the central product interaction is end-to-end.
