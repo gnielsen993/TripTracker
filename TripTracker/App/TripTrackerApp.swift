@@ -10,12 +10,25 @@ import SwiftData
 struct TripTrackerApp: App {
     @State private var themeManager = ThemeManager()
 
+    let container: ModelContainer = {
+        let schema = Schema(SchemaV1.models)
+        let config = ModelConfiguration(
+            schema: schema,
+            cloudKitDatabase: .automatic
+        )
+        do {
+            return try ModelContainer(for: schema, configurations: [config])
+        } catch {
+            fatalError("Failed to create ModelContainer: \(error)")
+        }
+    }()
+
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(themeManager)
                 .preferredColorScheme(themeManager.mode.preferredColorScheme)
         }
-        .modelContainer(for: SavedPlace.self)
+        .modelContainer(container)
     }
 }
