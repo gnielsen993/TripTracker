@@ -32,7 +32,14 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. CloudKit sync is observed working across two simulators running the same Apple ID — a place saved on one appears on the other.
   4. App degrades gracefully when iCloud is unavailable: data is retained locally, a non-blocking notice appears, and sync resumes automatically when iCloud comes back.
   5. `PlaceLookupService`, `ImportService`, and `PlannerEngine` are defined as `Sendable` protocols; mock implementations compile and are wired to unit test targets.
-**Plans:** TBD
+**Plans:** 5 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — TDD RED: Write failing test suite (SchemaV1Tests, SyncStatusManagerTests, SIWAFlowTests, 3 mocks)
+- [ ] 01-02-PLAN.md — SchemaV1 VersionedSchema + CloudKit ModelContainer + SWIFT_STRICT_CONCURRENCY
+- [ ] 01-03-PLAN.md — Sendable service protocol stubs (PlaceLookupService, ImportService, PlannerEngine)
+- [ ] 01-04-PLAN.md — SyncStatusManager + SyncStatus enum (CKAccountChanged observation, appleUserID storage)
+- [ ] 01-05-PLAN.md — SIWA wiring: SyncStatusBanner overlay + TripTrackerApp injection + SettingsView Account section
 
 ### Phase 2: Core Save Loop
 **Goal:** Users can save places manually, browse them on a full-bleed map with geographic and type filters, view them in a list, and control their theme — the central product interaction is end-to-end.
@@ -110,7 +117,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/TBD | Not started | - |
+| 1. Foundation | 0/5 | Not started | - |
 | 2. Core Save Loop | 0/TBD | Not started | - |
 | 3. Adventure Tracking | 0/TBD | Not started | - |
 | 4. Import & Capture | 0/TBD | Not started | - |
