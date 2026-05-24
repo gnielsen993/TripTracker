@@ -32,12 +32,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. CloudKit sync is observed working across two simulators running the same Apple ID — a place saved on one appears on the other.
   4. App degrades gracefully when iCloud is unavailable: data is retained locally, a non-blocking notice appears, and sync resumes automatically when iCloud comes back.
   5. `PlaceLookupService`, `ImportService`, and `PlannerEngine` are defined as `Sendable` protocols; mock implementations compile and are wired to unit test targets.
-**Plans:** 5 plans
+**Plans:** 1/5 plans executed
 
 Plans:
 
 **Wave 1**
-- [ ] 01-01-PLAN.md — TDD RED: Write failing test suite (SchemaV1Tests, SyncStatusManagerTests, SIWAFlowTests, 3 mocks)
+- [x] 01-01-PLAN.md — TDD RED: Write failing test suite (SchemaV1Tests, SyncStatusManagerTests, SIWAFlowTests, 3 mocks)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 01-02-PLAN.md — SchemaV1 VersionedSchema + CloudKit ModelContainer + SWIFT_STRICT_CONCURRENCY
@@ -130,7 +130,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 0/5 | Not started | - |
+| 1. Foundation | 1/5 | In Progress|  |
 | 2. Core Save Loop | 0/TBD | Not started | - |
 | 3. Adventure Tracking | 0/TBD | Not started | - |
 | 4. Import & Capture | 0/TBD | Not started | - |
