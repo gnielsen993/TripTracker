@@ -5,10 +5,12 @@
 
 import SwiftUI
 import SwiftData
+import AuthenticationServices
 
 @main
 struct TripTrackerApp: App {
     @State private var themeManager = ThemeManager()
+    @State private var syncStatusManager = SyncStatusManager()
 
     let container: ModelContainer = {
         let schema = Schema(SchemaV1.models)
@@ -51,8 +53,35 @@ struct TripTrackerApp: App {
         WindowGroup {
             RootView()
                 .environment(themeManager)
+                .environment(syncStatusManager)
                 .preferredColorScheme(themeManager.mode.preferredColorScheme)
+                .task {
+                    // On launch, validate any stored Apple User ID. If the credential
+                    // was revoked or removed, clear the stored ID so the sign-in banner
+                    // appears correctly (T-05-02).
+                    if let userID = syncStatusManager.appleUserID {
+                        await checkSIWACredential(userID: userID)
+                    }
+                }
         }
         .modelContainer(container)
+    }
+
+    // MARK: - SIWA Credential Validation
+
+    /// Checks the stored Apple User ID against the system credential state on every launch.
+    /// Clears appleUserID if the authorization has been revoked or the credential is not found.
+    /// Satisfies T-05-02: on-launch credential state check invalidation.
+    private func checkSIWACredential(userID: String) async {
+        let provider = ASAuthorizationAppleIDProvider()
+        let state = try? await provider.credentialState(forUserID: userID)
+        switch state {
+        case .authorized:
+            break  // Credential still valid — no action needed.
+        case .revoked, .notFound:
+            syncStatusManager.appleUserID = nil
+        default:
+            break  // .couldNotDetermine or unknown — leave stored ID unchanged.
+        }
     }
 }
