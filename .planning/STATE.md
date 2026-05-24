@@ -1,0 +1,74 @@
+# Project State
+
+## Project Reference
+
+See: .planning/PROJECT.md (updated 2026-05-23)
+
+**Core value:** When you're planning a trip to a specific region, instantly see only your saved places there — not your entire bucket list mixed together.
+**Current focus:** Phase 1 — Foundation
+
+## Current Position
+
+Phase: 1 of 6 (Foundation)
+Plan: 0 of TBD in current phase
+Status: Ready to plan
+Last activity: 2026-05-23 — Roadmap created; Phase 1 ready for planning
+
+Progress: [░░░░░░░░░░] 0%
+
+## Performance Metrics
+
+**Velocity:**
+- Total plans completed: 0
+- Average duration: —
+- Total execution time: —
+
+**By Phase:**
+
+| Phase | Plans | Total | Avg/Plan |
+|-------|-------|-------|----------|
+| — | — | — | — |
+
+**Recent Trend:**
+- Last 5 plans: —
+- Trend: —
+
+*Updated after each plan completion*
+
+## Accumulated Context
+
+### Decisions
+
+Decisions are logged in PROJECT.md Key Decisions table.
+Recent decisions affecting current work:
+
+- Phase 0: Local theme system (ThemePreset, ThemeManager, 6 adventure palettes) shipped — do not re-implement.
+- Phase 0: SavedPlace SwiftData model, SIWA + CloudKit entitlements, Swift 6 / iOS 26.x target, 5-tab shell shipped — these are the starting point for Phase 1.
+- Phase 1: `VersionedSchema` must wrap all models before any CloudKit sync reaches a real device — schema field names are permanent once synced.
+- Phase 1: `SWIFT_STRICT_CONCURRENCY = complete` from day one; use `@ModelActor` for all background contexts; never use `.deleteRule: .deny` with CloudKit.
+- Phase 2: Use `Marker` (system-drawn) not custom SwiftUI `Annotation` for all pins — mandatory for 500+ pin performance.
+- Phase 3: `TrackingMapView` is always a separate full-screen view from the places pin map — never composite polygon fills onto the places map.
+- Phase 4: Share Extension is a thin trigger only — writes URL to App Group `UserDefaults`; main app does all heavy processing.
+- Phase 6: CloudKit Dev → Prod container promotion is a hard gate; records do not transfer; must be done manually before any App Store submission.
+
+### Pending Todos
+
+None yet.
+
+### Blockers/Concerns
+
+- Open question (Phase 2): Does iOS 26 beta add SwiftUI Map native clustering? Check SDK release notes at implementation time.
+- Open question (Phase 4): Does TikTok serve useful Open Graph data to `LPMetadataProvider`? Requires empirical test with real TikTok URLs on device.
+- Open question (Phase 3): NPS API rate limits without a key — test before building parks feature.
+
+## Deferred Items
+
+| Category | Item | Status | Deferred At |
+|----------|------|--------|-------------|
+| *(none)* | | | |
+
+## Session Continuity
+
+Last session: 2026-05-23
+Stopped at: Roadmap created — 46 v1 requirements mapped across 6 phases, STATE.md initialized, REQUIREMENTS.md traceability updated.
+Resume file: None

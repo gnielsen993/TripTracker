@@ -1,0 +1,118 @@
+# Roadmap: TripTracker
+
+## Overview
+
+TripTracker is built in six phases that progress from a safe, versioned foundation through the core save-and-browse loop, a dramatic adventure tracking hero screen, an on-device URL import pipeline, a deterministic trip planner, and a pre-launch production promotion gate. Every phase delivers a coherent, independently verifiable capability; no phase leaves the user with a half-working feature.
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3): Planned milestone work
+- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+
+Decimal phases appear between their surrounding integers in numeric order.
+
+- [ ] **Phase 1: Foundation** - VersionedSchema, strict concurrency, CloudKit/SIWA wired, service protocols
+- [ ] **Phase 2: Core Save Loop** - Manual place save, full-bleed map, geographic filter, list view, theme picker
+- [ ] **Phase 3: Adventure Tracking** - Mark visited, Flighty-style fill map, national parks, trails, stats dashboard
+- [ ] **Phase 4: Import & Capture** - Share sheet extension, on-device extraction pipeline, KMZ/KML import
+- [ ] **Phase 5: Trip Planning** - Day trip generator, multi-day builder, feasibility engine, map export
+- [ ] **Phase 6: Pre-Launch Polish** - JSON backup, CloudKit production promotion gate, 2-device sync, performance
+
+## Phase Details
+
+### Phase 1: Foundation
+**Goal:** Schema is versioned and locked, strict concurrency is enforced, CloudKit and SIWA are wired, and all service boundaries are defined as mockable protocols — everything downstream can be built without revisiting the foundation.
+**Mode:** mvp
+**Depends on:** Nothing (first phase)
+**Requirements:** FOUND-01, FOUND-02, FOUND-03, FOUND-04, FOUND-05
+**Success Criteria:**
+  1. `VersionedSchema` wraps all SwiftData models and the app compiles with `SWIFT_STRICT_CONCURRENCY = complete` — no suppression pragmas.
+  2. A user can tap "Sign in with Apple" and the app stores their identity in the CloudKit private database; sign-out returns the app to a local-only state with no data loss.
+  3. CloudKit sync is observed working across two simulators running the same Apple ID — a place saved on one appears on the other.
+  4. App degrades gracefully when iCloud is unavailable: data is retained locally, a non-blocking notice appears, and sync resumes automatically when iCloud comes back.
+  5. `PlaceLookupService`, `ImportService`, and `PlannerEngine` are defined as `Sendable` protocols; mock implementations compile and are wired to unit test targets.
+**Plans:** TBD
+
+### Phase 2: Core Save Loop
+**Goal:** Users can save places manually, browse them on a full-bleed map with geographic and type filters, view them in a list, and control their theme — the central product interaction is end-to-end.
+**Mode:** mvp
+**Depends on:** Phase 1
+**Requirements:** PLACE-01, PLACE-02, PLACE-03, PLACE-04, PLACE-05, PLACE-06, PLACE-07, MAP-01, MAP-02, MAP-03, MAP-04, MAP-05, MAP-06, MAP-07, MAP-08, SETT-01, SETT-04, SETT-05
+**Success Criteria:**
+  1. User can open the app, tap "Add Place," fill in name, coordinates, type, priority, source URL, and notes, and see the new pin appear on the map immediately — the entire save flow takes under 5 taps.
+  2. Zooming the map to Southern Utah shows only Southern Utah pins; zooming out reveals all pins — the geographic filter is the primary interaction and feels instant.
+  3. Horizontal type-chip filter and priority/visited toggle work on both the map and the list view simultaneously — changing a filter on the map reflects in the list without navigation.
+  4. Want-to-go and visited pins are visually distinct using `Marker` (system-drawn); tapping a pin shows a peek card; tapping the card opens full place detail — no custom SwiftUI `Annotation` is used for regular pins.
+  5. When saving a place within ~500m of an existing pin the app surfaces a "possible duplicate" prompt before saving — user can dismiss and save anyway.
+  6. The Settings theme picker lets the user select any of the six adventure presets (Forest, Navy, Sand, Sage, Stone, Dusk) and toggle system/light/dark mode; the app re-themes without restart; location permission is requested with the mandated copy and never asks for always-on background location.
+**Plans:** TBD
+**UI hint:** yes
+
+### Phase 3: Adventure Tracking
+**Goal:** Users have a dramatic full-screen hero experience showing where they have been — state/country fill map, national parks checklist, trail completions, and personal stats — completely separate from the places pin map.
+**Mode:** mvp
+**Depends on:** Phase 2
+**Requirements:** TRACK-01, TRACK-02, TRACK-03, TRACK-04, TRACK-05, TRACK-06, TRACK-07, TRACK-08
+**Success Criteria:**
+  1. User can mark any saved place as visited (with date) from the place detail screen; visited pins immediately render with a distinct visual state on the places map (TRACK-01, TRACK-02).
+  2. The Tracking tab opens a separate full-screen `TrackingMapView` — a Flighty-style fill map where visited states and countries are rendered as colored polygons from bundled GeoJSON via `MapPolygon`; the places pin map is never composited onto this view (TRACK-03, TRACK-04, TRACK-08).
+  3. User can browse a national parks list, tap to mark a park visited, and see visited parks distinguished from unvisited in the list and on the tracking map (TRACK-05).
+  4. User can browse a trails/hikes list and mark individual trails as completed (TRACK-06).
+  5. The stats dashboard shows accurate totals for places visited, states, countries, national parks, and trails — numbers update immediately after any mark-visited action (TRACK-07).
+**Plans:** TBD
+**UI hint:** yes
+
+### Phase 4: Import & Capture
+**Goal:** Users can share any TikTok, Instagram, or website URL to TripTracker via the iOS share sheet and have a candidate place extracted on-device with confidence scoring and mandatory confirmation before saving; Google Maps KMZ/KML files can also be imported in bulk.
+**Mode:** mvp
+**Depends on:** Phase 2
+**Requirements:** IMPORT-01, IMPORT-02, IMPORT-03, IMPORT-04, IMPORT-05, IMPORT-06, IMPORT-07
+**Success Criteria:**
+  1. The Share Extension appears in the iOS share sheet for any URL; it writes only the URL to the App Group shared container and exits — all extraction processing happens in the main app, not the extension process (IMPORT-05).
+  2. The main app's import pipeline (`LPMetadataProvider` → `NLTagger` → `MKLocalSearch`) extracts a candidate place name and coordinates from a shared TikTok URL and displays a high/medium/low confidence badge alongside the candidate (IMPORT-02, IMPORT-03).
+  3. User must explicitly confirm or correct the extracted place name and map pin location before it is saved — the app never silently saves an auto-extracted location (IMPORT-04).
+  4. A Google Maps KMZ or KML file can be opened in TripTracker via Files or the share sheet; the app parses placemarks and presents them for bulk review before saving (IMPORT-06).
+  5. During any import flow (URL or KMZ/KML), the app detects places within ~500m of existing pins and surfaces a duplicate warning for each before saving (IMPORT-07).
+**Plans:** TBD
+
+### Phase 5: Trip Planning
+**Goal:** Users can generate day trips and multi-day itineraries from their saved places, receive honest feasibility feedback, edit stops manually, export routes to Apple Maps or Google Maps, and mark trips complete to update visited status.
+**Mode:** mvp
+**Depends on:** Phase 2
+**Requirements:** PLAN-01, PLAN-02, PLAN-03, PLAN-04, PLAN-05, PLAN-06
+**Success Criteria:**
+  1. User can open the Planner, set a starting point and radius, and receive a ranked list of nearby saved places assembled into a same-day itinerary with estimated drive times between stops (PLAN-01).
+  2. User can build a multi-day trip by selecting a region, number of days, and must-include pins; the planner groups remaining saved places into days by geography and returns a draft itinerary (PLAN-02).
+  3. The planner flags days with excessive driving (configurable threshold), overpacked stops, or obvious backtracking — warnings appear inline before the user commits to the plan (PLAN-03).
+  4. User can drag to reorder stops, add a saved place not in the draft, or remove a stop — the itinerary recalculates drive times after each manual edit (PLAN-04).
+  5. User can export the trip as a destinations list to Apple Maps or Google Maps — tapping the export opens the selected map app with all stops loaded as a route (PLAN-05).
+  6. User can tap "Mark Trip Complete"; all saved places in the itinerary have their visited status updated with the trip's end date (PLAN-06).
+**Plans:** TBD
+
+### Phase 6: Pre-Launch Polish
+**Goal:** A JSON backup round-trip is verified, the CloudKit container is promoted from development to production (mandatory gate — records do not transfer), a 2-device sync test passes, performance holds at 500+ pins, and the build is App Review ready.
+**Mode:** mvp
+**Depends on:** Phase 5
+**Requirements:** SETT-02, SETT-03
+**Success Criteria:**
+  1. User can export all saved places from Settings as a JSON file with a `schemaVersion` field; the exported file can be re-imported into a fresh app install and all places are restored with no data loss or schema errors (SETT-02, SETT-03).
+  2. CloudKit container is manually promoted from development to production in the CloudKit Dashboard before any App Store submission — this is a hard gate; no TestFlight build is submitted without this step verified and documented.
+  3. A 2-device iCloud sync test passes: a place saved on Device A appears on Device B within 30 seconds on a stable Wi-Fi connection; edits and deletions propagate correctly in both directions.
+  4. The places map renders and scrolls at 60fps with 500+ pins using `Marker`-only rendering; no visible jank on a 3-year-old device.
+  5. App passes an internal App Review pre-flight: privacy manifest is present, location permission strings match the mandated copy, no private API usage, share extension is within App Review guidelines for thin triggers.
+**Plans:** TBD
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Foundation | 0/TBD | Not started | - |
+| 2. Core Save Loop | 0/TBD | Not started | - |
+| 3. Adventure Tracking | 0/TBD | Not started | - |
+| 4. Import & Capture | 0/TBD | Not started | - |
+| 5. Trip Planning | 0/TBD | Not started | - |
+| 6. Pre-Launch Polish | 0/TBD | Not started | - |

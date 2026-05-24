@@ -121,23 +121,62 @@
 
 ## Traceability
 
-*Populated during roadmap creation.*
-
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FOUND-01–05 | Phase 1 | Pending |
-| PLACE-01–07 | Phase 2 | Pending |
-| MAP-01–08 | Phase 2 | Pending |
-| TRACK-01–08 | Phase 3 | Pending |
-| IMPORT-01–07 | Phase 4 | Pending |
-| PLAN-01–06 | Phase 5 | Pending |
-| SETT-01–05 | Phase 2–5 | Pending |
+| FOUND-01 | Phase 1 | Pending |
+| FOUND-02 | Phase 1 | Pending |
+| FOUND-03 | Phase 1 | Pending |
+| FOUND-04 | Phase 1 | Pending |
+| FOUND-05 | Phase 1 | Pending |
+| PLACE-01 | Phase 2 | Pending |
+| PLACE-02 | Phase 2 | Pending |
+| PLACE-03 | Phase 2 | Pending |
+| PLACE-04 | Phase 2 | Pending |
+| PLACE-05 | Phase 2 | Pending |
+| PLACE-06 | Phase 2 | Pending |
+| PLACE-07 | Phase 2 | Pending |
+| MAP-01 | Phase 2 | Pending |
+| MAP-02 | Phase 2 | Pending |
+| MAP-03 | Phase 2 | Pending |
+| MAP-04 | Phase 2 | Pending |
+| MAP-05 | Phase 2 | Pending |
+| MAP-06 | Phase 2 | Pending |
+| MAP-07 | Phase 2 | Pending |
+| MAP-08 | Phase 2 | Pending |
+| SETT-01 | Phase 2 | Pending |
+| SETT-04 | Phase 2 | Pending |
+| SETT-05 | Phase 2 | Pending |
+| TRACK-01 | Phase 3 | Pending |
+| TRACK-02 | Phase 3 | Pending |
+| TRACK-03 | Phase 3 | Pending |
+| TRACK-04 | Phase 3 | Pending |
+| TRACK-05 | Phase 3 | Pending |
+| TRACK-06 | Phase 3 | Pending |
+| TRACK-07 | Phase 3 | Pending |
+| TRACK-08 | Phase 3 | Pending |
+| IMPORT-01 | Phase 4 | Pending |
+| IMPORT-02 | Phase 4 | Pending |
+| IMPORT-03 | Phase 4 | Pending |
+| IMPORT-04 | Phase 4 | Pending |
+| IMPORT-05 | Phase 4 | Pending |
+| IMPORT-06 | Phase 4 | Pending |
+| IMPORT-07 | Phase 4 | Pending |
+| PLAN-01 | Phase 5 | Pending |
+| PLAN-02 | Phase 5 | Pending |
+| PLAN-03 | Phase 5 | Pending |
+| PLAN-04 | Phase 5 | Pending |
+| PLAN-05 | Phase 5 | Pending |
+| PLAN-06 | Phase 5 | Pending |
+| SETT-02 | Phase 6 | Pending |
+| SETT-03 | Phase 6 | Pending |
 
 **Coverage:**
-- v1 requirements: 43 total
-- Mapped to phases: 43
+- v1 requirements: 46 total
+- Mapped to phases: 46
 - Unmapped: 0 ✓
+
+**Note:** Original traceability section listed 43 requirements; the correct count is 46 (FOUND: 5, PLACE: 7, MAP: 8, TRACK: 8, IMPORT: 7, PLAN: 6, SETT: 5).
 
 ---
 *Requirements defined: 2026-05-23*
-*Last updated: 2026-05-23 after initial definition*
+*Last updated: 2026-05-23 — traceability populated after roadmap creation*
