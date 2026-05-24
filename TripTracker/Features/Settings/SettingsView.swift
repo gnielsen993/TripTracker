@@ -4,9 +4,11 @@
 //
 
 import SwiftUI
+import AuthenticationServices
 
 struct SettingsView: View {
     @Environment(\.theme) private var theme
+    @Environment(SyncStatusManager.self) private var syncStatusManager
 
     var body: some View {
         NavigationStack {
@@ -26,9 +28,51 @@ struct SettingsView: View {
                     Text("Location and data settings will live here.")
                         .foregroundStyle(theme.colors.textSecondary)
                 }
-                Section("Sync") {
-                    Text("Sign in with Apple + iCloud sync.")
-                        .foregroundStyle(theme.colors.textSecondary)
+                Section("Account") {
+                    if syncStatusManager.appleUserID != nil {
+                        // Signed-in state
+                        LabeledContent("iCloud Sync", value: "Active")
+                            .listRowBackground(theme.colors.surface)
+                            .listRowInsets(EdgeInsets(
+                                top: theme.spacing.l,
+                                leading: theme.spacing.l,
+                                bottom: theme.spacing.l,
+                                trailing: theme.spacing.l
+                            ))
+                        Button(role: .destructive) {
+                            // Sign out: clear the stored Apple User ID only.
+                            // Data is NOT deleted (D-02). CloudKit sync will
+                            // pause until the user signs back in.
+                            syncStatusManager.appleUserID = nil
+                        } label: {
+                            Text("Sign Out")
+                        }
+                        .listRowBackground(theme.colors.surface)
+                        .listRowInsets(EdgeInsets(
+                            top: theme.spacing.l,
+                            leading: theme.spacing.l,
+                            bottom: theme.spacing.l,
+                            trailing: theme.spacing.l
+                        ))
+                    } else {
+                        // Not-signed-in state: show SIWA button (no scopes — D-01)
+                        SignInWithAppleButton(.signIn) { request in
+                            request.requestedScopes = []
+                        } onCompletion: { result in
+                            if case .success(let auth) = result,
+                               let credential = auth.credential as? ASAuthorizationAppleIDCredential {
+                                syncStatusManager.appleUserID = credential.user
+                            }
+                        }
+                        .frame(height: 44)
+                        .listRowBackground(theme.colors.surface)
+                        .listRowInsets(EdgeInsets(
+                            top: theme.spacing.l,
+                            leading: theme.spacing.l,
+                            bottom: theme.spacing.l,
+                            trailing: theme.spacing.l
+                        ))
+                    }
                 }
                 Section("Backup") {
                     Text("Export and import your saved places.")
@@ -46,5 +90,6 @@ struct SettingsView: View {
 #Preview {
     SettingsView()
         .environment(ThemeManager())
+        .environment(SyncStatusManager())
         .environment(\.theme, Theme.resolve(preset: .forest, scheme: .light))
 }
