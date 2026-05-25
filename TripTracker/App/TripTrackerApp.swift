@@ -11,6 +11,7 @@ import AuthenticationServices
 struct TripTrackerApp: App {
     @State private var themeManager = ThemeManager()
     @State private var syncStatusManager = SyncStatusManager()
+    @State private var filterState = FilterState()
 
     let container: ModelContainer = {
         let schema = Schema(SchemaV1.models)
@@ -52,6 +53,7 @@ struct TripTrackerApp: App {
             RootView()
                 .environment(themeManager)
                 .environment(syncStatusManager)
+                .environment(filterState)
                 .preferredColorScheme(themeManager.mode.preferredColorScheme)
                 .task {
                     // On launch, validate any stored Apple User ID. If the credential

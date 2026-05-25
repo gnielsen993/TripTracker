@@ -2,19 +2,28 @@
 //  SavedPlacesMapView.swift
 //  TripTracker
 //
-//  Map canvas showing saved place pins filtered to the visible viewport.
-//  filterByViewport is a pure helper used by the map and its tests.
-//  Full map UI ships in Wave 2 (plan 02-03).
+//  Full-bleed MapKit map tab with viewport-based filtering, custom two-state
+//  bottom sheet, Marker pins with visited/want-to-go tint, and a FAB that
+//  opens the Add Place sheet. Implemented in Wave 2 (plan 02-03).
+//
+//  Critical constraints:
+//   - Marker only — never Annotation (D-16 / MAP-08)
+//   - DragGesture on Capsule handle only, not VStack (RESEARCH.md Pitfall 4)
+//   - No presentationDetents (D-14) — custom bottom sheet via BottomSheetView
+//   - filterByViewport is a file-level free function (accessible to ViewportPredicateTests)
+//   - MapPlaceListContent (not PlaceListContent) to avoid Wave 3 naming collision
 //
 
 import SwiftUI
+import MapKit
+import SwiftData
 
 // MARK: - Viewport Filter Helper
 
 /// Returns only the places whose coordinates fall within the given lat/lon bounding box.
 ///
-/// Places with nil latitude or longitude are excluded. Used by SavedPlacesMapView
-/// to filter visible pins as the user pans and zooms the map.
+/// File-level free function — accessible to ViewportPredicateTests via @testable import.
+/// Places with nil latitude or longitude are excluded.
 ///
 /// - Parameters:
 ///   - places: All saved places to filter.
@@ -36,21 +45,191 @@ func filterByViewport(
     }
 }
 
-// MARK: - View
+// MARK: - Saved Places Map View
 
 struct SavedPlacesMapView: View {
+    @Environment(FilterState.self) private var filterState
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var modelContext
+    @Query private var allPlaces: [SavedPlace]
+
+    @State private var selectedPlace: SavedPlace? = nil
+    @State private var cameraPosition: MapCameraPosition = .automatic
+    @State private var visibleRegion: MKCoordinateRegion? = nil
+    @State private var sheetState: SheetState = .peek
+    @State private var isAddingPlace: Bool = false
+
+    private var placeCountLabel: String {
+        "\(allPlaces.count) place\(allPlaces.count == 1 ? "" : "s")"
+    }
+
     var body: some View {
-        NavigationStack {
-            ContentUnavailableView(
-                "Map",
-                systemImage: "map",
-                description: Text("Saved places will pin here.")
+        ZStack(alignment: .bottom) {
+            // Layer 1: Full-bleed Map
+            Map(position: $cameraPosition, selection: $selectedPlace) {
+                ForEach(allPlaces.filter { $0.latitude != nil && $0.longitude != nil }) { place in
+                    let tint: Color = place.status == .visited
+                        ? theme.colors.success
+                        : theme.colors.accent
+                    Marker(
+                        place.name,
+                        coordinate: CLLocationCoordinate2D(
+                            latitude: place.latitude ?? 0,
+                            longitude: place.longitude ?? 0
+                        )
+                    )
+                    .tag(place)
+                    .tint(tint)
+                }
+            }
+            .ignoresSafeArea(.all)
+            .onMapCameraChange(frequency: .onEnd) { context in
+                visibleRegion = context.region
+            }
+
+            // Layer 2: Custom two-state bottom sheet (D-14)
+            BottomSheetView(state: $sheetState) {
+                VStack(spacing: 0) {
+                    // Selected pin peek card — tap to dismiss selection
+                    if let place = selectedPlace {
+                        Button {
+                            selectedPlace = nil
+                        } label: {
+                            PlaceCardView(place: place)
+                                .padding(.horizontal, theme.spacing.m)
+                                .padding(.top, theme.spacing.s)
+                        }
+                        .buttonStyle(.plain)
+                    }
+
+                    // Type chip row + Filters pill
+                    FilterChipRow()
+
+                    // Place count label
+                    Text(placeCountLabel)
+                        .font(theme.typography.caption)
+                        .foregroundStyle(theme.colors.textSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, theme.spacing.xl)
+                        .padding(.top, theme.spacing.s)
+
+                    Divider()
+                        .background(theme.colors.border)
+
+                    // Filtered + viewport-clipped place list
+                    ScrollView {
+                        LazyVStack(spacing: theme.spacing.s) {
+                            MapPlaceListContent(
+                                filterState: filterState,
+                                visibleRegion: visibleRegion
+                            )
+                        }
+                        .padding(theme.spacing.m)
+                    }
+                }
+            }
+        }
+        // FAB — bottom-trailing overlay on ZStack, above sheet peek top (D-11)
+        .overlay(alignment: .bottomTrailing) {
+            Button {
+                isAddingPlace = true
+            } label: {
+                Image(systemName: "plus")
+                    .font(.system(size: 22, weight: .medium))
+                    .foregroundStyle(theme.colors.background)
+                    .frame(width: 56, height: 56)
+                    .background(theme.colors.accent)
+                    .clipShape(Circle())
+                    .shadow(color: .black.opacity(0.3), radius: 8, x: 0, y: 4)
+            }
+            .accessibilityLabel("Add Place")
+            .padding(.trailing, theme.spacing.l)
+            .padding(.bottom, 216) // 200pt peek height + 16pt gap
+        }
+        // Add Place sheet (FAB entry point — D-11)
+        .sheet(isPresented: $isAddingPlace) {
+            AddPlaceView()
+        }
+        // Collapse sheet to peek when a pin is selected
+        .onChange(of: selectedPlace) { _, newValue in
+            if newValue != nil {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+                    sheetState = .peek
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Map Place List Content
+
+/// Private subview that owns the @Query filtered by type/priority/status.
+///
+/// Distinct from Wave 3's FilteredPlaceListContent in PlacesView — named
+/// MapPlaceListContent to avoid naming collision.
+///
+/// Viewport filtering is a post-fetch in-memory bounding-box pass on the
+/// @Query results — never via #Predicate optional chains (RESEARCH.md Pitfall 1).
+private struct MapPlaceListContent: View {
+    let filterState: FilterState
+    let visibleRegion: MKCoordinateRegion?
+
+    @Query private var filteredPlaces: [SavedPlace]
+
+    init(filterState: FilterState, visibleRegion: MKCoordinateRegion?) {
+        self.filterState = filterState
+        self.visibleRegion = visibleRegion
+
+        // SwiftData #Predicate cannot filter on enum types directly — use raw strings.
+        let typeRaws = filterState.selectedTypes.map { $0.rawValue }
+        let priorityRaws = filterState.selectedPriorities.map { $0.rawValue }
+        let showVisited = filterState.showVisited
+        let showUnvisited = filterState.showUnvisited
+
+        let predicate = #Predicate<SavedPlace> { place in
+            (typeRaws.isEmpty || typeRaws.contains(place.typeRaw)) &&
+            (priorityRaws.isEmpty || priorityRaws.contains(place.priorityRaw)) &&
+            (showVisited ? true : place.statusRaw != "visited") &&
+            (showUnvisited ? true : place.statusRaw == "visited")
+        }
+        _filteredPlaces = Query(filter: predicate, sort: \.name)
+    }
+
+    var body: some View {
+        let displayPlaces: [SavedPlace]
+        if let region = visibleRegion {
+            let minLat = region.center.latitude - region.span.latitudeDelta / 2
+            let maxLat = region.center.latitude + region.span.latitudeDelta / 2
+            let minLon = region.center.longitude - region.span.longitudeDelta / 2
+            let maxLon = region.center.longitude + region.span.longitudeDelta / 2
+            displayPlaces = filterByViewport(
+                filteredPlaces,
+                minLat: minLat,
+                maxLat: maxLat,
+                minLon: minLon,
+                maxLon: maxLon
             )
-            .navigationTitle("Map")
+        } else {
+            displayPlaces = filteredPlaces
+        }
+
+        return Group {
+            if displayPlaces.isEmpty {
+                Text("No places in this area")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .padding()
+            } else {
+                ForEach(displayPlaces) { place in
+                    PlaceCardView(place: place)
+                }
+            }
         }
     }
 }
 
 #Preview {
     SavedPlacesMapView()
+        .environment(FilterState())
+        .environment(\.theme, Theme.resolve(preset: .forest, scheme: .light))
 }
