@@ -894,22 +894,19 @@ The project has `nyquist_validation: true` and TDD is a stated constraint. Below
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **#Predicate with optional latitude/longitude in viewport filter**
-   - What we know: `#Predicate` supports optional unwrapping, but complex optional chains may hit unsupported operations at runtime.
-   - What's unclear: Whether `place.latitude != nil && place.latitude! >= minLat!` compiles and runs without `unsupportedPredicate` error.
-   - Recommendation: Wave 0 test should include an in-memory container predicate test with nil and non-nil latitude values. If the compound predicate fails, fall back to fetch-then-filter-in-memory for the viewport portion.
+1. **#Predicate with optional latitude/longitude in viewport filter — RESOLVED**
+   - **Resolution:** Do NOT use `#Predicate` with optional `latitude`/`longitude` for the viewport bounding-box filter. The optional-unwrapping syntax (`place.latitude != nil && place.latitude! >= minLat!`) is at risk of an `unsupportedPredicate` runtime crash (RESEARCH.md Pitfall 1).
+   - **Approach chosen:** Viewport filtering is always done as a post-fetch in-memory bounding-box filter on the `@Query` results array. The `#Predicate` handles only type + priority + status filters (all on non-optional rawValue String fields — confirmed safe). After `@Query` returns the predicate-filtered results, apply the viewport bounds in-memory via a free function `filterByViewport(_:minLat:maxLat:minLon:maxLon:)` that guards on nil `latitude`/`longitude`.
+   - **Plan impact:** `MapPlaceListContent` (Plan 03) uses this two-step strategy. `ViewportPredicateTests` (Plan 01 Wave 0) specifies and validates the in-memory filter behavior before `filterByViewport` is implemented.
 
-2. **Map(selection:) and bottom sheet coordination**
-   - What we know: `Map(selection:)` with `.tag(place)` works for pin selection. The selection triggers a sheet or overlay.
-   - What's unclear: Whether the `selectedPlace` peek card should present as a `.sheet(item:)` on the map view or as an overlay inside the `BottomSheetView`. The UI-SPEC shows peek card inside the bottom sheet, but `Map(selection:)` with `.sheet(item:)` is the documented pattern.
-   - Recommendation: Implement peek card as an `@State var selectedPlace: SavedPlace?` that collapses the bottom sheet into peek state and shows the card at the top of the sheet (not a separate `.sheet`). This keeps all UI anchored to the same `BottomSheetView` component.
+2. **Map(selection:) and bottom sheet coordination — RESOLVED**
+   - **Resolution:** Use overlay inside `BottomSheetView` — consistent with D-08 (peek card in bottom sheet) and the AllTrails callout pattern. The peek card is driven by `@State var selectedPlace: SavedPlace?` that collapses the bottom sheet to peek state and shows `PlaceCardView` at the top of the sheet content area. Do NOT use `.sheet(item:)` — this would detach the card from the themed bottom sheet and violate D-14.
+   - **Plan impact:** `SavedPlacesMapView` (Plan 03) and navigation wiring (Plan 06) use `@State var selectedPlace` with `onChange` to snap sheet to peek + `NavigationLink(value: place)` inside the sheet for MAP-06 navigation.
 
-3. **iOS 26 beta SwiftUI Map native clustering**
-   - What we know: No SwiftUI-native clustering has been announced through WWDC25. STATE.md notes this as an open question.
-   - What's unclear: Whether iOS 26 release adds it (WWDC25 sessions are done; SDK is 26.2 final).
-   - Recommendation: Proceed with `Marker`-only rendering per D-16. If clustering becomes needed, it is a UIKit `UIViewRepresentable` wrapper — a Phase 6 concern.
+3. **iOS 26 clustering — RESOLVED at runtime**
+   - **Resolution:** No SwiftUI-native clustering in iOS 26.2 SDK (confirmed: WWDC25 sessions are complete, no announcement). Proceed with `Marker`-only rendering per D-16. If clustering becomes necessary in a future phase, use a `UIViewRepresentable` wrapper around `MKMapView` — this is a Phase 6+ concern. No plan change needed.
 
 ---
 
