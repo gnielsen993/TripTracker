@@ -18,6 +18,7 @@ struct AddPlaceConfirmView: View {
     @Bindable var viewModel: AddPlaceViewModel
     let onSave: () -> Void
     let onBack: () -> Void
+    let onViewExisting: (SavedPlace) -> Void
     @Environment(\.theme) private var theme
     @Query private var allPlaces: [SavedPlace]
     @State private var placeName: String
@@ -29,12 +30,14 @@ struct AddPlaceConfirmView: View {
         result: PlaceLookupResult,
         viewModel: AddPlaceViewModel,
         onSave: @escaping () -> Void,
-        onBack: @escaping () -> Void
+        onBack: @escaping () -> Void,
+        onViewExisting: @escaping (SavedPlace) -> Void = { _ in }
     ) {
         self.result = result
         self.viewModel = viewModel
         self.onSave = onSave
         self.onBack = onBack
+        self.onViewExisting = onViewExisting
         _placeName = State(initialValue: result.name)
     }
 
@@ -106,7 +109,7 @@ struct AddPlaceConfirmView: View {
                             .foregroundStyle(theme.colors.textPrimary)
                             Spacer()
                             Button("View existing") {
-                                // TODO: Wire to PlaceDetailView in Wave 4
+                                onViewExisting(nearby)
                             }
                             .font(theme.typography.caption)
                             .foregroundStyle(theme.colors.accent)

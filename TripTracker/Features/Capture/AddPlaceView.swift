@@ -16,6 +16,7 @@ struct AddPlaceView: View {
     @Environment(\.theme) private var theme
     @State private var viewModel = AddPlaceViewModel()
     @State private var selectedResult: PlaceLookupResult? = nil
+    @State private var viewExistingPlace: SavedPlace? = nil
 
     var body: some View {
         NavigationStack {
@@ -25,7 +26,8 @@ struct AddPlaceView: View {
                         result: result,
                         viewModel: viewModel,
                         onSave: { dismiss() },
-                        onBack: { selectedResult = nil }
+                        onBack: { selectedResult = nil },
+                        onViewExisting: { place in viewExistingPlace = place }
                     )
                 } else {
                     PlaceSearchView(
@@ -46,6 +48,9 @@ struct AddPlaceView: View {
         .background(theme.colors.surface)
         .task {
             viewModel = AddPlaceViewModel(context: modelContext)
+        }
+        .navigationDestination(item: $viewExistingPlace) { place in
+            PlaceDetailView(place: place)
         }
     }
 }

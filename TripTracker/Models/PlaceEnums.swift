@@ -16,6 +16,7 @@ enum PlaceType: String, CaseIterable, Codable, Sendable {
     case activity
     case city
     case park
+    case pullOff
     case other
 
     var displayName: String {
@@ -27,6 +28,7 @@ enum PlaceType: String, CaseIterable, Codable, Sendable {
         case .activity: "Activity"
         case .city: "City / Region"
         case .park: "Park / Nature"
+        case .pullOff: "Pull-off"
         case .other: "Other"
         }
     }
@@ -40,6 +42,7 @@ enum PlaceType: String, CaseIterable, Codable, Sendable {
         case .activity: "ticket"
         case .city: "building.2"
         case .park: "tree"
+        case .pullOff: "car.side.and.exclamationmark"
         case .other: "mappin"
         }
     }
