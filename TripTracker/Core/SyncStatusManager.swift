@@ -53,20 +53,30 @@ final class SyncStatusManager {
 
     // MARK: - Lifecycle
 
+    /// Handle for the background notification-observation task.
+    /// Stored so start() is idempotent and stop() can cancel it cleanly.
+    private var observationTask: Task<Void, Never>?
+
     /// Performs an initial account status check and registers for future CKAccountChanged
     /// notifications using the async notification stream (Swift 6 idiomatic — no @objc needed).
-    /// The Task that drives the notification stream runs for the lifetime of the manager.
-    func start() async throws {
+    /// Idempotent: subsequent calls while the task is running are no-ops.
+    func start() async {
+        guard observationTask == nil else { return }
         // Perform an immediate account status check.
         await checkAccountStatus()
 
         // Subscribe to future account changes via async stream (Swift 6 idiomatic).
-        // This Task intentionally runs indefinitely; it is owned by the manager's lifecycle.
-        Task { [weak self] in
+        observationTask = Task { [weak self] in
             for await _ in NotificationCenter.default.notifications(named: .CKAccountChanged) {
                 await self?.checkAccountStatus()
             }
         }
+    }
+
+    /// Cancels the background observation task. Call when the manager is no longer needed.
+    func stop() {
+        observationTask?.cancel()
+        observationTask = nil
     }
 
     // MARK: - Private

@@ -27,12 +27,14 @@ struct SyncStatusManagerTests {
         #expect(manager.appleUserID == nil)
     }
 
-    @Test func startDoesNotCrash() async throws {
+    @Test func startDoesNotCrash() async {
         // Note: CKContainer.accountStatus is not mockable without a wrapper.
         // This test verifies that calling start() does not crash the process.
         // Live account status tests require a real device with a signed-in iCloud account.
-        let manager = SyncStatusManager()
-        try? await manager.start()
+        let suite = UserDefaults(suiteName: UUID().uuidString)!
+        let manager = SyncStatusManager(defaults: suite)
+        await manager.start()
+        manager.stop()
         // Reaching here means start() did not crash — the expected behaviour in a
         // test environment where CKContainer returns an error is that status stays nil.
     }

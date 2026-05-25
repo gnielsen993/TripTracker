@@ -33,7 +33,7 @@ struct RootView: View {
         .task {
             // Start observing CKAccountChanged and perform initial account check.
             // .task runs once when RootView appears; the manager owns the observation lifetime.
-            try? await syncStatusManager.start()
+            await syncStatusManager.start()
         }
         .overlay(alignment: .top) {
             if syncStatusManager.status != nil {
