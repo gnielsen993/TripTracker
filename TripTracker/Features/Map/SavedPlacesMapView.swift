@@ -54,6 +54,7 @@ struct SavedPlacesMapView: View {
     @Query private var allPlaces: [SavedPlace]
 
     @State private var selectedPlace: SavedPlace? = nil
+    @State private var navigationTarget: SavedPlace? = nil
     @State private var cameraPosition: MapCameraPosition = .automatic
     @State private var visibleRegion: MKCoordinateRegion? = nil
     @State private var sheetState: SheetState = .peek
@@ -64,99 +65,108 @@ struct SavedPlacesMapView: View {
     }
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            // Layer 1: Full-bleed Map
-            Map(position: $cameraPosition, selection: $selectedPlace) {
-                ForEach(allPlaces.filter { $0.latitude != nil && $0.longitude != nil }) { place in
-                    let tint: Color = place.status == .visited
-                        ? theme.colors.success
-                        : theme.colors.accent
-                    Marker(
-                        place.name,
-                        coordinate: CLLocationCoordinate2D(
-                            latitude: place.latitude ?? 0,
-                            longitude: place.longitude ?? 0
-                        )
-                    )
-                    .tag(place)
-                    .tint(tint)
-                }
-            }
-            .ignoresSafeArea(.all)
-            .onMapCameraChange(frequency: .onEnd) { context in
-                visibleRegion = context.region
-            }
-
-            // Layer 2: Custom two-state bottom sheet (D-14)
-            BottomSheetView(state: $sheetState) {
-                VStack(spacing: 0) {
-                    // Selected pin peek card — tap to dismiss selection
-                    if let place = selectedPlace {
-                        Button {
-                            selectedPlace = nil
-                        } label: {
-                            PlaceCardView(place: place)
-                                .padding(.horizontal, theme.spacing.m)
-                                .padding(.top, theme.spacing.s)
-                        }
-                        .buttonStyle(.plain)
-                    }
-
-                    // Type chip row + Filters pill
-                    FilterChipRow()
-
-                    // Place count label
-                    Text(placeCountLabel)
-                        .font(theme.typography.caption)
-                        .foregroundStyle(theme.colors.textSecondary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, theme.spacing.xl)
-                        .padding(.top, theme.spacing.s)
-
-                    Divider()
-                        .background(theme.colors.border)
-
-                    // Filtered + viewport-clipped place list
-                    ScrollView {
-                        LazyVStack(spacing: theme.spacing.s) {
-                            MapPlaceListContent(
-                                filterState: filterState,
-                                visibleRegion: visibleRegion
+        NavigationStack {
+            ZStack(alignment: .bottom) {
+                // Layer 1: Full-bleed Map
+                Map(position: $cameraPosition, selection: $selectedPlace) {
+                    ForEach(allPlaces.filter { $0.latitude != nil && $0.longitude != nil }) { place in
+                        let tint: Color = place.status == .visited
+                            ? theme.colors.success
+                            : theme.colors.accent
+                        Marker(
+                            place.name,
+                            coordinate: CLLocationCoordinate2D(
+                                latitude: place.latitude ?? 0,
+                                longitude: place.longitude ?? 0
                             )
+                        )
+                        .tag(place)
+                        .tint(tint)
+                    }
+                }
+                .ignoresSafeArea(.all)
+                .onMapCameraChange(frequency: .onEnd) { context in
+                    visibleRegion = context.region
+                }
+
+                // Layer 2: Custom two-state bottom sheet (D-14)
+                BottomSheetView(state: $sheetState) {
+                    VStack(spacing: 0) {
+                        // Selected pin peek card — tap navigates to PlaceDetailView (MAP-06)
+                        if let place = selectedPlace {
+                            Button {
+                                navigationTarget = place
+                                selectedPlace = nil
+                            } label: {
+                                PlaceCardView(place: place)
+                                    .padding(.horizontal, theme.spacing.m)
+                                    .padding(.top, theme.spacing.s)
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .padding(theme.spacing.m)
+
+                        // Type chip row + Filters pill
+                        FilterChipRow()
+
+                        // Place count label
+                        Text(placeCountLabel)
+                            .font(theme.typography.caption)
+                            .foregroundStyle(theme.colors.textSecondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, theme.spacing.xl)
+                            .padding(.top, theme.spacing.s)
+
+                        Divider()
+                            .background(theme.colors.border)
+
+                        // Filtered + viewport-clipped place list
+                        ScrollView {
+                            LazyVStack(spacing: theme.spacing.s) {
+                                MapPlaceListContent(
+                                    filterState: filterState,
+                                    visibleRegion: visibleRegion
+                                )
+                            }
+                            .padding(theme.spacing.m)
+                        }
                     }
                 }
             }
-        }
-        // FAB — bottom-trailing overlay on ZStack, above sheet peek top (D-11)
-        .overlay(alignment: .bottomTrailing) {
-            Button {
-                isAddingPlace = true
-            } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: 22, weight: .medium))
-                    .foregroundStyle(theme.colors.background)
-                    .frame(width: 56, height: 56)
-                    .background(theme.colors.accent)
-                    .clipShape(Circle())
-                    .shadow(color: .black.opacity(0.3), radius: 8, x: 0, y: 4)
+            // FAB — bottom-trailing overlay on ZStack, above sheet peek top (D-11)
+            .overlay(alignment: .bottomTrailing) {
+                Button {
+                    isAddingPlace = true
+                } label: {
+                    Image(systemName: "plus")
+                        .font(.system(size: 22, weight: .medium))
+                        .foregroundStyle(theme.colors.background)
+                        .frame(width: 56, height: 56)
+                        .background(theme.colors.accent)
+                        .clipShape(Circle())
+                        .shadow(color: .black.opacity(0.3), radius: 8, x: 0, y: 4)
+                }
+                .accessibilityLabel("Add Place")
+                .padding(.trailing, theme.spacing.l)
+                .padding(.bottom, 216) // 200pt peek height + 16pt gap
             }
-            .accessibilityLabel("Add Place")
-            .padding(.trailing, theme.spacing.l)
-            .padding(.bottom, 216) // 200pt peek height + 16pt gap
-        }
-        // Add Place sheet (FAB entry point — D-11)
-        .sheet(isPresented: $isAddingPlace) {
-            AddPlaceView()
-        }
-        // Collapse sheet to peek when a pin is selected
-        .onChange(of: selectedPlace) { _, newValue in
-            if newValue != nil {
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
-                    sheetState = .peek
+            // Add Place sheet (FAB entry point — D-11)
+            .sheet(isPresented: $isAddingPlace) {
+                AddPlaceView()
+            }
+            // Collapse sheet to peek when a pin is selected
+            .onChange(of: selectedPlace) { _, newValue in
+                if newValue != nil {
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+                        sheetState = .peek
+                    }
                 }
             }
+            // Navigate to PlaceDetailView when peek card is tapped (MAP-06)
+            .navigationDestination(item: $navigationTarget) { place in
+                PlaceDetailView(place: place)
+            }
+            // Map stays full-bleed — navigation bar hidden
+            .toolbarVisibility(.hidden, for: .navigationBar)
         }
     }
 }

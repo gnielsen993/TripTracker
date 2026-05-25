@@ -8,6 +8,7 @@ import SwiftUI
 struct RootView: View {
     @Environment(ThemeManager.self) private var themeManager
     @Environment(SyncStatusManager.self) private var syncStatusManager
+    @Environment(FilterState.self) private var filterState
     @Environment(\.colorScheme) private var systemScheme
 
     var body: some View {

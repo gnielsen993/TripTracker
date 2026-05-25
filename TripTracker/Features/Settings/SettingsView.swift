@@ -24,9 +24,18 @@ struct SettingsView: View {
                         ))
                 }
 
-                Section("Privacy") {
-                    Text("Location and data settings will live here.")
-                        .foregroundStyle(theme.colors.textSecondary)
+                Section("Location") {
+                    VStack(alignment: .leading, spacing: theme.spacing.s) {
+                        Text("Location Access")
+                            .font(theme.typography.body)
+                            .foregroundStyle(theme.colors.textPrimary)
+                        Text("TripTracker uses your location for nearby places and local trip planning. Background location is never requested.")
+                            .font(theme.typography.caption)
+                            .foregroundStyle(theme.colors.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .listRowBackground(theme.colors.surface)
+                    .listRowInsets(EdgeInsets(top: theme.spacing.l, leading: theme.spacing.l, bottom: theme.spacing.l, trailing: theme.spacing.l))
                 }
                 Section("Account") {
                     if syncStatusManager.appleUserID != nil {
