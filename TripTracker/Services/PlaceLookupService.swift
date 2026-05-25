@@ -11,6 +11,8 @@ import Foundation
 /// Result of a place search query.
 ///
 /// Value type; `Sendable` so results can cross actor boundaries safely.
+/// Phase 2 extended: added `locality`, `region`, and `country` for the
+/// confirm step of the Add Place flow (populated from MKPlacemark fields).
 struct PlaceLookupResult: Sendable {
     /// Display name of the matching place.
     let name: String
@@ -18,6 +20,12 @@ struct PlaceLookupResult: Sendable {
     let latitude: Double?
     /// WGS-84 longitude, if resolved.
     let longitude: Double?
+    /// City or municipality (MKPlacemark.locality).
+    let locality: String?
+    /// State or administrative area (MKPlacemark.administrativeArea).
+    let region: String?
+    /// Country name (MKPlacemark.country).
+    let country: String?
 }
 
 /// Resolves free-text place queries to geographic results.

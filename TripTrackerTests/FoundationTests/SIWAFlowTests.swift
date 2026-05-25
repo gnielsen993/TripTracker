@@ -10,6 +10,7 @@
 //  - Sign-out does not alter SyncStatusManager.status
 //
 
+import Foundation
 import Testing
 @testable import TripTracker
 

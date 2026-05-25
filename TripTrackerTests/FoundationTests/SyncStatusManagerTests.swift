@@ -6,6 +6,7 @@
 //  These tests will fail to compile until Plan 02 ships SyncStatusManager.swift.
 //
 
+import Foundation
 import Testing
 @testable import TripTracker
 
