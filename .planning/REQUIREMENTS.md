@@ -66,7 +66,7 @@
 
 ### Settings & Privacy
 
-- [ ] **SETT-01**: User can choose app theme preset (Forest, Navy, Sand, Sage, Stone, Dusk) and light/dark/system mode
+- [x] **SETT-01**: User can choose app theme preset (Forest, Navy, Sand, Sage, Stone, Dusk) and light/dark/system mode
 - [ ] **SETT-02**: User can export all saved places as JSON (with `schemaVersion`)
 - [ ] **SETT-03**: User can import saved places from a TripTracker JSON backup
 - [x] **SETT-04**: App explains location permission clearly before requesting — "used for nearby places and local trip planning"
@@ -143,7 +143,7 @@
 | MAP-06 | Phase 2 | Complete |
 | MAP-07 | Phase 2 | Complete |
 | MAP-08 | Phase 2 | Complete |
-| SETT-01 | Phase 2 | Pending |
+| SETT-01 | Phase 2 | Complete |
 | SETT-04 | Phase 2 | Complete |
 | SETT-05 | Phase 2 | Complete |
 | TRACK-01 | Phase 3 | Pending |
