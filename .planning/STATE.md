@@ -4,13 +4,13 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: Phase 2 context gathered
-last_updated: "2026-05-25T22:20:56.557Z"
+last_updated: "2026-05-25T22:31:41.827Z"
 last_activity: 2026-05-25
 progress:
   total_phases: 6
   completed_phases: 1
   total_plans: 11
-  completed_plans: 8
+  completed_plans: 9
   percent: 17
 ---
 
@@ -30,7 +30,7 @@ Plan: Not started
 Status: Ready to execute — 6 plans in 5 waves
 Last activity: 2026-05-25
 
-Progress: [███████░░░] 73%
+Progress: [████████░░] 82%
 
 ## Performance Metrics
 
@@ -53,6 +53,7 @@ Progress: [███████░░░] 73%
 - Trend: —
 
 *Updated after each plan completion*
+| Phase 02-core-save-loop P03 | 25 | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -69,6 +70,7 @@ Recent decisions affecting current work:
 - Phase 3: `TrackingMapView` is always a separate full-screen view from the places pin map — never composite polygon fills onto the places map.
 - Phase 4: Share Extension is a thin trigger only — writes URL to App Group `UserDefaults`; main app does all heavy processing.
 - Phase 6: CloudKit Dev → Prod container promotion is a hard gate; records do not transfer; must be done manually before any App Store submission.
+- [Phase ?]: DragGesture on Capsule handle only (Pitfall 4); FilterState injected at app root; filterByViewport as file-level free function for test access
 
 ### Pending Todos
 
@@ -88,6 +90,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-05-25T22:20:56.525Z
+Last session: 2026-05-25T22:31:27.054Z
 Stopped at: Phase 2 context gathered
 Resume file: None

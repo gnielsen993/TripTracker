@@ -29,10 +29,10 @@
 - [x] **MAP-02**: User can filter the map by region — zooming or selecting an area shows only those pins
 - [x] **MAP-03**: User can filter by place type via horizontal scrollable chips on the map
 - [x] **MAP-04**: User can filter by priority and visited/unvisited status
-- [ ] **MAP-05**: Want-to-go and visited pins are visually distinct (color, fill, or icon)
-- [ ] **MAP-06**: User can tap a pin to see a peek card; tap the card to open place detail
+- [x] **MAP-05**: Want-to-go and visited pins are visually distinct (color, fill, or icon)
+- [x] **MAP-06**: User can tap a pin to see a peek card; tap the card to open place detail
 - [ ] **MAP-07**: User can view saved places as a list with the same active filters as the map
-- [ ] **MAP-08**: App uses `Marker` (system-drawn) not custom SwiftUI `Annotation` for pins — ensures performance at 500+ places
+- [x] **MAP-08**: App uses `Marker` (system-drawn) not custom SwiftUI `Annotation` for pins — ensures performance at 500+ places
 
 ### Adventure Tracking
 
@@ -139,10 +139,10 @@
 | MAP-02 | Phase 2 | Complete |
 | MAP-03 | Phase 2 | Complete |
 | MAP-04 | Phase 2 | Complete |
-| MAP-05 | Phase 2 | Pending |
-| MAP-06 | Phase 2 | Pending |
+| MAP-05 | Phase 2 | Complete |
+| MAP-06 | Phase 2 | Complete |
 | MAP-07 | Phase 2 | Pending |
-| MAP-08 | Phase 2 | Pending |
+| MAP-08 | Phase 2 | Complete |
 | SETT-01 | Phase 2 | Pending |
 | SETT-04 | Phase 2 | Complete |
 | SETT-05 | Phase 2 | Complete |
