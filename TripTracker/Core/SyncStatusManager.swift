@@ -21,6 +21,14 @@ final class SyncStatusManager {
 
     private static let userIDKey = "tt.auth.appleUserID"
 
+    // MARK: - Dependencies
+
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+    }
+
     // MARK: - Published State
 
     /// Current sync status. nil means no banner should be shown.
@@ -33,12 +41,12 @@ final class SyncStatusManager {
     /// Stored in UserDefaults using the "tt.auth.appleUserID" key.
     /// Setting to nil removes the stored value (sign-out contract per D-02).
     var appleUserID: String? {
-        get { UserDefaults.standard.string(forKey: Self.userIDKey) }
+        get { defaults.string(forKey: Self.userIDKey) }
         set {
             if let id = newValue {
-                UserDefaults.standard.set(id, forKey: Self.userIDKey)
+                defaults.set(id, forKey: Self.userIDKey)
             } else {
-                UserDefaults.standard.removeObject(forKey: Self.userIDKey)
+                defaults.removeObject(forKey: Self.userIDKey)
             }
         }
     }

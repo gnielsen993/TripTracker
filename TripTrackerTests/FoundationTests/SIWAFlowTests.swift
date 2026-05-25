@@ -17,7 +17,8 @@ import Testing
 struct SIWAFlowTests {
 
     @Test func signOutClearsUserID() {
-        let manager = SyncStatusManager()
+        let suite = UserDefaults(suiteName: UUID().uuidString)!
+        let manager = SyncStatusManager(defaults: suite)
         manager.appleUserID = "test.user.id.123"
         #expect(manager.appleUserID == "test.user.id.123")
         manager.appleUserID = nil
@@ -27,14 +28,16 @@ struct SIWAFlowTests {
     @Test func signOutPreservesNoOtherState() {
         // D-02: sign-out only clears Apple User ID; no SwiftData records touched.
         // This test verifies the manager's own contract only.
-        let manager = SyncStatusManager()
+        let suite = UserDefaults(suiteName: UUID().uuidString)!
+        let manager = SyncStatusManager(defaults: suite)
         manager.appleUserID = "abc"
         manager.appleUserID = nil
         #expect(manager.status == nil)  // sign-out does not change sync status
     }
 
     @Test func signedInStateReflectsStoredUserID() {
-        let manager = SyncStatusManager()
+        let suite = UserDefaults(suiteName: UUID().uuidString)!
+        let manager = SyncStatusManager(defaults: suite)
         // Default state: no stored user ID
         #expect(manager.appleUserID == nil)
         // Simulate sign-in

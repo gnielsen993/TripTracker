@@ -13,12 +13,14 @@ import Testing
 struct SyncStatusManagerTests {
 
     @Test func initialStatusIsNil() {
-        let manager = SyncStatusManager()
+        let suite = UserDefaults(suiteName: UUID().uuidString)!
+        let manager = SyncStatusManager(defaults: suite)
         #expect(manager.status == nil)
     }
 
     @Test func appleUserIDStorageAndClear() {
-        let manager = SyncStatusManager()
+        let suite = UserDefaults(suiteName: UUID().uuidString)!
+        let manager = SyncStatusManager(defaults: suite)
         manager.appleUserID = "test.id.abc"
         #expect(manager.appleUserID == "test.id.abc")
         manager.appleUserID = nil
