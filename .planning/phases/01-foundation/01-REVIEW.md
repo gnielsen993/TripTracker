@@ -22,10 +22,10 @@ files_reviewed_list:
   - TripTrackerTests/Mocks/MockPlaceLookupService.swift
   - TripTrackerTests/Mocks/MockPlannerEngine.swift
 findings:
-  critical: 4
+  critical: 0
   warning: 5
   info: 4
-  total: 13
+  total: 9
 status: issues_found
 ---
 
