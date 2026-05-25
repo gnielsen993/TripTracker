@@ -66,7 +66,7 @@ Plans:
   4. Want-to-go and visited pins are visually distinct using `Marker` (system-drawn); tapping a pin shows a peek card; tapping the card opens full place detail — no custom SwiftUI `Annotation` is used for regular pins.
   5. When saving a place within ~500m of an existing pin the app surfaces a "possible duplicate" prompt before saving — user can dismiss and save anyway.
   6. The Settings theme picker lets the user select any of the six adventure presets (Forest, Navy, Sand, Sage, Stone, Dusk) and toggle system/light/dark mode; the app re-themes without restart; location permission is requested with the mandated copy and never asks for always-on background location.
-**Plans:** 2/6 plans executed
+**Plans:** 3/6 plans executed
 
 Plans:
 
@@ -78,7 +78,7 @@ Plans:
 
 **Wave 2 — Map Tab + Add Place Flow** *(blocked on Wave 1; Plans 03 and 04 parallel)*
 - [ ] 02-03-PLAN.md — SavedPlacesMapView (full Map + BottomSheet + FilterChipRow + PlaceCardView + FAB)
-- [ ] 02-04-PLAN.md — Add Place Flow (AddPlaceView + PlaceSearchView + AddPlaceConfirmView)
+- [x] 02-04-PLAN.md — Add Place Flow (AddPlaceView + PlaceSearchView + AddPlaceConfirmView)
 
 **Wave 3 — Places Tab + Detail** *(blocked on Wave 2)*
 - [ ] 02-05-PLAN.md — PlacesView (filtered list + empty states) + PlaceDetailView (inline-editable + delete)
@@ -155,7 +155,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 5/5 | Complete   | 2026-05-25 |
-| 2. Core Save Loop | 2/6 | In Progress|  |
+| 2. Core Save Loop | 3/6 | In Progress|  |
 | 3. Adventure Tracking | 0/TBD | Not started | - |
 | 4. Import & Capture | 0/TBD | Not started | - |
 | 5. Trip Planning | 0/TBD | Not started | - |

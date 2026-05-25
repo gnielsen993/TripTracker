@@ -18,7 +18,7 @@
 - [x] **PLACE-01**: User can manually save a place with name, coordinates, type, notes, and priority
 - [x] **PLACE-02**: User can assign a place type: hike, food/restaurant, viewpoint, pull-off, activity, lodging, city/region
 - [ ] **PLACE-03**: User can set priority on a place: must-see, high, medium, low
-- [ ] **PLACE-04**: User can add a source URL to a saved place (TikTok, Instagram, Google Maps, website, etc.)
+- [x] **PLACE-04**: User can add a source URL to a saved place (TikTok, Instagram, Google Maps, website, etc.)
 - [x] **PLACE-05**: User can edit any field of a saved place after capture
 - [x] **PLACE-06**: User can delete a saved place
 - [x] **PLACE-07**: App signals a potential duplicate when saving a place near an existing pin (within ~500m)
@@ -69,8 +69,8 @@
 - [ ] **SETT-01**: User can choose app theme preset (Forest, Navy, Sand, Sage, Stone, Dusk) and light/dark/system mode
 - [ ] **SETT-02**: User can export all saved places as JSON (with `schemaVersion`)
 - [ ] **SETT-03**: User can import saved places from a TripTracker JSON backup
-- [ ] **SETT-04**: App explains location permission clearly before requesting — "used for nearby places and local trip planning"
-- [ ] **SETT-05**: App does not request always-on background location
+- [x] **SETT-04**: App explains location permission clearly before requesting — "used for nearby places and local trip planning"
+- [x] **SETT-05**: App does not request always-on background location
 
 ---
 
@@ -131,7 +131,7 @@
 | PLACE-01 | Phase 2 | Complete |
 | PLACE-02 | Phase 2 | Complete |
 | PLACE-03 | Phase 2 | Pending |
-| PLACE-04 | Phase 2 | Pending |
+| PLACE-04 | Phase 2 | Complete |
 | PLACE-05 | Phase 2 | Complete |
 | PLACE-06 | Phase 2 | Complete |
 | PLACE-07 | Phase 2 | Complete |
@@ -144,8 +144,8 @@
 | MAP-07 | Phase 2 | Pending |
 | MAP-08 | Phase 2 | Pending |
 | SETT-01 | Phase 2 | Pending |
-| SETT-04 | Phase 2 | Pending |
-| SETT-05 | Phase 2 | Pending |
+| SETT-04 | Phase 2 | Complete |
+| SETT-05 | Phase 2 | Complete |
 | TRACK-01 | Phase 3 | Pending |
 | TRACK-02 | Phase 3 | Pending |
 | TRACK-03 | Phase 3 | Pending |
