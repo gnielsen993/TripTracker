@@ -44,9 +44,7 @@ struct TripTrackerApp: App {
 
         // Strategy 3: In-memory fallback — always boots, data not persisted.
         if let c = try? ModelContainer(for: schema, configurations: [memConfig]) { return c }
-        // Final safety net — let SwiftData determine container from model type.
-        // swiftlint:disable:next force_try
-        return try! ModelContainer(for: SchemaV1.SavedPlace.self)
+        fatalError("TripTracker: ModelContainer init failed in all fallback strategies")
     }()
 
     var body: some Scene {
