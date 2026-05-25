@@ -17,7 +17,7 @@
 
 - [x] **PLACE-01**: User can manually save a place with name, coordinates, type, notes, and priority
 - [x] **PLACE-02**: User can assign a place type: hike, food/restaurant, viewpoint, pull-off, activity, lodging, city/region
-- [ ] **PLACE-03**: User can set priority on a place: must-see, high, medium, low
+- [x] **PLACE-03**: User can set priority on a place: must-see, high, medium, low
 - [x] **PLACE-04**: User can add a source URL to a saved place (TikTok, Instagram, Google Maps, website, etc.)
 - [x] **PLACE-05**: User can edit any field of a saved place after capture
 - [x] **PLACE-06**: User can delete a saved place
@@ -31,7 +31,7 @@
 - [x] **MAP-04**: User can filter by priority and visited/unvisited status
 - [x] **MAP-05**: Want-to-go and visited pins are visually distinct (color, fill, or icon)
 - [x] **MAP-06**: User can tap a pin to see a peek card; tap the card to open place detail
-- [ ] **MAP-07**: User can view saved places as a list with the same active filters as the map
+- [x] **MAP-07**: User can view saved places as a list with the same active filters as the map
 - [x] **MAP-08**: App uses `Marker` (system-drawn) not custom SwiftUI `Annotation` for pins — ensures performance at 500+ places
 
 ### Adventure Tracking
@@ -130,7 +130,7 @@
 | FOUND-05 | Phase 1 | Pending |
 | PLACE-01 | Phase 2 | Complete |
 | PLACE-02 | Phase 2 | Complete |
-| PLACE-03 | Phase 2 | Pending |
+| PLACE-03 | Phase 2 | Complete |
 | PLACE-04 | Phase 2 | Complete |
 | PLACE-05 | Phase 2 | Complete |
 | PLACE-06 | Phase 2 | Complete |
@@ -141,7 +141,7 @@
 | MAP-04 | Phase 2 | Complete |
 | MAP-05 | Phase 2 | Complete |
 | MAP-06 | Phase 2 | Complete |
-| MAP-07 | Phase 2 | Pending |
+| MAP-07 | Phase 2 | Complete |
 | MAP-08 | Phase 2 | Complete |
 | SETT-01 | Phase 2 | Pending |
 | SETT-04 | Phase 2 | Complete |
