@@ -16,7 +16,7 @@
 ### Place Collection
 
 - [x] **PLACE-01**: User can manually save a place with name, coordinates, type, notes, and priority
-- [ ] **PLACE-02**: User can assign a place type: hike, food/restaurant, viewpoint, pull-off, activity, lodging, city/region
+- [x] **PLACE-02**: User can assign a place type: hike, food/restaurant, viewpoint, pull-off, activity, lodging, city/region
 - [ ] **PLACE-03**: User can set priority on a place: must-see, high, medium, low
 - [ ] **PLACE-04**: User can add a source URL to a saved place (TikTok, Instagram, Google Maps, website, etc.)
 - [x] **PLACE-05**: User can edit any field of a saved place after capture
@@ -129,7 +129,7 @@
 | FOUND-04 | Phase 1 | Pending |
 | FOUND-05 | Phase 1 | Pending |
 | PLACE-01 | Phase 2 | Complete |
-| PLACE-02 | Phase 2 | Pending |
+| PLACE-02 | Phase 2 | Complete |
 | PLACE-03 | Phase 2 | Pending |
 | PLACE-04 | Phase 2 | Pending |
 | PLACE-05 | Phase 2 | Complete |
