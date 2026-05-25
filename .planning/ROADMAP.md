@@ -155,7 +155,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 5/5 | Complete   | 2026-05-25 |
-| 2. Core Save Loop | 0/6 | Not started | - |
+| 2. Core Save Loop | 0/6 | Planned | - |
 | 3. Adventure Tracking | 0/TBD | Not started | - |
 | 4. Import & Capture | 0/TBD | Not started | - |
 | 5. Trip Planning | 0/TBD | Not started | - |
