@@ -15,20 +15,20 @@
 
 ### Place Collection
 
-- [ ] **PLACE-01**: User can manually save a place with name, coordinates, type, notes, and priority
+- [x] **PLACE-01**: User can manually save a place with name, coordinates, type, notes, and priority
 - [ ] **PLACE-02**: User can assign a place type: hike, food/restaurant, viewpoint, pull-off, activity, lodging, city/region
 - [ ] **PLACE-03**: User can set priority on a place: must-see, high, medium, low
 - [ ] **PLACE-04**: User can add a source URL to a saved place (TikTok, Instagram, Google Maps, website, etc.)
-- [ ] **PLACE-05**: User can edit any field of a saved place after capture
-- [ ] **PLACE-06**: User can delete a saved place
-- [ ] **PLACE-07**: App signals a potential duplicate when saving a place near an existing pin (within ~500m)
+- [x] **PLACE-05**: User can edit any field of a saved place after capture
+- [x] **PLACE-06**: User can delete a saved place
+- [x] **PLACE-07**: App signals a potential duplicate when saving a place near an existing pin (within ~500m)
 
 ### Map & Browsing
 
-- [ ] **MAP-01**: User sees all saved places as pins on a full-bleed map view
-- [ ] **MAP-02**: User can filter the map by region — zooming or selecting an area shows only those pins
-- [ ] **MAP-03**: User can filter by place type via horizontal scrollable chips on the map
-- [ ] **MAP-04**: User can filter by priority and visited/unvisited status
+- [x] **MAP-01**: User sees all saved places as pins on a full-bleed map view
+- [x] **MAP-02**: User can filter the map by region — zooming or selecting an area shows only those pins
+- [x] **MAP-03**: User can filter by place type via horizontal scrollable chips on the map
+- [x] **MAP-04**: User can filter by priority and visited/unvisited status
 - [ ] **MAP-05**: Want-to-go and visited pins are visually distinct (color, fill, or icon)
 - [ ] **MAP-06**: User can tap a pin to see a peek card; tap the card to open place detail
 - [ ] **MAP-07**: User can view saved places as a list with the same active filters as the map
@@ -128,17 +128,17 @@
 | FOUND-03 | Phase 1 | Pending |
 | FOUND-04 | Phase 1 | Pending |
 | FOUND-05 | Phase 1 | Pending |
-| PLACE-01 | Phase 2 | Pending |
+| PLACE-01 | Phase 2 | Complete |
 | PLACE-02 | Phase 2 | Pending |
 | PLACE-03 | Phase 2 | Pending |
 | PLACE-04 | Phase 2 | Pending |
-| PLACE-05 | Phase 2 | Pending |
-| PLACE-06 | Phase 2 | Pending |
-| PLACE-07 | Phase 2 | Pending |
-| MAP-01 | Phase 2 | Pending |
-| MAP-02 | Phase 2 | Pending |
-| MAP-03 | Phase 2 | Pending |
-| MAP-04 | Phase 2 | Pending |
+| PLACE-05 | Phase 2 | Complete |
+| PLACE-06 | Phase 2 | Complete |
+| PLACE-07 | Phase 2 | Complete |
+| MAP-01 | Phase 2 | Complete |
+| MAP-02 | Phase 2 | Complete |
+| MAP-03 | Phase 2 | Complete |
+| MAP-04 | Phase 2 | Complete |
 | MAP-05 | Phase 2 | Pending |
 | MAP-06 | Phase 2 | Pending |
 | MAP-07 | Phase 2 | Pending |
