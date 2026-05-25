@@ -78,7 +78,10 @@ struct TripTrackerApp: App {
         switch state {
         case .authorized:
             break  // Credential still valid — no action needed.
-        case .revoked, .notFound:
+        case .revoked, .notFound, .transferred:
+            // Revoked: credential invalidated by user. NotFound: credential removed.
+            // Transferred: app moved to a new developer team — treat as signed-out so
+            // the user is prompted to re-authenticate against the new team identity.
             syncStatusManager.appleUserID = nil
         default:
             break  // .couldNotDetermine or unknown — leave stored ID unchanged.
