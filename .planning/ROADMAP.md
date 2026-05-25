@@ -12,7 +12,7 @@ TripTracker is built in six phases that progress from a safe, versioned foundati
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Foundation** - VersionedSchema, strict concurrency, CloudKit/SIWA wired, service protocols
+- [x] **Phase 1: Foundation** - VersionedSchema, strict concurrency, CloudKit/SIWA wired, service protocols (completed 2026-05-25)
 - [ ] **Phase 2: Core Save Loop** - Manual place save, full-bleed map, geographic filter, list view, theme picker
 - [ ] **Phase 3: Adventure Tracking** - Mark visited, Flighty-style fill map, national parks, trails, stats dashboard
 - [ ] **Phase 4: Import & Capture** - Share sheet extension, on-device extraction pipeline, KMZ/KML import
@@ -32,7 +32,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. CloudKit sync is observed working across two simulators running the same Apple ID — a place saved on one appears on the other.
   4. App degrades gracefully when iCloud is unavailable: data is retained locally, a non-blocking notice appears, and sync resumes automatically when iCloud comes back.
   5. `PlaceLookupService`, `ImportService`, and `PlannerEngine` are defined as `Sendable` protocols; mock implementations compile and are wired to unit test targets.
-**Plans:** 4/5 plans executed
+**Plans:** 5/5 plans complete
 
 Plans:
 
@@ -47,7 +47,7 @@ Plans:
 - [x] 01-04-PLAN.md — SyncStatusManager + SyncStatus enum (CKAccountChanged observation, appleUserID storage)
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 01-05-PLAN.md — SIWA wiring: SyncStatusBanner overlay + TripTrackerApp injection + SettingsView Account section
+- [x] 01-05-PLAN.md — SIWA wiring: SyncStatusBanner overlay + TripTrackerApp injection + SettingsView Account section
 
 **Cross-cutting constraints:**
 - `@Attribute(.unique)` absent from `SchemaV1.SavedPlace` (CloudKit incompatible — enforced in 01-02)
@@ -130,7 +130,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation | 4/5 | In Progress|  |
+| 1. Foundation | 5/5 | Complete   | 2026-05-25 |
 | 2. Core Save Loop | 0/TBD | Not started | - |
 | 3. Adventure Tracking | 0/TBD | Not started | - |
 | 4. Import & Capture | 0/TBD | Not started | - |
