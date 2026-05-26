@@ -1,7 +1,8 @@
 ---
 phase: 3
 slug: adventure-tracking
-status: draft
+status: approved
+reviewed_at: 2026-05-25
 platform: iOS (SwiftUI, iOS 26)
 design_system: local Theme/ module (ThemeManager + ThemePreset)
 created: 2026-05-25
