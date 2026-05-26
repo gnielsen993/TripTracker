@@ -23,6 +23,9 @@ struct RootView: View {
             SavedPlacesMapView()
                 .tabItem { Label("Map", systemImage: "map") }
 
+            TrackingView()
+                .tabItem { Label("Tracking", systemImage: "globe.americas.fill") }
+
             PlannerView()
                 .tabItem { Label("Planner", systemImage: "calendar") }
 
