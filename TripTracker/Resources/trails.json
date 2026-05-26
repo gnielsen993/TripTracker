@@ -1,0 +1,447 @@
+[
+  {
+    "name": "Angels Landing",
+    "region": "Utah",
+    "difficulty": "strenuous",
+    "description": "Iconic Zion National Park hike with chain-assisted scramble to a 5,790-ft summit offering panoramic canyon views."
+  },
+  {
+    "name": "Half Dome",
+    "region": "California",
+    "difficulty": "strenuous",
+    "description": "Legendary Yosemite hike to a 8,839-ft granite dome. The final 400 feet requires fixed cables; permit required."
+  },
+  {
+    "name": "Mist Trail",
+    "region": "California",
+    "difficulty": "moderate",
+    "description": "Yosemite Valley classic passing Vernal Fall and Nevada Fall along the Merced River; expect heavy mist near the falls."
+  },
+  {
+    "name": "Bright Angel Trail",
+    "region": "Arizona",
+    "difficulty": "hard",
+    "description": "Grand Canyon's most popular maintained trail descending 4,460 feet to the Colorado River; day hikers should turn around at Indian Garden."
+  },
+  {
+    "name": "Precipice Trail",
+    "region": "Maine",
+    "difficulty": "strenuous",
+    "description": "Acadia National Park's most challenging trail uses iron rungs and ladders to climb the sheer east face of Champlain Mountain."
+  },
+  {
+    "name": "Narrows",
+    "region": "Utah",
+    "difficulty": "moderate",
+    "description": "Zion's famous slot-canyon wade through the Virgin River—16 miles of narrow canyon walls up to 1,000 feet tall."
+  },
+  {
+    "name": "Enchantments",
+    "region": "Washington",
+    "difficulty": "strenuous",
+    "description": "18-mile through-hike across alpine lakes and granite peaks in the Cascades; lottery permit required."
+  },
+  {
+    "name": "Havasupai Falls",
+    "region": "Arizona",
+    "difficulty": "moderate",
+    "description": "10-mile trail to the turquoise-blue waterfalls of the Havasupai Tribe's canyon; permit and tribal fee required."
+  },
+  {
+    "name": "Appalachian Trail — McAfee Knob",
+    "region": "Virginia",
+    "difficulty": "moderate",
+    "description": "8-mile out-and-back to the most photographed spot on the Appalachian Trail, a rock ledge jutting over the Roanoke Valley."
+  },
+  {
+    "name": "Grinnell Glacier",
+    "region": "Montana",
+    "difficulty": "moderate",
+    "description": "Glacier National Park trail winding through wildflower meadows to a receding glacier at the foot of the Continental Divide."
+  },
+  {
+    "name": "Highline Trail",
+    "region": "Montana",
+    "difficulty": "moderate",
+    "description": "Glacier National Park's premier ridge walk hugging the Garden Wall for 11 miles above treeline with wildlife-filled meadows."
+  },
+  {
+    "name": "Wonderland Trail",
+    "region": "Washington",
+    "difficulty": "strenuous",
+    "description": "93-mile loop circumnavigating Mount Rainier through alpine meadows, old-growth forest, and glacier-fed rivers."
+  },
+  {
+    "name": "Old Rag Mountain",
+    "region": "Virginia",
+    "difficulty": "hard",
+    "description": "Shenandoah's most popular summit requires a mile-long boulder scramble on a 9-mile circuit through hardwood forest."
+  },
+  {
+    "name": "Observation Point",
+    "region": "Utah",
+    "difficulty": "strenuous",
+    "description": "Zion's best viewpoint hike climbs 2,148 feet in 4 miles to a mesa top overlooking Angels Landing and the entire canyon."
+  },
+  {
+    "name": "Wave",
+    "region": "Arizona",
+    "difficulty": "moderate",
+    "description": "Lottery-only trail in Vermilion Cliffs to undulating Navajo sandstone formations in striking reds and oranges."
+  },
+  {
+    "name": "John Muir Trail",
+    "region": "California",
+    "difficulty": "strenuous",
+    "description": "211-mile multi-week journey from Yosemite Valley to the summit of Mount Whitney through the Sierra Nevada high country."
+  },
+  {
+    "name": "Lost Coast Trail",
+    "region": "California",
+    "difficulty": "hard",
+    "description": "25-mile remote coastal route along Northern California's rugged King Range; sections require tide-table planning."
+  },
+  {
+    "name": "Mount Whitney",
+    "region": "California",
+    "difficulty": "strenuous",
+    "description": "Summit trail to the highest peak in the lower 48 at 14,505 feet; 22-mile round trip with 6,100-foot gain."
+  },
+  {
+    "name": "Teton Crest Trail",
+    "region": "Wyoming",
+    "difficulty": "strenuous",
+    "description": "40-mile ridge route above 10,000 feet through Grand Teton National Park with views of the entire Teton Range."
+  },
+  {
+    "name": "Beehive Loop",
+    "region": "Maine",
+    "difficulty": "hard",
+    "description": "Acadia National Park's iron-rung ladder trail scaling vertical cliff faces above Sand Beach with Atlantic Ocean views."
+  },
+  {
+    "name": "Kalalau Trail",
+    "region": "Hawaii",
+    "difficulty": "strenuous",
+    "description": "11-mile one-way trail along Kauai's Na Pali Coast through tropical valleys and sea cliffs; permit required past Hanakapi'ai."
+  },
+  {
+    "name": "Cascade Pass",
+    "region": "Washington",
+    "difficulty": "moderate",
+    "description": "North Cascades National Park trail climbing through old-growth to a alpine pass with views of glaciated peaks."
+  },
+  {
+    "name": "Zion Narrows Top-Down",
+    "region": "Utah",
+    "difficulty": "hard",
+    "description": "16-mile point-to-point canyon wade through the full length of the Virgin River Narrows; requires shuttle and dry suit in spring."
+  },
+  {
+    "name": "Blue Ridge Parkway — Rough Ridge",
+    "region": "North Carolina",
+    "difficulty": "easy",
+    "description": "Short but exposed granite ridge walk in the Grandfather Mountain area with panoramic Blue Ridge views."
+  },
+  {
+    "name": "Longs Peak",
+    "region": "Colorado",
+    "difficulty": "strenuous",
+    "description": "Rocky Mountain National Park's only fourteener at 14,259 feet; the Keyhole Route is a 15-mile test piece for experienced hikers."
+  },
+  {
+    "name": "Maroon Bells – Four Pass Loop",
+    "region": "Colorado",
+    "difficulty": "strenuous",
+    "description": "26-mile loop through the Elk Mountains crossing four passes above 12,000 feet near Aspen, Colorado."
+  },
+  {
+    "name": "Delicate Arch",
+    "region": "Utah",
+    "difficulty": "moderate",
+    "description": "Arches National Park's most iconic trail — 3 miles round trip to the 65-foot freestanding sandstone arch on Utah's license plate."
+  },
+  {
+    "name": "Queens Garden / Navajo Loop",
+    "region": "Utah",
+    "difficulty": "moderate",
+    "description": "Bryce Canyon's essential 3-mile combo trail descending into the hoodoo forest and ascending through Wall Street narrows."
+  },
+  {
+    "name": "Timp Cave National Monument Trail",
+    "region": "Utah",
+    "difficulty": "moderate",
+    "description": "1.5-mile National Monument trail with 1,065-foot gain to the cave entrance; ranger-led cave tours required."
+  },
+  {
+    "name": "Kenai River Trail",
+    "region": "Alaska",
+    "difficulty": "easy",
+    "description": "Flat riverside hike along the Kenai River in the Kenai Peninsula with frequent brown bear and salmon viewing opportunities."
+  },
+  {
+    "name": "Harding Icefield Trail",
+    "region": "Alaska",
+    "difficulty": "strenuous",
+    "description": "Kenai Fjords National Park trail ascending 3,000 feet to views of one of the largest icefields in the US."
+  },
+  {
+    "name": "Franconia Ridge Loop",
+    "region": "New Hampshire",
+    "difficulty": "hard",
+    "description": "9-mile White Mountain classic connecting four peaks above treeline on an exposed ridge in Franconia Notch State Park."
+  },
+  {
+    "name": "Presidential Traverse",
+    "region": "New Hampshire",
+    "difficulty": "strenuous",
+    "description": "25-mile ridge traverse crossing all eight Presidential summits including Mount Washington; one of the hardest day hikes in the East."
+  },
+  {
+    "name": "Pictured Rocks — Chapel Loop",
+    "region": "Michigan",
+    "difficulty": "moderate",
+    "description": "10-mile loop through old-growth forest to Chapel Falls, Chapel Rock arch, and sandstone sea caves on Lake Superior."
+  },
+  {
+    "name": "Ozark Trail — Marble Creek",
+    "region": "Missouri",
+    "difficulty": "easy",
+    "description": "Gentle section of the Ozark Trail following clear Marble Creek through cedar glades and Precambrian granite outcrops."
+  },
+  {
+    "name": "Buffalo River Trail",
+    "region": "Arkansas",
+    "difficulty": "moderate",
+    "description": "36-mile trail following America's first national river through limestone bluffs, waterfalls, and hardwood hollows."
+  },
+  {
+    "name": "Chimney Tops",
+    "region": "Tennessee",
+    "difficulty": "hard",
+    "description": "Great Smoky Mountains National Park hike to twin rocky summits; the final scramble requires hand-over-hand climbing."
+  },
+  {
+    "name": "Alum Cave Trail",
+    "region": "Tennessee",
+    "difficulty": "moderate",
+    "difficulty": "moderate",
+    "description": "Great Smoky Mountains trail passing bluff shelters and the LeConte summit; popular for spring wildflowers."
+  },
+  {
+    "name": "Bear Hole Loop",
+    "region": "Pennsylvania",
+    "difficulty": "easy",
+    "description": "Ricketts Glen State Park's beginner-friendly section passing 10 named waterfalls through old-growth hemlocks."
+  },
+  {
+    "name": "Breakneck Ridge",
+    "region": "New York",
+    "difficulty": "hard",
+    "description": "Hudson Highlands scramble rising 1,300 feet in 0.7 miles; MetroNorth-accessible from New York City."
+  },
+  {
+    "name": "Katahdin — Hunt Trail",
+    "region": "Maine",
+    "difficulty": "strenuous",
+    "description": "Baxter State Park's route to the northern terminus of the Appalachian Trail at Katahdin's 5,268-foot summit."
+  },
+  {
+    "name": "Isle Royale — Greenstone Ridge",
+    "region": "Michigan",
+    "difficulty": "moderate",
+    "description": "40-mile spine of Lake Superior's remote wilderness island; accessible only by floatplane or ferry."
+  },
+  {
+    "name": "Tahoe Rim Trail — Mt. Rose Section",
+    "region": "Nevada",
+    "difficulty": "moderate",
+    "description": "10-mile stretch of the 165-mile Tahoe Rim Trail with views of Lake Tahoe and the Carson Valley from the Sierra crest."
+  },
+  {
+    "name": "Havasu Canyon to Supai Village",
+    "region": "Arizona",
+    "difficulty": "moderate",
+    "description": "8-mile trail descending through Hualapai Hilltop into Havasu Canyon to the village of the Havasupai Nation."
+  },
+  {
+    "name": "Haleakala Summit",
+    "region": "Hawaii",
+    "difficulty": "easy",
+    "description": "Short walk inside the massive volcanic crater of Haleakala on Maui at 10,023 feet; surreal cinder-cone landscape."
+  },
+  {
+    "name": "Diamond Head",
+    "region": "Hawaii",
+    "difficulty": "easy",
+    "description": "Oahu's most iconic hike climbing 0.8 miles inside the Diamond Head volcanic crater for views of Honolulu and Waikiki."
+  },
+  {
+    "name": "Wind Cave — Rankin Ridge Loop",
+    "region": "South Dakota",
+    "difficulty": "easy",
+    "description": "5-mile loop through Black Hills mixed-grass prairie with bison herds and views from the highest point in Wind Cave National Park."
+  },
+  {
+    "name": "Devil's Tower — Tower Trail",
+    "region": "Wyoming",
+    "difficulty": "easy",
+    "description": "1.3-mile loop around the base of the 867-foot volcanic monolith on the Belle Fourche River; ancient cultural site."
+  },
+  {
+    "name": "Garden of the Gods — Perkins Central Garden",
+    "region": "Colorado",
+    "difficulty": "easy",
+    "description": "Paved loop past towering red sandstone formations in Colorado Springs with views of Pikes Peak."
+  },
+  {
+    "name": "Emerald Lake Trail",
+    "region": "Colorado",
+    "difficulty": "easy",
+    "description": "3.6-mile out-and-back in Rocky Mountain National Park passing Nymph Lake and Dream Lake to Emerald Lake beneath Hallett Peak."
+  },
+  {
+    "name": "Quandary Peak",
+    "region": "Colorado",
+    "difficulty": "hard",
+    "description": "One of Colorado's most accessible fourteeners at 14,265 feet; 6.8-mile round trip from the East Ridge trailhead near Breckenridge."
+  },
+  {
+    "name": "Barr Trail to Pikes Peak",
+    "region": "Colorado",
+    "difficulty": "strenuous",
+    "description": "13-mile one-way climb to the 14,115-foot summit of Pikes Peak from Manitou Springs; cog railway optional for descent."
+  },
+  {
+    "name": "Zion Canyon Overlook",
+    "region": "Utah",
+    "difficulty": "easy",
+    "description": "Short 1-mile trail with minimal gain through slickrock and canyon wrens to a sandstone overlook above the canyon entrance."
+  },
+  {
+    "name": "Skyline Arch",
+    "region": "Utah",
+    "difficulty": "easy",
+    "description": "Arches National Park's easiest arch walk — 0.4-mile stroll to a 45-foot span that doubled in size overnight in 1940."
+  },
+  {
+    "name": "North Kaibab Trail to Roaring Springs",
+    "region": "Arizona",
+    "difficulty": "hard",
+    "description": "Grand Canyon's north-rim trail descending 3,050 feet to the perennial Roaring Springs waterfall; 9.4 miles round trip."
+  },
+  {
+    "name": "Raven Rock Loop",
+    "region": "North Carolina",
+    "difficulty": "moderate",
+    "description": "Hanging Rock State Park loop in the Sauratown Mountains with waterfall swimming holes and a quartzite summit."
+  },
+  {
+    "name": "Humpback Rocks",
+    "region": "Virginia",
+    "difficulty": "moderate",
+    "description": "Blue Ridge Parkway access trail to exposed quartzite outcrops with panoramic Shenandoah Valley views; 2 miles round trip."
+  },
+  {
+    "name": "Laurel Highlands Trail — High Point Section",
+    "region": "Pennsylvania",
+    "difficulty": "moderate",
+    "description": "Section of the 70-mile Laurel Highlands trail through rhododendron tunnels and Appalachian hardwood forest."
+  },
+  {
+    "name": "Ouachita National Recreation Trail",
+    "region": "Oklahoma",
+    "difficulty": "moderate",
+    "description": "223-mile trail from Oklahoma to Arkansas through the Ouachita Mountains; the Oklahoma section passes distinctive novaculite ridges."
+  },
+  {
+    "name": "South Kaibab – Bright Angel Corridor",
+    "region": "Arizona",
+    "difficulty": "hard",
+    "description": "Grand Canyon's most popular through-route descending South Kaibab's open ridges and returning via Bright Angel; 9.5 miles with river crossing."
+  },
+  {
+    "name": "Grand Prismatic Overlook",
+    "region": "Wyoming",
+    "difficulty": "easy",
+    "description": "Short 1-mile trail in Yellowstone with a hilltop aerial view of the 370-foot rainbow-colored Grand Prismatic Spring."
+  },
+  {
+    "name": "Mount Washburn",
+    "region": "Wyoming",
+    "difficulty": "moderate",
+    "description": "Yellowstone's best summit hike ascending 1,400 feet to a 10,243-foot fire lookout with 360-degree park views and frequent bighorn sightings."
+  },
+  {
+    "name": "South Rim Trail — Crater Lake",
+    "region": "Oregon",
+    "difficulty": "easy",
+    "description": "33-mile paved and unpaved rim trail circling the deepest lake in the US; day hikers sample any segment for caldera and island views."
+  },
+  {
+    "name": "Timberline Trail",
+    "region": "Oregon",
+    "difficulty": "strenuous",
+    "description": "40-mile loop circumnavigating Mount Hood through meadows, glaciers, and river crossings; permit required for some camp areas."
+  },
+  {
+    "name": "Cape Lookout",
+    "region": "Oregon",
+    "difficulty": "moderate",
+    "description": "Tillamook Coast headland hike through old-growth Sitka spruce to a bluff above the Pacific; whale watching in spring and fall."
+  },
+  {
+    "name": "Heather-Maple Pass Loop",
+    "region": "Washington",
+    "difficulty": "moderate",
+    "description": "Seven-mile loop in the North Cascades famous for October larch displays and views of Rainy Lake and Ann Lake."
+  },
+  {
+    "name": "Mirror Lake Trail",
+    "region": "Utah",
+    "difficulty": "easy",
+    "description": "0.8-mile stroll in the Uinta Mountains to a classic reflection lake framed by pine-clad ridges at 10,000 feet."
+  },
+  {
+    "name": "Coyote Buttes North",
+    "region": "Utah",
+    "difficulty": "moderate",
+    "description": "Cross-country route through the Vermilion Cliffs Wilderness to the Wave and Coyote Buttes formations; strict daily permit."
+  },
+  {
+    "name": "Mount Tom",
+    "region": "Massachusetts",
+    "difficulty": "moderate",
+    "description": "Metacomet-Monadnock Trail segment across the Holyoke Range with basalt cliff views above the Connecticut River Valley."
+  },
+  {
+    "name": "Cadillac Mountain North Ridge",
+    "region": "Maine",
+    "difficulty": "moderate",
+    "description": "Acadia's summit ridge approach past glacially polished granite slabs to the highest point on the US Atlantic coast at 1,530 feet."
+  },
+  {
+    "name": "Rampart Ridge Loop",
+    "region": "Washington",
+    "difficulty": "easy",
+    "description": "4.6-mile Mount Rainier National Park loop through old-growth fir and hemlock with filtered views of the Nisqually Valley."
+  },
+  {
+    "name": "Lake Serene",
+    "region": "Washington",
+    "difficulty": "hard",
+    "description": "8-mile Cascade scramble to a glacially carved alpine lake beneath Mount Index; 2,521 feet of gain through dense cedar forest."
+  },
+  {
+    "name": "Spruce Tree House Trail",
+    "region": "Colorado",
+    "difficulty": "easy",
+    "description": "Mesa Verde National Park's paved loop to the best-preserved ancestral Puebloan cliff dwelling; ranger-led tours available."
+  },
+  {
+    "name": "Slot Canyon — Antelope Canyon Upper",
+    "region": "Arizona",
+    "difficulty": "easy",
+    "description": "Navajo Nation guided tour through the upper slot canyon famous for shaft-of-light photography; tour guide required."
+  }
+]
