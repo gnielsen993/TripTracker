@@ -104,14 +104,14 @@ Plans:
   3. User can browse a national parks list, tap to mark a park visited, and see visited parks distinguished from unvisited in the list and on the tracking map (TRACK-05).
   4. User can browse a trails/hikes list and mark individual trails as completed (TRACK-06).
   5. The stats dashboard shows accurate totals for places visited, states, countries, national parks, and trails — numbers update immediately after any mark-visited action (TRACK-07).
-**Plans:** 7 plans
+**Plans:** 2/7 plans executed
 **UI hint:** yes
 
 Plans:
 
 **Wave 0 — TDD RED + Resources** *(unblocked)*
-- [ ] 03-01-PLAN.md — SchemaV2 (frozen V1 + NationalPark/Trail/CompletionRecord) + TrackingEnums + NPSService skeleton + MockNPSService + 5 failing TrackingTests
-- [ ] 03-02-PLAN.md — Bundle Natural Earth + US state GeoJSON + trails.json; wire gitignored NPS_API_KEY via Secrets.xcconfig + Info.plist (NPS key checkpoint)
+- [x] 03-01-PLAN.md — SchemaV2 (frozen V1 + NationalPark/Trail/CompletionRecord) + TrackingEnums + NPSService skeleton + MockNPSService + 5 failing TrackingTests
+- [x] 03-02-PLAN.md — Bundle Natural Earth + US state GeoJSON + trails.json; wire gitignored NPS_API_KEY via Secrets.xcconfig + Info.plist (NPS key checkpoint)
 
 **Wave 1 — Schema GREEN + tab** *(blocked on 03-01)*
 - [ ] 03-03-PLAN.md — Swap ModelContainer to SchemaV2 (plan-less migration) + add Tracking tab + TrackingView placeholder
@@ -184,7 +184,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 |-------|----------------|--------|-----------|
 | 1. Foundation | 5/5 | Complete   | 2026-05-25 |
 | 2. Core Save Loop | 6/6 | Complete   | 2026-05-25 |
-| 3. Adventure Tracking | 0/7 | Planned | - |
+| 3. Adventure Tracking | 2/7 | In Progress|  |
 | 4. Import & Capture | 0/TBD | Not started | - |
 | 5. Trip Planning | 0/TBD | Not started | - |
 | 6. Pre-Launch Polish | 0/TBD | Not started | - |
