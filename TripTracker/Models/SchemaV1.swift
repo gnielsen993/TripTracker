@@ -110,6 +110,6 @@ extension SchemaV1 {
     }
 }
 
-// Top-level alias — all app code continues to use SavedPlace unqualified.
-// This preserves backward compatibility: no changes required in existing Swift files.
-typealias SavedPlace = SchemaV1.SavedPlace
+// Note: typealias SavedPlace removed from this file.
+// SchemaV2.swift now defines typealias SavedPlace = SchemaV2.SavedPlace.
+// SchemaV1.SavedPlace remains as a frozen copy for migration history only.
