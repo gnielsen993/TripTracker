@@ -104,7 +104,7 @@ Plans:
   3. User can browse a national parks list, tap to mark a park visited, and see visited parks distinguished from unvisited in the list and on the tracking map (TRACK-05).
   4. User can browse a trails/hikes list and mark individual trails as completed (TRACK-06).
   5. The stats dashboard shows accurate totals for places visited, states, countries, national parks, and trails — numbers update immediately after any mark-visited action (TRACK-07).
-**Plans:** 3/7 plans executed
+**Plans:** 4/7 plans executed
 **UI hint:** yes
 
 Plans:
@@ -117,7 +117,7 @@ Plans:
 - [x] 03-03-PLAN.md — Swap ModelContainer to SchemaV2 (plan-less migration) + add Tracking tab + TrackingView placeholder
 
 **Wave 2 — Logic + data slices** *(blocked on Wave 1; 03-04 ∥ 03-05)*
-- [ ] 03-04-PLAN.md — Mark-visited slice: TrackingStats/computeStats/markVisited + PlaceDetailView Status section (D-11/D-12)
+- [x] 03-04-PLAN.md — Mark-visited slice: TrackingStats/computeStats/markVisited + PlaceDetailView Status section (D-11/D-12)
 - [ ] 03-05-PLAN.md — Data layer: NPSDataActor fetch+insert + GeoJSONLoader + TrailSeedLoader
 
 **Wave 3 — Globe hero** *(blocked on Wave 2)*
@@ -184,7 +184,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 |-------|----------------|--------|-----------|
 | 1. Foundation | 5/5 | Complete   | 2026-05-25 |
 | 2. Core Save Loop | 6/6 | Complete   | 2026-05-25 |
-| 3. Adventure Tracking | 3/7 | In Progress|  |
+| 3. Adventure Tracking | 4/7 | In Progress|  |
 | 4. Import & Capture | 0/TBD | Not started | - |
 | 5. Trip Planning | 0/TBD | Not started | - |
 | 6. Pre-Launch Polish | 0/TBD | Not started | - |

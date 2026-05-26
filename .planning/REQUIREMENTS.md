@@ -36,13 +36,13 @@
 
 ### Adventure Tracking
 
-- [ ] **TRACK-01**: User can mark a saved place as visited (records a date)
-- [ ] **TRACK-02**: Visited places render with a distinct visual state on the main map
+- [x] **TRACK-01**: User can mark a saved place as visited (records a date)
+- [x] **TRACK-02**: Visited places render with a distinct visual state on the main map
 - [ ] **TRACK-03**: User sees a full-screen fill map of states/countries they've visited (Flighty-style hero screen)
 - [ ] **TRACK-04**: State and country polygons are rendered from bundled GeoJSON (Natural Earth + Census TIGER) via `MapPolygon` — no third-party SDK
 - [ ] **TRACK-05**: User can browse national parks and mark parks as visited
 - [ ] **TRACK-06**: User can browse and mark hikes/trails as completed
-- [ ] **TRACK-07**: User sees personal adventure stats: places visited, states, countries, parks, trails
+- [x] **TRACK-07**: User sees personal adventure stats: places visited, states, countries, parks, trails
 - [x] **TRACK-08**: Tracking fill map is a separate full-screen view from the places pin map — never composited together
 
 ### Import & Capture
@@ -146,13 +146,13 @@
 | SETT-01 | Phase 2 | Complete |
 | SETT-04 | Phase 2 | Complete |
 | SETT-05 | Phase 2 | Complete |
-| TRACK-01 | Phase 3 | Pending |
-| TRACK-02 | Phase 3 | Pending |
+| TRACK-01 | Phase 3 | Complete |
+| TRACK-02 | Phase 3 | Complete |
 | TRACK-03 | Phase 3 | Pending |
 | TRACK-04 | Phase 3 | Pending |
 | TRACK-05 | Phase 3 | Pending |
 | TRACK-06 | Phase 3 | Pending |
-| TRACK-07 | Phase 3 | Pending |
+| TRACK-07 | Phase 3 | Complete |
 | TRACK-08 | Phase 3 | Complete |
 | IMPORT-01 | Phase 4 | Pending |
 | IMPORT-02 | Phase 4 | Pending |
