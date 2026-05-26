@@ -43,7 +43,7 @@
 - [ ] **TRACK-05**: User can browse national parks and mark parks as visited
 - [ ] **TRACK-06**: User can browse and mark hikes/trails as completed
 - [ ] **TRACK-07**: User sees personal adventure stats: places visited, states, countries, parks, trails
-- [ ] **TRACK-08**: Tracking fill map is a separate full-screen view from the places pin map — never composited together
+- [x] **TRACK-08**: Tracking fill map is a separate full-screen view from the places pin map — never composited together
 
 ### Import & Capture
 
@@ -153,7 +153,7 @@
 | TRACK-05 | Phase 3 | Pending |
 | TRACK-06 | Phase 3 | Pending |
 | TRACK-07 | Phase 3 | Pending |
-| TRACK-08 | Phase 3 | Pending |
+| TRACK-08 | Phase 3 | Complete |
 | IMPORT-01 | Phase 4 | Pending |
 | IMPORT-02 | Phase 4 | Pending |
 | IMPORT-03 | Phase 4 | Pending |
