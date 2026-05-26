@@ -101,45 +101,44 @@ struct PlaceDetailView: View {
                 .listRowInsets(.init())
             }
 
-            // MARK: Status toggle + DatePicker
+            // MARK: Status — D-11 Mark as Visited + D-12 Un-mark via ... menu
 
             Section("Status") {
-                Button {
-                    if place.status == .visited {
-                        place.status = .saved
-                        place.visitedAt = nil
-                    } else {
-                        place.status = .visited
-                        place.visitedAt = .now
-                    }
-                } label: {
-                    Text(place.status == .visited ? "Mark as Want to Go" : "Mark as Visited")
-                        .font(theme.typography.body)
-                        .foregroundStyle(
-                            place.status == .visited
-                                ? theme.colors.textSecondary
-                                : theme.colors.accent
-                        )
-                }
-                .listRowBackground(theme.colors.surface)
-                .listRowInsets(EdgeInsets(
-                    top: theme.spacing.l,
-                    leading: theme.spacing.l,
-                    bottom: theme.spacing.l,
-                    trailing: theme.spacing.l
-                ))
-
                 if place.status == .visited {
-                    DatePicker(
-                        "Visited Date",
-                        selection: Binding(
-                            get: { place.visitedAt ?? .now },
-                            set: { place.visitedAt = $0 }
-                        ),
-                        displayedComponents: .date
-                    )
-                    .datePickerStyle(.compact)
+                    // Visited state: show date text + always-visible compact DatePicker
+                    VStack(alignment: .leading, spacing: theme.spacing.xs) {
+                        Text("Visited \(place.visitedAt?.formatted(date: .long, time: .omitted) ?? "")")
+                            .font(theme.typography.body)
+                            .foregroundStyle(theme.colors.textSecondary)
+                        DatePicker(
+                            "Visited Date",
+                            selection: Binding(
+                                get: { place.visitedAt ?? .now },
+                                set: { place.visitedAt = $0 }
+                            ),
+                            displayedComponents: .date
+                        )
+                        .datePickerStyle(.compact)
+                    }
                     .listRowBackground(theme.colors.surface)
+                } else {
+                    // Unvisited state: prominent full-width "Mark as Visited" button (D-11)
+                    Button {
+                        markVisited(place)
+                    } label: {
+                        Text("Mark as Visited")
+                            .font(theme.typography.body)
+                            .foregroundStyle(theme.colors.accent)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .frame(minHeight: 50)
+                    .listRowBackground(theme.colors.surface)
+                    .listRowInsets(EdgeInsets(
+                        top: theme.spacing.l,
+                        leading: theme.spacing.l,
+                        bottom: theme.spacing.l,
+                        trailing: theme.spacing.l
+                    ))
                 }
             }
 
@@ -190,6 +189,21 @@ struct PlaceDetailView: View {
         .background(theme.colors.background)
         .navigationTitle(place.name.isEmpty ? "Place Detail" : place.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            // D-12: Un-mark affordance lives in a hidden ... menu — NOT a primary button.
+            // Destructive-styled so the user understands the action, but easily re-markable.
+            if place.status == .visited {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        Button("Remove visited date", role: .destructive) {
+                            unmarkVisited(place)
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                    }
+                }
+            }
+        }
         .confirmationDialog(
             "Delete \(place.name)?",
             isPresented: $showDeleteConfirmation,
