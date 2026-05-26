@@ -718,27 +718,31 @@ actor NPSDataActor {
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **NPS API key in Info.plist vs environment**
    - What we know: API key must not be committed to git; Info.plist is in source control for TripTracker
    - What's unclear: The correct mechanism to inject a non-committed secret at build time for iOS (xcconfig file not in git, or environment variable injection via Xcode scheme)
    - Recommendation: Use a `Secrets.xcconfig` file (gitignored) loaded by the Xcode scheme. For Phase 3, DEMO_KEY is acceptable for development; document the production key requirement for Phase 6.
+   - **RESOLVED:** `Secrets.xcconfig` (gitignored) loaded by Xcode; `Info.plist` reads `NPS_API_KEY = $(NPS_API_KEY)` from the xcconfig; executor registers key at developer.nps.gov. Implemented in 03-02 Task 2.
 
 2. **Exact GeoJSON file for US state matching**
    - What we know: Natural Earth admin1 has `name` properties; `SavedPlace.region` is populated by `MKLocalSearch` locality/adminArea fields
    - What's unclear: Whether `SavedPlace.region` values match Natural Earth state names exactly (e.g., "Utah" vs "UT" vs "Utah, USA")
    - Recommendation: Use `region` field for display stats (count distinct), and separately maintain a name-normalization lookup for the polygon fill matching. Prototype with a few real places before committing to the exact matching strategy.
+   - **RESOLVED:** GeoJSONLoader uses case-insensitive `localizedStandardContains` matching against the GeoJSON `name` property. Distinct-state stat counts use raw `region` strings from visited `SavedPlace` records (no polygon matching needed for stats). A lookup table is deferred to Phase 4 if polygon-fill accuracy proves insufficient. Implemented in 03-05 Task 2.
 
 3. **Marker pins on globe vs flat map behavior**
    - What we know: `MKMapView` with `MKHybridMapConfiguration` supports standard `MKAnnotation` / `MKMarkerAnnotationView` pins
    - What's unclear: Whether `Marker` (SwiftUI MapKit API) works inside a `UIViewRepresentable` wrapping, or whether `MKAnnotationView` / `MKMarkerAnnotationView` must be used directly
    - Recommendation: Use `MKPointAnnotation` + `MKMarkerAnnotationView` via the `MKMapViewDelegate.viewFor` method inside the `Coordinator`. The SwiftUI `Marker` struct is only available inside SwiftUI `Map` content builders, not in `UIViewRepresentable`.
+   - **RESOLVED:** `GlobeOverlayCoordinator` implements `MKMapViewDelegate.mapView(_:viewFor:)` returning `MKMarkerAnnotationView` with `glyphImage = UIImage(systemName: "leaf.fill")`. SwiftUI `Marker` is confirmed unavailable inside `UIViewRepresentable`. Implemented in 03-06 Task 2.
 
 4. **Trail bundled JSON schema**
    - What we know: Trails from bundled JSON; Phase 3 is a curated list
    - What's unclear: The exact fields and format of the bundled JSON; how many trails to include; difficulty enum values
    - Recommendation: Define a `TrailSeedData` Codable struct with fields matching `Trail @Model`; curate 50–100 notable US trails for Phase 3 MVP.
+   - **RESOLVED:** `struct TrailSeedData: Codable, Sendable { let name: String; let region: String; let difficulty: String; let description: String }`. Difficulty values: `"easy"`, `"moderate"`, `"hard"`, `"strenuous"` (matching `TrailDifficulty` rawValues). 50–100 trails curated in `trails.json`. Implemented in 03-05 Task 3 and 03-02 Task 1.
 
 ---
 
