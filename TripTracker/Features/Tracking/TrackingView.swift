@@ -199,7 +199,9 @@ struct TrackingView: View {
             }
         }
 
-        .onChange(of: visitedParks.count) { _, _ in
+        // Use the full array (not just .count) so membership changes — including
+        // un-marking a park — trigger a rebuild even when the count stays the same (CR-05).
+        .onChange(of: visitedParks) { _, _ in
             viewModel.recomputeStats(context: modelContext)
             // Rebuild park annotations so globe pins update immediately
             let allParks = (try? modelContext.fetch(FetchDescriptor<NationalPark>())) ?? []
