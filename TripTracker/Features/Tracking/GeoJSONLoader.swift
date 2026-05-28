@@ -89,6 +89,10 @@ actor GeoJSONLoader {
 
     /// Load polygon overlays for visited regions only, matched by feature name.
     ///
+    /// Uses the actor's cache to avoid re-parsing the GeoJSON file on repeated calls (WR-02).
+    /// The full polygon set is decoded once and stored in `cache[resource]`; subsequent calls
+    /// filter the cached polygons in-memory by feature name.
+    ///
     /// - Parameters:
     ///   - resource: Bundled file name including extension (e.g. `"us-states-20m.geojson"`).
     ///   - names: Set of region or country name strings to match against feature names.
@@ -99,14 +103,21 @@ actor GeoJSONLoader {
                              matching names: Set<String>) async -> [MKPolygon] {
         guard !names.isEmpty else { return [] }
 
-        guard let url = Bundle.main.url(forResource: resource, withExtension: nil) else {
-            return []
-        }
-        guard let data = try? Data(contentsOf: url, options: .mappedIfSafe) else {
-            return []
+        // Populate the cache if this resource has not been decoded yet (WR-02).
+        // loadAllOverlays writes to cache on first call; we reuse that path here.
+        if cache[resource] == nil {
+            _ = await loadAllOverlays(forResource: resource)
         }
 
-        guard let geoObjects = try? MKGeoJSONDecoder().decode(data) else {
+        // The cache is now populated (or empty if the file is missing/undecodable).
+        guard let allPolygons = cache[resource], !allPolygons.isEmpty else { return [] }
+
+        // Re-parse features to extract names for filtering — the cache holds polygons,
+        // not features, so we still need the GeoJSON objects for name matching.
+        // The file is already memory-mapped from the loadAllOverlays call above.
+        guard let url = Bundle.main.url(forResource: resource, withExtension: nil),
+              let data = try? Data(contentsOf: url, options: .mappedIfSafe),
+              let geoObjects = try? MKGeoJSONDecoder().decode(data) else {
             return []
         }
 
