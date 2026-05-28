@@ -50,9 +50,11 @@ func computeStats(context: ModelContext) -> TrackingStats {
     let visitedDescriptor = FetchDescriptor<SavedPlace>(predicate: visitedPredicate)
     stats.placesVisited = (try? context.fetchCount(visitedDescriptor)) ?? 0
 
-    // Distinct states and countries: fetch visited places and deduplicate with Set
-    var placeDescriptor = FetchDescriptor<SavedPlace>(predicate: visitedPredicate)
-    placeDescriptor.propertiesToFetch = [\SavedPlace.region, \SavedPlace.country]
+    // Distinct states and countries: fetch full visited place objects and deduplicate
+    // with Set in-memory. SwiftData has no DISTINCT/GROUP BY equivalent (Pattern 5).
+    // Note: propertiesToFetch is removed — it does not restrict which fields are
+    // returned in SwiftData; it only controls prefetch eagerness, not object shape (WR-09).
+    let placeDescriptor = FetchDescriptor<SavedPlace>(predicate: visitedPredicate)
     if let visited = try? context.fetch(placeDescriptor) {
         stats.statesVisited = Set(
             visited.compactMap { $0.region }.filter { !$0.isEmpty }
