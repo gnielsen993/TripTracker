@@ -88,7 +88,11 @@ final class SyncStatusManager {
             case .available:
                 status = .synced
                 try? await Task.sleep(for: .seconds(2))
-                status = nil
+                // Only clear to nil if no other code path changed the status during the
+                // sleep window (e.g., account flipped to .noAccount mid-sleep) (WR-01).
+                if status == .synced {
+                    status = nil
+                }
             case .noAccount:
                 status = .notSignedIn
             case .restricted, .temporarilyUnavailable:
