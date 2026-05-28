@@ -167,6 +167,9 @@ struct TrackingView: View {
 
         // MARK: Fetch parks + load GeoJSON on appear
         .task {
+            // 0. Seed bundled trails on first launch (idempotent — no-op if already seeded)
+            TrailSeedLoader.seedIfNeeded(context: modelContext)
+
             // 1. Fetch NPS parks if cache is stale or empty
             await viewModel.fetchParksIfNeeded(container: modelContext.container)
 
