@@ -96,22 +96,20 @@ private struct FilteredPlaceListContent: View {
         // Capture filter state values into local constants before entering #Predicate.
         // #Predicate cannot capture @Observable properties directly — they must be
         // plain local values (String / Bool) captured in the closure (Pitfall 3).
-        let typeRaws = filterState.selectedTypes.isEmpty
-            ? PlaceType.allCases.map(\.rawValue)
-            : Array(filterState.selectedTypes.map(\.rawValue))
-        let priorityRaws = filterState.selectedPriorities.isEmpty
-            ? PlacePriority.allCases.map(\.rawValue)
-            : Array(filterState.selectedPriorities.map(\.rawValue))
+        //
+        // Use the same empty-array short-circuit pattern as MapPlaceListContent —
+        // do NOT expand to allCases, which hardcodes status raw values and silently
+        // excludes future statuses (CR-01).
+        let typeRaws = filterState.selectedTypes.map(\.rawValue)
+        let priorityRaws = filterState.selectedPriorities.map(\.rawValue)
         let showVisited = filterState.showVisited
         let showUnvisited = filterState.showUnvisited
 
         _places = Query(filter: #Predicate<SavedPlace> { place in
-            typeRaws.contains(place.typeRaw)
-                && priorityRaws.contains(place.priorityRaw)
-                && (
-                    (showVisited && place.statusRaw == "visited")
-                    || (showUnvisited && (place.statusRaw == "saved" || place.statusRaw == "planned"))
-                )
+            (typeRaws.isEmpty || typeRaws.contains(place.typeRaw))
+                && (priorityRaws.isEmpty || priorityRaws.contains(place.priorityRaw))
+                && (showVisited ? true : place.statusRaw != "visited")
+                && (showUnvisited ? true : place.statusRaw == "visited")
         }, sort: \.name)
     }
 
