@@ -64,7 +64,28 @@ findings:
   warning: 9
   info: 4
   total: 19
-status: issues_found
+status: fixed
+fixed_at: 2026-05-28T00:00:00Z
+resolutions:
+  CR-01: "Fixed — aligned FilteredPlaceListContent predicate with MapPlaceListContent pattern; removed allCases expansion, used empty-array short-circuit"
+  CR-02: "Fixed — insertParks guards empty array before delete, propagates delete error instead of silencing with try?"
+  CR-03: "Fixed — replaced string interpolation URL construction with URLComponents so apiKey is percent-encoded"
+  CR-04: "Fixed — GeoJSONLoader promoted to stored property on TrackingViewModel so per-resource cache persists across loadGeoJSON calls"
+  CR-05: "Fixed — changed .onChange(of: visitedParks.count) to .onChange(of: visitedParks) so membership changes trigger annotation rebuild"
+  CR-06: "Fixed — save() validates trimmedName.count (not name.count) and stores trimmedName in SavedPlace"
+  WR-01: "Fixed — status cleared to nil only when it is still .synced after the sleep window"
+  WR-02: "Fixed — loadVisitedOverlays populates actor cache via loadAllOverlays on first call to avoid repeated GeoJSON re-parse"
+  WR-03: "Fixed — filterByViewport handles antimeridian-crossing regions with minLon > maxLon guard"
+  WR-04: "Fixed — removed misleading await from synchronous TrailSeedLoader.loadSeedData() call"
+  WR-05: "Fixed — MockNPSService changed to final class so callCount can be incremented without mutating; callCount += 1 added"
+  WR-06: "Fixed — added scheduleGeoJSONLoad() to TrackingViewModel that cancels prior geoJSONTask; TrackingView uses it instead of bare Task {}"
+  WR-07: "Fixed — save() returns Bool; AddPlaceConfirmView.performSave guards onSave() on the return value"
+  WR-08: "Fixed — PlaceDetailView uses local nameText buffer with onSubmit validation matching sourceURLText pattern"
+  WR-09: "Fixed — removed propertiesToFetch from computeStats and updated comment to reflect that SwiftData returns full objects regardless"
+  IN-01: "Skipped — Info severity, out of scope for this fix run"
+  IN-02: "Skipped — Info severity, out of scope for this fix run"
+  IN-03: "Skipped — Info severity, out of scope for this fix run"
+  IN-04: "Skipped — Info severity, out of scope for this fix run"
 ---
 
 # Phase 03: Code Review Report
