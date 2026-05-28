@@ -110,8 +110,14 @@ actor NPSDataActor: NPSService {
             return
         }
 
-        // Build URL — guard against malformed apiKey
-        guard let url = URL(string: "https://developer.nps.gov/api/v1/parks?limit=500&api_key=\(apiKey)") else {
+        // Build URL via URLComponents so the apiKey is percent-encoded and cannot
+        // inject additional query parameters (CR-03 — URL injection guard).
+        var components = URLComponents(string: "https://developer.nps.gov/api/v1/parks")!
+        components.queryItems = [
+            URLQueryItem(name: "limit", value: "500"),
+            URLQueryItem(name: "api_key", value: apiKey)
+        ]
+        guard let url = components.url else {
             throw NPSDataActorError.invalidURL
         }
 
