@@ -41,7 +41,14 @@ func filterByViewport(
 ) -> [SavedPlace] {
     places.filter { place in
         guard let lat = place.latitude, let lon = place.longitude else { return false }
-        return lat >= minLat && lat <= maxLat && lon >= minLon && lon <= maxLon
+        guard lat >= minLat && lat <= maxLat else { return false }
+        // Antimeridian handling (WR-03): when the viewport straddles ±180° longitude,
+        // minLon > maxLon (e.g. minLon=160, maxLon=-160). In that case a place is
+        // visible if it is east of minLon OR west of maxLon.
+        if minLon > maxLon {
+            return lon >= minLon || lon <= maxLon
+        }
+        return lon >= minLon && lon <= maxLon
     }
 }
 
