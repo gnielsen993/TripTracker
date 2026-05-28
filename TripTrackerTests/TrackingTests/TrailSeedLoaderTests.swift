@@ -26,9 +26,10 @@ struct TrailSeedLoaderTests {
 
     // TRACK-06: Bundled trails.json decodes to at least 50 trail records
     // RED until TrailSeedLoader + trails.json bundled resource exist (Plan 03-05)
-    @Test func trailJSONDecodes() async throws {
+    // loadSeedData() is a synchronous throwing function — `await` is misleading (WR-04).
+    @Test func trailJSONDecodes() throws {
         // TrailSeedLoader is implemented in Plan 03-05
-        let trails = try await TrailSeedLoader.loadSeedData()
+        let trails = try TrailSeedLoader.loadSeedData()
         #expect(trails.count >= 50)
     }
 }
