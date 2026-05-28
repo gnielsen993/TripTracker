@@ -17,6 +17,13 @@ When you're planning a trip to a specific region, instantly see only your saved 
 - ✓ App structure (App/ Features/ Models/ Theme/) — Phase 0
 - ✓ SIWA + CloudKit entitlements wired — Phase 0
 - ✓ Swift 6, iOS 26.x target, 5-tab shell (Home/Places/Map/Planner/Settings) — Phase 0
+- ✓ TRACK-01: Mark place visited with date (PlaceDetailView + markVisited/unmarkVisited) — Phase 3
+- ✓ TRACK-02: Visited places get teal polygon fill on globe — Phase 3
+- ✓ TRACK-03: Globe fill map of visited states/countries (GeoJSONLoader + MapPolygon overlays) — Phase 3
+- ✓ TRACK-04: National Parks checklist (NPS API + ParkDetailSheet mark-visited) — Phase 3
+- ✓ TRACK-05: Trails checklist (bundled trails.json + TrailDetailSheet mark-completed) — Phase 3
+- ✓ TRACK-06: Personal stats (places/states/countries/parks/trails) updating live — Phase 3
+- ✓ TRACK-07: Tracking tab fully separate from places pin map (TRACK-08 separation) — Phase 3
 
 ### Active
 
@@ -33,13 +40,6 @@ When you're planning a trip to a specific region, instantly see only your saved 
 - [ ] MAP-03: User can filter by place type, priority, and visited/unvisited status
 - [ ] MAP-04: Visited and want-to-go pins are visually distinct on the map
 - [ ] MAP-05: User can view saved places as a list with the same filters as the map
-
-**Adventure tracking**
-- [ ] TRACK-01: User can mark a place as visited (with date)
-- [ ] TRACK-02: Visited places render differently on the main map (color, fill, or stamp)
-- [ ] TRACK-03: User sees a fill map of states/countries they've set foot in
-- [ ] TRACK-04: User can track national parks and hikes/trails completed
-- [ ] TRACK-05: User sees personal stats: places visited, states, countries, parks, trails
 
 **TikTok import**
 - [ ] IMPORT-01: App extracts a likely place name and location from a shared TikTok URL
@@ -123,4 +123,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-05-23 after project initialization*
+*Last updated: 2026-05-28 — Phase 3 complete (adventure-tracking: globe hero, NPS parks, trails, live stats)*
