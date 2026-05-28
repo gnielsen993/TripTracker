@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation** - VersionedSchema, strict concurrency, CloudKit/SIWA wired, service protocols (completed 2026-05-25)
 - [x] **Phase 2: Core Save Loop** - Manual place save, full-bleed map, geographic filter, list view, theme picker (completed 2026-05-25)
-- [ ] **Phase 3: Adventure Tracking** - Mark visited, Flighty-style fill map, national parks, trails, stats dashboard
+- [x] **Phase 3: Adventure Tracking** - Mark visited, Flighty-style fill map, national parks, trails, stats dashboard (completed 2026-05-28)
 - [ ] **Phase 4: Import & Capture** - Share sheet extension, on-device extraction pipeline, KMZ/KML import
 - [ ] **Phase 5: Trip Planning** - Day trip generator, multi-day builder, feasibility engine, map export
 - [ ] **Phase 6: Pre-Launch Polish** - JSON backup, CloudKit production promotion gate, 2-device sync, performance
@@ -104,7 +104,7 @@ Plans:
   3. User can browse a national parks list, tap to mark a park visited, and see visited parks distinguished from unvisited in the list and on the tracking map (TRACK-05).
   4. User can browse a trails/hikes list and mark individual trails as completed (TRACK-06).
   5. The stats dashboard shows accurate totals for places visited, states, countries, national parks, and trails — numbers update immediately after any mark-visited action (TRACK-07).
-**Plans:** 6/7 plans executed
+**Plans:** 7/7 plans complete
 **UI hint:** yes
 
 Plans:
@@ -124,7 +124,7 @@ Plans:
 - [x] 03-06-PLAN.md — TrackingMapView (UIViewRepresentable globe) + GlobeOverlayCoordinator + TrackingViewModel
 
 **Wave 4 — Screen assembly** *(blocked on Wave 3)*
-- [ ] 03-07-PLAN.md — StatsView/Parks/Trails components + assembled TrackingView (globe + sheet + tabs + live stats) + human-verify checkpoint
+- [x] 03-07-PLAN.md — StatsView/Parks/Trails components + assembled TrackingView (globe + sheet + tabs + live stats) + human-verify checkpoint
 
 **Cross-cutting constraints:**
 - Plan-less `ModelContainer` — never pass `migrationPlan:` (uncatchable NSException; FitnessTracker playbook)
@@ -184,7 +184,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 |-------|----------------|--------|-----------|
 | 1. Foundation | 5/5 | Complete   | 2026-05-25 |
 | 2. Core Save Loop | 6/6 | Complete   | 2026-05-25 |
-| 3. Adventure Tracking | 6/7 | In Progress|  |
+| 3. Adventure Tracking | 7/7 | Complete   | 2026-05-28 |
 | 4. Import & Capture | 0/TBD | Not started | - |
 | 5. Trip Planning | 0/TBD | Not started | - |
 | 6. Pre-Launch Polish | 0/TBD | Not started | - |

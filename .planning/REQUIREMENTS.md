@@ -41,7 +41,7 @@
 - [x] **TRACK-03**: User sees a full-screen fill map of states/countries they've visited (Flighty-style hero screen)
 - [x] **TRACK-04**: State and country polygons are rendered from bundled GeoJSON (Natural Earth + Census TIGER) via `MapPolygon` — no third-party SDK
 - [x] **TRACK-05**: User can browse national parks and mark parks as visited
-- [ ] **TRACK-06**: User can browse and mark hikes/trails as completed
+- [x] **TRACK-06**: User can browse and mark hikes/trails as completed
 - [x] **TRACK-07**: User sees personal adventure stats: places visited, states, countries, parks, trails
 - [x] **TRACK-08**: Tracking fill map is a separate full-screen view from the places pin map — never composited together
 
@@ -151,7 +151,7 @@
 | TRACK-03 | Phase 3 | Complete |
 | TRACK-04 | Phase 3 | Complete |
 | TRACK-05 | Phase 3 | Complete |
-| TRACK-06 | Phase 3 | Pending |
+| TRACK-06 | Phase 3 | Complete |
 | TRACK-07 | Phase 3 | Complete |
 | TRACK-08 | Phase 3 | Complete |
 | IMPORT-01 | Phase 4 | Pending |
