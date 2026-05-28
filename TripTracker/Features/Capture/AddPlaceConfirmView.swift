@@ -198,8 +198,10 @@ struct AddPlaceConfirmView: View {
             }
         }
 
-        await viewModel.save(name: name, type: selectedType, latitude: lat, longitude: lon)
-        onSave()
+        // Guard onSave() on the return value — if save() returns false (nil context or
+        // validation failure) the sheet must not dismiss with no data persisted (WR-07).
+        let saved = await viewModel.save(name: name, type: selectedType, latitude: lat, longitude: lon)
+        if saved { onSave() }
     }
 }
 

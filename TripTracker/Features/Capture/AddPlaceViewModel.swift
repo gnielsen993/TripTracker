@@ -154,13 +154,17 @@ final class AddPlaceViewModel {
     ///   - type: Place category.
     ///   - latitude: WGS-84 latitude.
     ///   - longitude: WGS-84 longitude.
-    func save(name: String, type: PlaceType, latitude: Double, longitude: Double) async {
-        guard let context else { return }
+    /// - Returns: `true` if the place was successfully inserted; `false` if validation
+    ///   failed or the context is unavailable. Callers must check the return value before
+    ///   dismissing the sheet — a `false` return means nothing was persisted (WR-07).
+    @discardableResult
+    func save(name: String, type: PlaceType, latitude: Double, longitude: Double) async -> Bool {
+        guard let context else { return false }
         // T-02-02-01: Reject empty or oversized names (ASVS L1 V5 input validation).
         // Validate against trimmedName (not raw `name`) and store the trimmed value
         // so leading/trailing whitespace is never persisted (CR-06).
         let trimmedName = name.trimmingCharacters(in: .whitespaces)
-        guard !trimmedName.isEmpty, trimmedName.count <= 200 else { return }
+        guard !trimmedName.isEmpty, trimmedName.count <= 200 else { return false }
 
         isSaving = true
         defer { isSaving = false }
@@ -172,5 +176,6 @@ final class AddPlaceViewModel {
             longitude: longitude
         )
         context.insert(place)
+        return true
     }
 }
