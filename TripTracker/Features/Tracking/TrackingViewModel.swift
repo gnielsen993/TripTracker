@@ -56,6 +56,12 @@ final class ParkAnnotation: MKPointAnnotation, @unchecked Sendable {
 @MainActor
 final class TrackingViewModel {
 
+    // MARK: - Private Helpers
+
+    /// Persistent GeoJSONLoader instance — promotes the cache across loadGeoJSON calls.
+    /// Creating a new instance on every call discards the per-resource cache (CR-04).
+    private let geoJSONLoader = GeoJSONLoader()
+
     // MARK: - Init
 
     init() {}
@@ -130,14 +136,15 @@ final class TrackingViewModel {
     ///   - visitedRegions: Set of US state names that the user has visited.
     ///   - visitedCountries: Set of country names that the user has visited.
     func loadGeoJSON(visitedRegions: Set<String>, visitedCountries: Set<String>) async {
-        let loader = GeoJSONLoader()
+        // Use the persistent geoJSONLoader so its per-resource cache is reused
+        // across calls — avoids re-parsing large GeoJSON files on every mark action (CR-04).
 
         // Load visited US state polygons
         let statePolygons: [MKPolygon]
         if visitedRegions.isEmpty {
             statePolygons = []
         } else {
-            statePolygons = await loader.loadVisitedOverlays(
+            statePolygons = await geoJSONLoader.loadVisitedOverlays(
                 forResource: "us-states-20m.geojson",
                 matching: visitedRegions
             )
@@ -148,7 +155,7 @@ final class TrackingViewModel {
         if visitedCountries.isEmpty {
             countryPolygons = []
         } else {
-            countryPolygons = await loader.loadVisitedOverlays(
+            countryPolygons = await geoJSONLoader.loadVisitedOverlays(
                 forResource: "countries-50m.geojson",
                 matching: visitedCountries
             )
