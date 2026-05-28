@@ -14,6 +14,7 @@ import SwiftData
 import MapKit
 @testable import TripTracker
 
+@MainActor
 struct GeoJSONLoaderTests {
 
     // In-memory container helper — never touches disk or CloudKit
