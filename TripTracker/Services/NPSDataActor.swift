@@ -133,9 +133,16 @@ actor NPSDataActor: NPSService {
     /// `fetchAndCacheParks` delegates to this method after decoding the network response.
     ///
     /// - Parameter parks: Array of decoded `NPSPark` values (Sendable value types).
+    ///
+    /// Transactional safety (CR-02): the cache is only wiped when `parks` is non-empty,
+    /// so a failed decode or empty response never leaves the store with zero records.
+    /// The delete error is propagated (not silenced with try?) so store errors surface.
     func insertParks(_ parks: [NPSPark]) throws {
-        // Delete stale cache
-        try? modelContext.delete(model: NationalPark.self)
+        // Guard: never wipe the cache if there is nothing to replace it with (CR-02).
+        guard !parks.isEmpty else { return }
+
+        // Delete stale cache — propagate any store error (do NOT use try?)
+        try modelContext.delete(model: NationalPark.self)
 
         // Insert fresh records — skip parks with un-parseable coordinates (Pitfall 3)
         for park in parks {
