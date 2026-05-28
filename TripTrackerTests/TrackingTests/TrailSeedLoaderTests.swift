@@ -14,6 +14,7 @@ import Testing
 import SwiftData
 @testable import TripTracker
 
+@MainActor
 struct TrailSeedLoaderTests {
 
     // In-memory container helper — never touches disk or CloudKit

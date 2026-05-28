@@ -12,6 +12,7 @@ import Testing
 import SwiftData
 @testable import TripTracker
 
+@MainActor
 struct SchemaV2Tests {
 
     // In-memory container helper — never touches disk or CloudKit
