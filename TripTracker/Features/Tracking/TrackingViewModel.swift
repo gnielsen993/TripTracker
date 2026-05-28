@@ -62,6 +62,10 @@ final class TrackingViewModel {
     /// Creating a new instance on every call discards the per-resource cache (CR-04).
     private let geoJSONLoader = GeoJSONLoader()
 
+    /// Tracks the in-flight GeoJSON reload task so rapid successive mark/unmark actions
+    /// cancel the previous task before starting a new one (WR-06 race guard).
+    private var geoJSONTask: Task<Void, Never>?
+
     // MARK: - Init
 
     init() {}
@@ -198,6 +202,21 @@ final class TrackingViewModel {
 
         allParkAnnotations = all
         visitedParkAnnotations = visited
+    }
+
+    // MARK: - GeoJSON Task Wrapper
+
+    /// Cancel any in-flight GeoJSON task and start a fresh one.
+    ///
+    /// Prevents a race where rapid mark/unmark actions leave `visitedPolygons` in a
+    /// non-deterministic state because two concurrent loadGeoJSON calls write to it (WR-06).
+    /// Call this from TrackingView's `.onChange` handlers instead of calling loadGeoJSON
+    /// inside a bare `Task {}`.
+    func scheduleGeoJSONLoad(visitedRegions: Set<String>, visitedCountries: Set<String>) {
+        geoJSONTask?.cancel()
+        geoJSONTask = Task {
+            await loadGeoJSON(visitedRegions: visitedRegions, visitedCountries: visitedCountries)
+        }
     }
 
     // MARK: - Stats Recompute

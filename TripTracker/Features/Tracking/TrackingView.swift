@@ -191,12 +191,12 @@ struct TrackingView: View {
             viewModel.recomputeStats(context: modelContext)
             let visitedRegions = Set(visitedPlaces.compactMap { $0.region }.filter { !$0.isEmpty })
             let visitedCountries = Set(visitedPlaces.compactMap { $0.country }.filter { !$0.isEmpty })
-            Task {
-                await viewModel.loadGeoJSON(
-                    visitedRegions: visitedRegions,
-                    visitedCountries: visitedCountries
-                )
-            }
+            // Use scheduleGeoJSONLoad to cancel any in-flight task before starting a new
+            // one — prevents a visitedPolygons race on rapid mark/unmark actions (WR-06).
+            viewModel.scheduleGeoJSONLoad(
+                visitedRegions: visitedRegions,
+                visitedCountries: visitedCountries
+            )
         }
 
         // Use the full array (not just .count) so membership changes — including
