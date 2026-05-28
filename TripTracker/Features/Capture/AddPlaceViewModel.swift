@@ -157,14 +157,16 @@ final class AddPlaceViewModel {
     func save(name: String, type: PlaceType, latitude: Double, longitude: Double) async {
         guard let context else { return }
         // T-02-02-01: Reject empty or oversized names (ASVS L1 V5 input validation).
+        // Validate against trimmedName (not raw `name`) and store the trimmed value
+        // so leading/trailing whitespace is never persisted (CR-06).
         let trimmedName = name.trimmingCharacters(in: .whitespaces)
-        guard !trimmedName.isEmpty, name.count <= 200 else { return }
+        guard !trimmedName.isEmpty, trimmedName.count <= 200 else { return }
 
         isSaving = true
         defer { isSaving = false }
 
         let place = SavedPlace(
-            name: name,
+            name: trimmedName,
             type: type,
             latitude: latitude,
             longitude: longitude
