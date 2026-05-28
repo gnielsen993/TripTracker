@@ -25,10 +25,14 @@ struct PlaceDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showDeleteConfirmation: Bool = false
     @State private var sourceURLText: String
+    // Local name buffer — mirrors the sourceURLText pattern. Validated on submit so
+    // an empty name cannot be autosaved to the model (WR-08).
+    @State private var nameText: String
 
     init(place: SavedPlace) {
         self.place = place
         _sourceURLText = State(initialValue: place.sourceURL?.absoluteString ?? "")
+        _nameText = State(initialValue: place.name)
     }
 
     var body: some View {
@@ -36,9 +40,21 @@ struct PlaceDetailView: View {
             // MARK: Name
 
             Section {
-                TextField("Name", text: $place.name)
+                // Use local nameText buffer so validation runs on submit before
+                // writing to the @Model — prevents an empty name being autosaved (WR-08).
+                TextField("Name", text: $nameText)
                     .font(theme.typography.body)
                     .foregroundStyle(theme.colors.textPrimary)
+                    .onSubmit {
+                        let trimmed = nameText.trimmingCharacters(in: .whitespaces)
+                        if !trimmed.isEmpty {
+                            place.name = trimmed
+                            nameText = trimmed
+                        } else {
+                            // Reject empty names — reset the buffer to the last valid name.
+                            nameText = place.name
+                        }
+                    }
             }
             .listRowBackground(theme.colors.surface)
 
