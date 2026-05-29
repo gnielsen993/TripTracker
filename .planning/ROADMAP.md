@@ -146,7 +146,28 @@ Plans:
   3. User must explicitly confirm or correct the extracted place name and map pin location before it is saved — the app never silently saves an auto-extracted location (IMPORT-04).
   4. A Google Maps KMZ or KML file can be opened in TripTracker via Files or the share sheet; the app parses placemarks and presents them for bulk review before saving (IMPORT-06).
   5. During any import flow (URL or KMZ/KML), the app detects places within ~500m of existing pins and surfaces a duplicate warning for each before saving (IMPORT-07).
-**Plans:** TBD
+**Plans:** 3 plans
+
+Plans:
+
+**Wave 0 — Foundation + TDD RED** *(unblocked)*
+- [ ] 04-01-PLAN.md — App Group entitlement + SchemaV3 (.kmzImport) + ImportConfidence/ImportedPlaceCandidate refactor + ImportQueueManager + 5 failing ImportTests stubs + sample.kml fixture
+
+**Wave 1 — URL Import Vertical Slice** *(blocked on 04-01)*
+- [ ] 04-02-PLAN.md — Share Extension target + URLExtractionService pipeline + ImportConfirmView + scenePhase/openURL drain (IMPORT-01..05) + device checkpoint
+
+**Wave 2 — KMZ/KML Import Vertical Slice** *(blocked on 04-01, 04-02)*
+- [ ] 04-03-PLAN.md — KMZParser (unpack + KML parse + category map) + ImportBatchActor + KMZImportReviewView + document-type wiring (IMPORT-06, IMPORT-07) + KMZ device checkpoint
+
+**Cross-cutting constraints:**
+- Share Extension is a thin trigger only — UIKit + UniformTypeIdentifiers, writes URL to App Group, no SwiftData/ModelContainer (IMPORT-05, Pitfall 2)
+- `URLExtractionService` is `@MainActor` — LPMetadataProvider creates a WKWebView (Pitfall 1); new `NLTagger` per call, never stored (Pitfall 6)
+- No save without an explicit user tap — extraction never auto-saves (IMPORT-04); D-04 falls through to manual entry
+- SchemaV3 is a frozen field-for-field copy of V2; plan-less migration only — never pass `migrationPlan:` (FitnessTracker playbook)
+- KML coordinates are lon,lat order (Pitfall 8); `@ModelActor` bulk insert requires explicit `try context.save()` (Pitfall 7)
+- KMZ ZIP reader validates entry filenames (no `..` / leading `/`); coordinates clamped to lat[-90,90]/lon[-180,180]; names capped at 200 chars
+- `.sheet()` not `.fullScreenCover()` (D-13); `Marker` not `Annotation` for any map preview (MAP-08/D-16)
+- Zero new third-party packages (RESEARCH.md audit empty); ZIPFoundation only as an escalated exception if A2 DEFLATE fails
 
 ### Phase 5: Trip Planning
 **Goal:** Users can generate day trips and multi-day itineraries from their saved places, receive honest feasibility feedback, edit stops manually, export routes to Apple Maps or Google Maps, and mark trips complete to update visited status.
@@ -185,6 +206,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 1. Foundation | 5/5 | Complete   | 2026-05-25 |
 | 2. Core Save Loop | 6/6 | Complete   | 2026-05-25 |
 | 3. Adventure Tracking | 7/7 | Complete   | 2026-05-28 |
-| 4. Import & Capture | 0/TBD | Not started | - |
+| 4. Import & Capture | 0/3 | Planned | - |
 | 5. Trip Planning | 0/TBD | Not started | - |
 | 6. Pre-Launch Polish | 0/TBD | Not started | - |
