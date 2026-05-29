@@ -776,7 +776,7 @@ func classifyConfidence(
     case (true, true):   return .high
     case (false, true):  return .low     // geocoded but no NLTagger entity
     case (true, false):  return .medium  // tagger hit but geocoding failed
-    case (false, false): throw ExtractionError.noPlaceFound
+    case (false, false): return .low     // degrade to .low (no throw) — view always has a confidence
     }
 }
 ```
@@ -815,27 +815,27 @@ func classifyConfidence(
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
-1. **TikTok og:title quality on device**
+1. **TikTok og:title quality on device** — RESOLVED — confidence classification is injectable/tunable (`URLExtractionService.classifyConfidence`); empirical risk accepted with the human-verify checkpoint in Plan 02 (Task 4) recording real TikTok confidence results. If A1 is disproven, the v2 server-side fallback (IMPORT-V2-01, deferred) is warranted.
    - What we know: `LPMetadataProvider` fetches Open Graph metadata; TikTok's server-rendered `og:title` typically includes creator handle + caption text
    - What's unclear: Whether the caption contains geographic mentions reliable enough for NLTagger confidence >= .medium on real TikTok video URLs about travel destinations
-   - Recommendation: Include a test fixture in `URLExtractionTests.swift` that records real captured LPLinkMetadata responses as JSON fixtures for offline testing; flag in Wave 0 as a human-verify checkpoint
+   - Resolution: Include a test fixture in `URLExtractionTests.swift` that records real captured LPLinkMetadata responses; flag in Wave 0 / Plan 02 as a human-verify checkpoint. Classification thresholds are tunable post-testing without touching `ImportConfirmView`.
 
-2. **KMZ DEFLATE decompression via NSData**
+2. **KMZ DEFLATE decompression via NSData** — RESOLVED — `KMZUnpacker` implements the method=8 DEFLATE path via `(compressedData as NSData).decompressed(using: .zlib)` (04-03 Task 1); empirical risk accepted; ZIPFoundation escalation is the documented fallback if the NSData approach fails on a real export; validated by the Plan 03 (Task 3) human-verify checkpoint.
    - What we know: Foundation's `NSData` has `compressed(using:)` and `decompressed(using:)` via `NSDataCompressionAlgorithm`; the `.zlib` algorithm covers DEFLATE with a zlib wrapper
    - What's unclear: Whether ZIP DEFLATE (raw DEFLATE, no zlib header) is the same as `NSDataCompressionAlgorithm.zlib`; there is a known distinction between "raw DEFLATE" and "zlib-wrapped DEFLATE"
-   - Recommendation: Wave 0 should include a human-verify checkpoint: "Verify KMZ from an actual Google Maps export unzips correctly via NSData.decompressed(using: .zlib); if not, add ZIPFoundation as an approved exception to the no-third-party-libs constraint"
+   - Resolution: Plan 03 implements the DEFLATE path; the Wave 0 `sample.kmz` fixture validates the format/stored path, and the Plan 03 human-verify checkpoint is the definitive A2 gate against a real Google Maps export. If it fails, add ZIPFoundation as an approved exception to the no-third-party constraint (escalate before merging).
 
-3. **App already foregrounded when URL shared**
+3. **App already foregrounded when URL shared** — RESOLVED — Plans add `onOpenURL` as a secondary drain fallback in RootView (04-02 Task 3), alongside the `scenePhase.active` drain.
    - What we know: `scenePhase.active` change only fires on foreground transition
    - What's unclear: Whether the Share Extension flow always backgrounds the main app before handing control back (on iPhone it typically does)
-   - Recommendation: Add `onOpenURL` handler in RootView as a secondary drain; alternatively, check pending queue in `onAppear` of the main TabView
+   - Resolution: 04-02 Task 3 adds an `onOpenURL` handler in RootView as the same-session secondary drain trigger.
 
-4. **PlaceSourceKind.url vs. .tiktok / .instagram differentiation**
+4. **PlaceSourceKind.url vs. .tiktok / .instagram differentiation** — RESOLVED — 04-02 Task 3 adds an `inferSourceKind(from:)` helper using the URL host to distinguish `.tiktok`, `.instagram`, `.youtube`, and `.url`.
    - What we know: `PlaceSourceKind` already has `.tiktok` and `.instagram` cases
    - What's unclear: Whether Phase 4 should infer source kind from the URL host (e.g., `url.host?.contains("tiktok.com")`) for richer metadata, or use a generic `.url` case
-   - Recommendation: Infer source kind from URL host in `URLExtractionService`; this adds no schema risk (enum cases already exist) and gives users richer Place Detail display
+   - Resolution: Infer source kind from URL host in the import view's `inferSourceKind(from:)` helper (host contains "tiktok" → .tiktok, "instagram" → .instagram, "youtube" → .youtube, else .url); no schema risk (enum cases already exist) and richer Place Detail display.
 
 ---
 
@@ -879,7 +879,7 @@ func classifyConfidence(
 | IMPORT-02 | NLTagger extracts place name from known title strings | unit | `ImportTests/URLExtractionTests.swift::testNLTaggerExtractsPlaceName` | ❌ Wave 0 |
 | IMPORT-02 | MKLocalSearch geocodes place name (mock) | unit | `ImportTests/URLExtractionTests.swift::testGeocodingReturnsCoordinates` | ❌ Wave 0 |
 | IMPORT-03 | Confidence classification correctly assigns high/medium/low | unit | `ImportTests/ConfidenceClassificationTests.swift` | ❌ Wave 0 |
-| IMPORT-04 | ImportConfirmView never calls save() without user tap | manual | — | ❌ Wave 0 |
+| IMPORT-04 | ImportConfirmView never calls save() without user tap | unit | `ImportTests/ImportConfirmViewTests.swift` | ❌ Wave 0 |
 | IMPORT-05 | ImportQueueManager correctly enqueues and dequeues URLs | unit | `ImportTests/ImportQueueManagerTests.swift` | ❌ Wave 0 |
 | IMPORT-06 | KMLParser extracts name and coordinates from known KML fixture | unit | `ImportTests/KMLParserTests.swift` | ❌ Wave 0 |
 | IMPORT-06 | KML category mapping assigns correct PlaceType | unit | `ImportTests/KMLCategoryMappingTests.swift` | ❌ Wave 0 |
@@ -896,6 +896,7 @@ func classifyConfidence(
 - [ ] `TripTrackerTests/ImportTests/KMLParserTests.swift` — covers IMPORT-06 (requires KML fixture in test bundle)
 - [ ] `TripTrackerTests/ImportTests/KMLCategoryMappingTests.swift` — covers IMPORT-06 category mapping
 - [ ] `TripTrackerTests/ImportTests/ImportQueueManagerTests.swift` — covers IMPORT-05 (uses in-memory UserDefaults)
+- [ ] `TripTrackerTests/ImportTests/ImportConfirmViewTests.swift` — covers IMPORT-04 (no auto-save guard; built in Plan 02 Task 3)
 - [ ] KML test fixture file: `TripTrackerTests/ImportTests/Fixtures/sample.kml` — a representative Google Maps KML export
 - [ ] KMZ test fixture file: `TripTrackerTests/ImportTests/Fixtures/sample.kmz` — a real Google Maps KMZ export for ZIP decompression validation
 
