@@ -154,11 +154,20 @@ final class AddPlaceViewModel {
     ///   - type: Place category.
     ///   - latitude: WGS-84 latitude.
     ///   - longitude: WGS-84 longitude.
+    ///   - sourceURL: Optional source URL (from URL import flow). Defaults to nil.
+    ///   - sourceKind: Provenance of the place record. Defaults to `.manual`.
     /// - Returns: `true` if the place was successfully inserted; `false` if validation
     ///   failed or the context is unavailable. Callers must check the return value before
     ///   dismissing the sheet — a `false` return means nothing was persisted (WR-07).
     @discardableResult
-    func save(name: String, type: PlaceType, latitude: Double, longitude: Double) async -> Bool {
+    func save(
+        name: String,
+        type: PlaceType,
+        latitude: Double,
+        longitude: Double,
+        sourceURL: URL? = nil,
+        sourceKind: PlaceSourceKind = .manual
+    ) async -> Bool {
         guard let context else { return false }
         // T-02-02-01: Reject empty or oversized names (ASVS L1 V5 input validation).
         // Validate against trimmedName (not raw `name`) and store the trimmed value
@@ -173,7 +182,9 @@ final class AddPlaceViewModel {
             name: trimmedName,
             type: type,
             latitude: latitude,
-            longitude: longitude
+            longitude: longitude,
+            sourceURL: sourceURL,
+            sourceKind: sourceKind
         )
         context.insert(place)
         return true
