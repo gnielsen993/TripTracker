@@ -197,10 +197,5 @@ extension SchemaV2 {
 
 // MARK: - Top-level aliases
 
-// App code uses unqualified names — no changes required in existing Swift files.
-// SchemaV1.swift's `typealias SavedPlace = SchemaV1.SavedPlace` has been removed;
-// this alias is now the single source of truth for SavedPlace.
-typealias SavedPlace = SchemaV2.SavedPlace
-typealias NationalPark = SchemaV2.NationalPark
-typealias Trail = SchemaV2.Trail
-typealias CompletionRecord = SchemaV2.CompletionRecord
+// Typealiases moved to SchemaV3.swift — SchemaV3 is the active schema.
+// Do not re-add aliases here; SchemaV2 is a frozen historical copy only.
