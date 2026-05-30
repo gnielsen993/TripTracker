@@ -59,6 +59,7 @@ enum PlaceSourceKind: String, CaseIterable, Codable, Sendable {
     case youtube
     case blog
     case unknown
+    case kmzImport   // Added in SchemaV3 for KMZ/KML file import
 }
 
 enum PlacePriority: String, CaseIterable, Codable, Sendable {

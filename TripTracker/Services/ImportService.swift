@@ -2,10 +2,31 @@
 //  ImportService.swift
 //  TripTracker
 //
-//  Protocol stub. Phase 4 (import pipeline) refines this.
+//  Import service protocol and supporting types.
+//  Phase 4 replaces the Double confidence field with ImportConfidence enum
+//  and adds a coordinate field to ImportedPlaceCandidate.
 //
 
 import Foundation
+import CoreLocation
+
+/// Confidence tier for URL import extraction. Replaces the former Double field.
+/// String raw value for serialization compatibility.
+/// Sendable so candidates can cross actor boundaries without compiler warnings.
+enum ImportConfidence: String, Sendable, CaseIterable {
+    case high
+    case medium
+    case low
+
+    /// Human-readable label for display in the import confirmation UI.
+    var localizedLabel: String {
+        switch self {
+        case .high:   "High confidence"
+        case .medium: "Medium confidence"
+        case .low:    "Low confidence — verify below"
+        }
+    }
+}
 
 /// A candidate place extracted from an imported URL (TikTok, Instagram, etc.).
 ///
@@ -13,20 +34,19 @@ import Foundation
 struct ImportedPlaceCandidate: Sendable {
     /// Human-readable name of the extracted place.
     let name: String
+    /// Geographic coordinate resolved from the extracted place name.
+    /// Nil when geocoding fails or the extraction confidence is too low to attempt geocoding.
+    let coordinate: CLLocationCoordinate2D?
     /// The source URL the candidate was extracted from.
     let sourceURL: URL
-    /// Extraction confidence in the range 0.0 – 1.0.
-    ///
-    /// Phase 4 replaces this `Double` with a typed confidence enum once
-    /// the import pipeline defines its confidence tiers.
-    let confidence: Double
+    /// Extraction confidence tier.
+    let confidence: ImportConfidence
 }
 
 /// Extracts a place candidate from a user-shared URL.
 ///
 /// Conforming types must be `Sendable` so they can be injected into
 /// `@MainActor` feature ViewModels without isolation warnings.
-/// Phase 4 (import pipeline) will refine the method signature.
 protocol ImportService: Sendable {
     /// Attempt to extract a place from `url`.
     ///

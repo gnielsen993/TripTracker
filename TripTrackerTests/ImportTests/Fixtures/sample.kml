@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>My Saved Places</name>
+    <description>Exported from Google Maps</description>
+
+    <Placemark>
+      <name>Antelope Canyon</name>
+      <description>Stunning slot canyon in Arizona</description>
+      <styleUrl>#icon-1502-DB4436</styleUrl>
+      <ExtendedData>
+        <Data name="Category">
+          <value>Natural Feature</value>
+        </Data>
+      </ExtendedData>
+      <Point>
+        <coordinates>-111.3743,36.8619,0</coordinates>
+      </Point>
+    </Placemark>
+
+    <Placemark>
+      <name>Zion Narrows Trailhead</name>
+      <description>Start of the iconic narrows hike</description>
+      <styleUrl>#icon-1502-0288D1</styleUrl>
+      <ExtendedData>
+        <Data name="Category">
+          <value>Hiking Trail</value>
+        </Data>
+      </ExtendedData>
+      <Point>
+        <coordinates>-112.9480,37.2996,0</coordinates>
+      </Point>
+    </Placemark>
+
+    <Placemark>
+      <name>The Spotted Dog Cafe</name>
+      <description>Great breakfast spot in Springdale</description>
+      <styleUrl>#icon-restaurant-red</styleUrl>
+      <ExtendedData>
+        <Data name="Category">
+          <value>Restaurant</value>
+        </Data>
+      </ExtendedData>
+      <Point>
+        <coordinates>-112.9982,37.1884,0</coordinates>
+      </Point>
+    </Placemark>
+
+  </Document>
+</kml>
