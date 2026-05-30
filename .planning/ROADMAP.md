@@ -146,12 +146,12 @@ Plans:
   3. User must explicitly confirm or correct the extracted place name and map pin location before it is saved — the app never silently saves an auto-extracted location (IMPORT-04).
   4. A Google Maps KMZ or KML file can be opened in TripTracker via Files or the share sheet; the app parses placemarks and presents them for bulk review before saving (IMPORT-06).
   5. During any import flow (URL or KMZ/KML), the app detects places within ~500m of existing pins and surfaces a duplicate warning for each before saving (IMPORT-07).
-**Plans:** 3 plans
+**Plans:** 1/3 plans executed
 
 Plans:
 
 **Wave 0 — Foundation + TDD RED** *(unblocked)*
-- [ ] 04-01-PLAN.md — App Group entitlement + SchemaV3 (.kmzImport) + ImportConfidence/ImportedPlaceCandidate refactor + ImportQueueManager + 5 failing ImportTests stubs + sample.kml fixture
+- [x] 04-01-PLAN.md — App Group entitlement + SchemaV3 (.kmzImport) + ImportConfidence/ImportedPlaceCandidate refactor + ImportQueueManager + 5 failing ImportTests stubs + sample.kml fixture
 
 **Wave 1 — URL Import Vertical Slice** *(blocked on 04-01)*
 - [ ] 04-02-PLAN.md — Share Extension target + URLExtractionService pipeline + ImportConfirmView + scenePhase/openURL drain (IMPORT-01..05) + device checkpoint
@@ -206,6 +206,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 1. Foundation | 5/5 | Complete   | 2026-05-25 |
 | 2. Core Save Loop | 6/6 | Complete   | 2026-05-25 |
 | 3. Adventure Tracking | 7/7 | Complete   | 2026-05-28 |
-| 4. Import & Capture | 0/3 | Planned | - |
+| 4. Import & Capture | 1/3 | In Progress|  |
 | 5. Trip Planning | 0/TBD | Not started | - |
 | 6. Pre-Launch Polish | 0/TBD | Not started | - |
