@@ -1,5 +1,4 @@
-// TDD RED for IMPORT-04 (no auto-save) — fails until ImportConfirmView is built
-// routing save exclusively through the Save button.
+// TDD GREEN — IMPORT-04 no-auto-save guard.
 //
 // This test proves IMPORT-04: the extraction/task-completion path in ImportConfirmView
 // does NOT persist a SavedPlace. Only an explicit performSave (Save button) persists.

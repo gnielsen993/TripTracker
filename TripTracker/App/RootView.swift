@@ -4,12 +4,18 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct RootView: View {
     @Environment(ThemeManager.self) private var themeManager
     @Environment(SyncStatusManager.self) private var syncStatusManager
     @Environment(FilterState.self) private var filterState
+    @Environment(ImportQueueManager.self) private var importQueueManager
     @Environment(\.colorScheme) private var systemScheme
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.modelContext) private var modelContext
+
+    @State private var pendingImportURL: URL?
 
     var body: some View {
         let theme = themeManager.theme(for: systemScheme)
@@ -44,11 +50,43 @@ struct RootView: View {
                 SyncStatusBanner()
             }
         }
+        // Drain the App Group import queue when the app becomes active (D-02, Research Pattern 2).
+        // Two-parameter form required: Pitfall 5 from RESEARCH.md.
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active {
+                pendingImportURL = importQueueManager.dequeueFirst()
+            }
+        }
+        // Same-session fallback: openURL fires when the app is already foreground (Research A5).
+        .onOpenURL { _ in
+            pendingImportURL = importQueueManager.dequeueFirst()
+        }
+        // FIFO import sheet — dismissing one presents the next if queued (D-02).
+        .sheet(item: $pendingImportURL) { url in
+            ImportConfirmView(
+                sourceURL: url,
+                viewModel: AddPlaceViewModel(context: modelContext),
+                onDismiss: {
+                    // After the user dismisses, check for further queued items (D-02 FIFO).
+                    pendingImportURL = importQueueManager.dequeueFirst()
+                }
+            )
+        }
     }
+}
+
+// MARK: - URL Identifiable conformance for .sheet(item:)
+
+// `.sheet(item:)` requires `Binding<URL?>` where URL is `Identifiable`.
+// URL is a value type that naturally identifies by its absoluteString.
+extension URL: @retroactive Identifiable {
+    public var id: String { absoluteString }
 }
 
 #Preview {
     RootView()
         .environment(ThemeManager())
         .environment(SyncStatusManager())
+        .environment(FilterState())
+        .environment(ImportQueueManager(suiteName: nil))
 }
