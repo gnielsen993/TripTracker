@@ -21,6 +21,13 @@
 			remoteGlobalIDString = 5FF7F1342FB3A7CA009C2E9B;
 			remoteInfo = TripTracker;
 		};
+		BB000010BB000010BB000010 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5FF7F12D2FB3A7CA009C2E9B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BB000001BB000001BB000001;
+			remoteInfo = TripTrackerShareExtension;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
@@ -29,6 +36,10 @@
 		5FF7F14C2FB3A7CC009C2E9B /* TripTrackerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TripTrackerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA000002AA000002AA000002 /* Secrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.xcconfig; sourceTree = "<group>"; };
 		AA000003AA000003AA000003 /* Secrets.example.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.example.xcconfig; sourceTree = "<group>"; };
+		BB000002BB000002BB000002 /* TripTrackerShareExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TripTrackerShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		BB000003BB000003BB000003 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		BB000004BB000004BB000004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		BB000005BB000005BB000005 /* TripTrackerShareExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TripTrackerShareExtension.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -84,6 +95,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BB000006BB000006BB000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -93,6 +111,7 @@
 				5FF7F1372FB3A7CA009C2E9B /* TripTracker */,
 				5FF7F1452FB3A7CC009C2E9B /* TripTrackerTests */,
 				5FF7F14F2FB3A7CC009C2E9B /* TripTrackerUITests */,
+				BB000009BB000009BB000009 /* TripTrackerShareExtension */,
 				5FF7F1362FB3A7CA009C2E9B /* Products */,
 				AA000002AA000002AA000002 /* Secrets.xcconfig */,
 				AA000003AA000003AA000003 /* Secrets.example.xcconfig */,
@@ -105,8 +124,19 @@
 				5FF7F1352FB3A7CA009C2E9B /* TripTracker.app */,
 				5FF7F1422FB3A7CC009C2E9B /* TripTrackerTests.xctest */,
 				5FF7F14C2FB3A7CC009C2E9B /* TripTrackerUITests.xctest */,
+				BB000002BB000002BB000002 /* TripTrackerShareExtension.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		BB000009BB000009BB000009 /* TripTrackerShareExtension */ = {
+			isa = PBXGroup;
+			children = (
+				BB000003BB000003BB000003 /* ShareViewController.swift */,
+				BB000004BB000004BB000004 /* Info.plist */,
+				BB000005BB000005BB000005 /* TripTrackerShareExtension.entitlements */,
+			);
+			path = TripTrackerShareExtension;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -119,10 +149,12 @@
 				5FF7F1312FB3A7CA009C2E9B /* Sources */,
 				5FF7F1322FB3A7CA009C2E9B /* Frameworks */,
 				5FF7F1332FB3A7CA009C2E9B /* Resources */,
+				BB000011BB000011BB000011 /* Embed App Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				BB000012BB000012BB000012 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				5FF7F1372FB3A7CA009C2E9B /* TripTracker */,
@@ -180,6 +212,25 @@
 			productReference = 5FF7F14C2FB3A7CC009C2E9B /* TripTrackerUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		BB000001BB000001BB000001 /* TripTrackerShareExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BB000007BB000007BB000007 /* Build configuration list for PBXNativeTarget "TripTrackerShareExtension" */;
+			buildPhases = (
+				BB000013BB000013BB000013 /* Sources */,
+				BB000006BB000006BB000006 /* Frameworks */,
+				BB000014BB000014BB000014 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TripTrackerShareExtension;
+			packageProductDependencies = (
+			);
+			productName = TripTrackerShareExtension;
+			productReference = BB000002BB000002BB000002 /* TripTrackerShareExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -201,6 +252,9 @@
 						CreatedOnToolsVersion = 26.3;
 						TestTargetID = 5FF7F1342FB3A7CA009C2E9B;
 					};
+					BB000001BB000001BB000001 = {
+						CreatedOnToolsVersion = 26.3;
+					};
 				};
 			};
 			buildConfigurationList = 5FF7F1302FB3A7CA009C2E9B /* Build configuration list for PBXProject "TripTracker" */;
@@ -220,6 +274,7 @@
 				5FF7F1342FB3A7CA009C2E9B /* TripTracker */,
 				5FF7F1412FB3A7CC009C2E9B /* TripTrackerTests */,
 				5FF7F14B2FB3A7CC009C2E9B /* TripTrackerUITests */,
+				BB000001BB000001BB000001 /* TripTrackerShareExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -240,6 +295,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		5FF7F14A2FB3A7CC009C2E9B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BB000014BB000014BB000014 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -270,7 +332,34 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BB000013BB000013BB000013 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB000016BB000016BB000016 /* ShareViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXBuildFile section */
+		BB000016BB000016BB000016 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB000003BB000003BB000003 /* ShareViewController.swift */; };
+		BB000017BB000017BB000017 /* TripTrackerShareExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = BB000002BB000002BB000002 /* TripTrackerShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		BB000011BB000011BB000011 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				BB000017BB000017BB000017 /* TripTrackerShareExtension.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
 		5FF7F1442FB3A7CC009C2E9B /* PBXTargetDependency */ = {
@@ -282,6 +371,11 @@
 			isa = PBXTargetDependency;
 			target = 5FF7F1342FB3A7CA009C2E9B /* TripTracker */;
 			targetProxy = 5FF7F14D2FB3A7CC009C2E9B /* PBXContainerItemProxy */;
+		};
+		BB000012BB000012BB000012 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BB000001BB000001BB000001 /* TripTrackerShareExtension */;
+			targetProxy = BB000010BB000010BB000010 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -563,6 +657,62 @@
 			};
 			name = Release;
 		};
+		BB000008BB000008BB000008 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = TripTrackerShareExtension/TripTrackerShareExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = JCWX4BK8GW;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TripTrackerShareExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = lauterstar.TripTracker.TripTrackerShareExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../../Frameworks",
+					"@executable_path/Frameworks",
+				);
+			};
+			name = Debug;
+		};
+		BB000008BB000008BB000009 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = TripTrackerShareExtension/TripTrackerShareExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = JCWX4BK8GW;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = TripTrackerShareExtension/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = lauterstar.TripTracker.TripTrackerShareExtension;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../../Frameworks",
+					"@executable_path/Frameworks",
+				);
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -598,6 +748,15 @@
 			buildConfigurations = (
 				5FF7F15D2FB3A7CC009C2E9B /* Debug */,
 				5FF7F15E2FB3A7CC009C2E9B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BB000007BB000007BB000007 /* Build configuration list for PBXNativeTarget "TripTrackerShareExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BB000008BB000008BB000008 /* Debug */,
+				BB000008BB000008BB000009 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

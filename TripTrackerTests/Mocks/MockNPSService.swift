@@ -14,7 +14,9 @@ import Foundation
 
 // Changed to class so callCount can be incremented without `mutating` — the NPSService
 // protocol does not mark fetchAndCacheParks as mutating (WR-05).
-final class MockNPSService: NPSService {
+// @unchecked Sendable: test mock; mutable state (stubbedError, callCount) only
+// accessed from @MainActor test contexts.
+final class MockNPSService: NPSService, @unchecked Sendable {
     var stubbedError: Error? = nil
     var callCount: Int = 0
 
