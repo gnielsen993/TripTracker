@@ -305,7 +305,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				BB000015BB000015BB000015 /* Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -344,7 +343,6 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXBuildFile section */
-		BB000015BB000015BB000015 /* Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB000004BB000004BB000004 /* Info.plist */; };
 		BB000016BB000016BB000016 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB000003BB000003BB000003 /* ShareViewController.swift */; };
 		BB000017BB000017BB000017 /* TripTrackerShareExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = BB000002BB000002BB000002 /* TripTrackerShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */

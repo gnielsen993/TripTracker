@@ -1,6 +1,5 @@
-// TDD RED — references symbols shipped by Plan 02/03; fails until then.
-// URLExtractionService does not exist yet. Plan 02 ships
-// TripTracker/Services/URLExtractionService.swift to make these pass.
+// TDD GREEN — URLExtractionService shipped by Plan 02.
+// TripTracker/Services/URLExtractionService.swift now exists; tests pass.
 import Testing
 import CoreLocation
 @testable import TripTracker
