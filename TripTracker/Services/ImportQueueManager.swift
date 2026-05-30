@@ -23,14 +23,16 @@ final class ImportQueueManager {
 
     private let defaults: UserDefaults?
     private let key = "pendingImportURLs"
+    internal let testSuiteName: String?
 
     // MARK: - Init
 
     /// Creates a manager backed by the App Group UserDefaults suite.
     /// In tests, pass an isolated `UserDefaults(suiteName: UUID().uuidString)` to avoid
     /// touching the production "group.lauterstar.TripTracker" suite.
-    init(defaults: UserDefaults? = UserDefaults(suiteName: "group.lauterstar.TripTracker")) {
-        self.defaults = defaults
+    init(suiteName: String? = "group.lauterstar.TripTracker") {
+        self.testSuiteName = suiteName
+        self.defaults = suiteName.flatMap { UserDefaults(suiteName: $0) }
     }
 
     // MARK: - Queue Operations
@@ -58,14 +60,6 @@ final class ImportQueueManager {
         var current = loadQueue()
         current.append(url.absoluteString)
         saveQueue(current)
-    }
-
-    // MARK: - Test Support
-
-    /// Exposes the injected suite name so tests can write directly to the same suite
-    /// that the Share Extension would use, verifying the round-trip path.
-    internal var testSuiteName: String? {
-        defaults?.suiteName
     }
 
     // MARK: - Private Helpers

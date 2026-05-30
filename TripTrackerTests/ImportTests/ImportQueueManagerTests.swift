@@ -9,7 +9,7 @@ struct ImportQueueManagerTests {
 
     private func makeManager() -> ImportQueueManager {
         // Isolated suite per test — never touches "group.lauterstar.TripTracker"
-        ImportQueueManager(defaults: UserDefaults(suiteName: UUID().uuidString))
+        ImportQueueManager(suiteName: UUID().uuidString)
     }
 
     @Test func emptyQueueReturnsNilOnDequeue() {
