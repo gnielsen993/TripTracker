@@ -18,7 +18,7 @@ struct MockImportService: ImportService {
     func extractPlace(from url: URL) async throws -> ImportedPlaceCandidate {
         if let error = stubbedError { throw error }
         return stubbedCandidate ?? ImportedPlaceCandidate(
-            name: "Mock Place", sourceURL: url, confidence: 1.0
+            name: "Mock Place", coordinate: nil, sourceURL: url, confidence: .high
         )
     }
 }
