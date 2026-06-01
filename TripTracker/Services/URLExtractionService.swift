@@ -130,10 +130,18 @@ final class URLExtractionService: ImportService {
 
     // MARK: - Static Helpers (nonisolated for testability)
 
-    /// Extracts the first place name entity from `text` using NLTagger.
+    /// Extracts the most likely place name from `text`.
     ///
     /// Creates a NEW NLTagger instance per call (never stored as property — Pitfall 6).
-    /// Returns the first `.placeName`-tagged span, or nil if no entity found.
+    /// Resolution order (resilient to on-device NER model differences across OS
+    /// versions — the `.nameType` model can tag the same span as `.placeName` on one
+    /// runtime and miss it on another, RESEARCH.md MEDIUM-confidence empirical risk):
+    ///   1. First `.placeName`-tagged span.
+    ///   2. Else first `.organizationName` span — parks, landmarks, and businesses
+    ///      are frequently tagged as organizations rather than places.
+    ///   3. Else the longest run of consecutive capitalized words — travel captions
+    ///      reliably capitalize the place ("...at Antelope Canyon Arizona").
+    /// Returns nil only when no named entity and no capitalized run is present.
     ///
     /// `nonisolated` so tests can call without a @MainActor hop.
     nonisolated static func extractPlaceName(from text: String) -> String? {
@@ -141,6 +149,7 @@ final class URLExtractionService: ImportService {
         let tagger = NLTagger(tagSchemes: [.nameType])
         tagger.string = text
         var placeNames: [String] = []
+        var orgNames: [String] = []
 
         tagger.enumerateTags(
             in: text.startIndex..<text.endIndex,
@@ -148,13 +157,36 @@ final class URLExtractionService: ImportService {
             scheme: .nameType,
             options: [.omitPunctuation, .omitWhitespace, .omitOther, .joinNames]
         ) { tag, tokenRange in
-            if tag == .placeName {
+            switch tag {
+            case .placeName:
                 placeNames.append(String(text[tokenRange]))
+            case .organizationName:
+                orgNames.append(String(text[tokenRange]))
+            default:
+                break
             }
             return true
         }
 
-        return placeNames.first
+        if let place = placeNames.first { return place }
+        if let org = orgNames.first { return org }
+        return Self.longestCapitalizedRun(in: text)
+    }
+
+    /// Returns the longest run of consecutive capitalized whitespace-separated words,
+    /// or nil if none. Fallback for `extractPlaceName` when NER yields no entity.
+    nonisolated private static func longestCapitalizedRun(in text: String) -> String? {
+        var best: [Substring] = []
+        var current: [Substring] = []
+        for word in text.split(whereSeparator: { $0 == " " || $0.isNewline }) {
+            if let first = word.first, first.isUppercase {
+                current.append(word)
+                if current.count > best.count { best = current }
+            } else {
+                current.removeAll(keepingCapacity: true)
+            }
+        }
+        return best.isEmpty ? nil : best.joined(separator: " ")
     }
 
     /// Classifies import confidence based on pipeline outcomes (D-11).
