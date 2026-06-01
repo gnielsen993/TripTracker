@@ -16,6 +16,7 @@ struct RootView: View {
     @Environment(\.modelContext) private var modelContext
 
     @State private var pendingImportURL: URL?
+    @State private var pendingDocumentPlacemarks: [KMLPlacemark]?
 
     var body: some View {
         let theme = themeManager.theme(for: systemScheme)
@@ -58,8 +59,35 @@ struct RootView: View {
             }
         }
         // Same-session fallback: openURL fires when the app is already foreground (Research A5).
-        .onOpenURL { _ in
-            pendingImportURL = importQueueManager.dequeueFirst()
+        // Branches on file URL vs. web URL:
+        //   - .kmz / .kml file URL → parse and show KMZImportReviewView (IMPORT-06)
+        //   - web URL → drain the App Group queue as before
+        .onOpenURL { url in
+            let ext = url.pathExtension.lowercased()
+            if url.isFileURL && (ext == "kmz" || ext == "kml") {
+                // Document import path (IMPORT-06).
+                Task {
+                    let accessed = url.startAccessingSecurityScopedResource()
+                    defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+                    do {
+                        let data = try Data(contentsOf: url)
+                        let parser = KMZParser()
+                        let placemarks: [KMLPlacemark]
+                        if ext == "kmz" {
+                            placemarks = try parser.parse(kmzData: data)
+                        } else {
+                            placemarks = try parser.parse(kmlData: data)
+                        }
+                        await MainActor.run { pendingDocumentPlacemarks = placemarks }
+                    } catch {
+                        // Parse failure: clear state (non-blocking; no crash).
+                        await MainActor.run { pendingDocumentPlacemarks = nil }
+                    }
+                }
+            } else {
+                // Web URL path (Plan 02 existing behaviour — unchanged).
+                pendingImportURL = importQueueManager.dequeueFirst()
+            }
         }
         // FIFO import sheet — dismissing one presents the next if queued (D-02).
         .sheet(item: $pendingImportURL) { url in
@@ -71,6 +99,18 @@ struct RootView: View {
                     pendingImportURL = importQueueManager.dequeueFirst()
                 }
             )
+        }
+        // KMZ/KML bulk review sheet (IMPORT-06, D-08, D-09).
+        .sheet(isPresented: Binding(
+            get: { pendingDocumentPlacemarks != nil },
+            set: { if !$0 { pendingDocumentPlacemarks = nil } }
+        )) {
+            if let placemarks = pendingDocumentPlacemarks {
+                KMZImportReviewView(
+                    placemarks: placemarks,
+                    onDismiss: { pendingDocumentPlacemarks = nil }
+                )
+            }
         }
     }
 }
