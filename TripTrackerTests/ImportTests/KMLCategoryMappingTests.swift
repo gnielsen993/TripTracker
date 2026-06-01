@@ -1,6 +1,3 @@
-// TDD RED — references symbols shipped by Plan 02/03; fails until then.
-// KMZCategoryMapper does not exist yet. Plan 03 ships
-// TripTracker/Services/KMZParser.swift (which includes KMZCategoryMapper) to make these pass.
 import Testing
 @testable import TripTracker
 
@@ -20,5 +17,30 @@ struct KMLCategoryMappingTests {
     @Test func nilInputsDefaultToActivity() {
         let type = KMZCategoryMapper.map(styleUrl: nil, category: nil)
         #expect(type == .activity)
+    }
+
+    @Test func lodgingCategoryMapsToLodging() {
+        let type = KMZCategoryMapper.map(styleUrl: nil, category: "lodging")
+        #expect(type == .lodging)
+    }
+
+    @Test func hikingStyleUrlMapsToHike() {
+        let type = KMZCategoryMapper.map(styleUrl: "#icon-hiking", category: nil)
+        #expect(type == .hike)
+    }
+
+    @Test func trailCategoryMapsToHike() {
+        let type = KMZCategoryMapper.map(styleUrl: nil, category: "Hiking Trail")
+        #expect(type == .hike)
+    }
+
+    @Test func parkCategoryMapsToPark() {
+        let type = KMZCategoryMapper.map(styleUrl: nil, category: "park")
+        #expect(type == .park)
+    }
+
+    @Test func restaurantCategoryMapsToRestaurant() {
+        let type = KMZCategoryMapper.map(styleUrl: nil, category: "Restaurant")
+        #expect(type == .restaurant)
     }
 }
