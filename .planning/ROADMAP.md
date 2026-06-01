@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Foundation** - VersionedSchema, strict concurrency, CloudKit/SIWA wired, service protocols (completed 2026-05-25)
 - [x] **Phase 2: Core Save Loop** - Manual place save, full-bleed map, geographic filter, list view, theme picker (completed 2026-05-25)
 - [x] **Phase 3: Adventure Tracking** - Mark visited, Flighty-style fill map, national parks, trails, stats dashboard (completed 2026-05-28)
-- [ ] **Phase 4: Import & Capture** - Share sheet extension, on-device extraction pipeline, KMZ/KML import
+- [x] **Phase 4: Import & Capture** - Share sheet extension, on-device extraction pipeline, KMZ/KML import (completed 2026-06-01)
 - [ ] **Phase 5: Trip Planning** - Day trip generator, multi-day builder, feasibility engine, map export
 - [ ] **Phase 6: Pre-Launch Polish** - JSON backup, CloudKit production promotion gate, 2-device sync, performance
 
@@ -146,7 +146,7 @@ Plans:
   3. User must explicitly confirm or correct the extracted place name and map pin location before it is saved — the app never silently saves an auto-extracted location (IMPORT-04).
   4. A Google Maps KMZ or KML file can be opened in TripTracker via Files or the share sheet; the app parses placemarks and presents them for bulk review before saving (IMPORT-06).
   5. During any import flow (URL or KMZ/KML), the app detects places within ~500m of existing pins and surfaces a duplicate warning for each before saving (IMPORT-07).
-**Plans:** 1/3 plans executed
+**Plans:** 3/3 plans complete
 
 Plans:
 
@@ -154,10 +154,10 @@ Plans:
 - [x] 04-01-PLAN.md — App Group entitlement + SchemaV3 (.kmzImport) + ImportConfidence/ImportedPlaceCandidate refactor + ImportQueueManager + 5 failing ImportTests stubs + sample.kml fixture
 
 **Wave 1 — URL Import Vertical Slice** *(blocked on 04-01)*
-- [ ] 04-02-PLAN.md — Share Extension target + URLExtractionService pipeline + ImportConfirmView + scenePhase/openURL drain (IMPORT-01..05) + device checkpoint
+- [x] 04-02-PLAN.md — Share Extension target + URLExtractionService pipeline + ImportConfirmView + scenePhase/openURL drain (IMPORT-01..05) + device checkpoint
 
 **Wave 2 — KMZ/KML Import Vertical Slice** *(blocked on 04-01, 04-02)*
-- [ ] 04-03-PLAN.md — KMZParser (unpack + KML parse + category map) + ImportBatchActor + KMZImportReviewView + document-type wiring (IMPORT-06, IMPORT-07) + KMZ device checkpoint
+- [x] 04-03-PLAN.md — KMZParser (unpack + KML parse + category map) + ImportBatchActor + KMZImportReviewView + document-type wiring (IMPORT-06, IMPORT-07) + KMZ device checkpoint
 
 **Cross-cutting constraints:**
 - Share Extension is a thin trigger only — UIKit + UniformTypeIdentifiers, writes URL to App Group, no SwiftData/ModelContainer (IMPORT-05, Pitfall 2)
@@ -206,6 +206,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 1. Foundation | 5/5 | Complete   | 2026-05-25 |
 | 2. Core Save Loop | 6/6 | Complete   | 2026-05-25 |
 | 3. Adventure Tracking | 7/7 | Complete   | 2026-05-28 |
-| 4. Import & Capture | 1/3 | In Progress|  |
+| 4. Import & Capture | 3/3 | Complete   | 2026-06-01 |
 | 5. Trip Planning | 0/TBD | Not started | - |
 | 6. Pre-Launch Polish | 0/TBD | Not started | - |

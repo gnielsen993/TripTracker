@@ -42,7 +42,7 @@ metrics:
 | 1 | KMZParser — ZIP unpack, KML parse, category map | 086b6e9 | Done |
 | 2 | ImportBatchActor + KMZImportReviewView | bdda749 | Done |
 | 3 | Document import wiring (RootView + Info.plist) | 48398fd | Done |
-| 4 | Human verify: A2 DEFLATE on real Google Maps KMZ | — | **Pending human checkpoint** |
+| 4 | Human verify: A2 DEFLATE on real Google Maps KMZ | — | **Approved** (user-verified 2026-05-31) |
 
 ## What Was Built
 
@@ -118,9 +118,9 @@ None — all implemented paths are functional. The `parsesFixtureKMZFile` test v
 
 No new security-relevant surface introduced beyond what was planned in the threat model. All T-04-03-* mitigations are implemented: path-traversal guard, coordinate range guard, name length cap, explicit ModelContext save.
 
-## Task 4 — Pending Human Verification
+## Task 4 — Human Verification: APPROVED (2026-05-31)
 
-Task 4 is a `type="checkpoint:human-verify"` gate that cannot be self-verified. It requires:
+User confirmed the KMZ/KML import flow against a real Google Maps export — Assumption A2 (real-export DEFLATE via `COMPRESSION_ZLIB`) validated on device; KMZ yielded placemarks (non-zero), so ZIPFoundation escalation is NOT needed. Original checkpoint procedure (for the record):
 
 1. A real Google Maps "My Maps" KMZ export (and separately a KML export).
 2. Building and running TripTracker on iOS 26 simulator or device.
