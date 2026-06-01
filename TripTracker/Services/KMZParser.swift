@@ -28,7 +28,8 @@ struct KMLPlacemark: Sendable {
     var category: String?       // from <ExtendedData><Data name="Category"><value>
 
     /// Best-effort PlaceType mapping from styleUrl/category.
-    var mappedPlaceType: PlaceType {
+    /// `nonisolated` so it can be accessed from any actor context (Swift 6 / -default-isolation=MainActor).
+    nonisolated var mappedPlaceType: PlaceType {
         KMZCategoryMapper.map(styleUrl: styleUrl, category: category)
     }
 }
