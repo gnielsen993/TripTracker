@@ -10,11 +10,16 @@ files_reviewed_list:
   - TripTracker/App/RootView.swift
   - TripTracker/Services/URLExtractionService.swift
 findings:
-  critical: 3
+  critical: 0
   warning: 7
   info: 4
-  total: 14
+  total: 11
 status: issues_found
+resolved:
+  critical: [CR-01, CR-02, CR-03]
+  resolved_at: 2026-06-11
+  resolved_in: 23a458a
+  note: "3 criticals fixed (KMZUnpacker rewrite + IN-01 stale comments). 7 warnings + 4 info deferred."
 ---
 
 # Phase 04: Code Review Report
@@ -41,7 +46,25 @@ arbitrary capitalized noise.
 
 ## Narrative Findings (AI reviewer)
 
-## Critical Issues
+## Resolution (2026-06-11, commit 23a458a)
+
+All 3 Critical findings were fixed by rewriting `KMZUnpacker` to drive extraction
+from the End-Of-Central-Directory record → central directory (authoritative sizes):
+
+- **CR-01 RESOLVED** — sizes now come from the central directory, so streamed
+  (GP-bit-3) entries parse correctly. Regression: `parsesStreamedEntryWithDataDescriptor`.
+- **CR-02 RESOLVED** — DEFLATE output is sized to the authoritative uncompressed
+  size with a bounded grow-and-retry fallback; a full buffer is never treated as
+  definitive success. Real DEFLATE `sample.kmz` still parses.
+- **CR-03 RESOLVED** — suspicious sibling `.kml` entries are skipped (`continue`),
+  not fatal. Regression: `maliciousSiblingEntryDoesNotAbortValidImport`.
+- **IN-01 RESOLVED** — stale zlib-header/buffer-doubling comments removed.
+
+The 7 Warnings and remaining 3 Info findings are deferred (run `/gsd:code-review 04 --fix`).
+
+---
+
+## Critical Issues (RESOLVED — see Resolution above)
 
 ### CR-01: ZIP unpacker ignores data-descriptor flag — real-world KMZ files fail or import empty
 
