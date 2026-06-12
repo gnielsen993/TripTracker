@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Phase 4 context gathered
-last_updated: "2026-06-01T00:17:02.844Z"
+status: ready_to_plan
+stopped_at: Phase 04 complete (3/3) — ready to discuss Phase 5
+last_updated: 2026-06-12T02:14:27.457Z
 last_activity: 2026-06-01 -- Phase 04 execution started
 progress:
   total_phases: 6
   completed_phases: 3
   total_plans: 21
-  completed_plans: 20
+  completed_plans: 21
   percent: 50
 ---
 
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-23)
 
 **Core value:** When you're planning a trip to a specific region, instantly see only your saved places there — not your entire bucket list mixed together.
-**Current focus:** Phase 04 — import-capture
+**Current focus:** Phase 5 — trip planning
 
 ## Current Position
 
-Phase: 04 (import-capture) — EXECUTING
-Plan: 1 of 3
-Status: Executing Phase 04
-Last activity: 2026-06-01 -- Phase 04 execution started
+Phase: 5
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-06-12
 
 Progress: [██████████] 100%
 
@@ -36,7 +36,7 @@ Progress: [██████████] 100%
 
 **Velocity:**
 
-- Total plans completed: 12
+- Total plans completed: 15
 - Average duration: —
 - Total execution time: —
 
@@ -47,6 +47,7 @@ Progress: [██████████] 100%
 | — | — | — | — |
 | 01 | 5 | - | - |
 | 03 | 7 | - | - |
+| 04 | 3 | - | - |
 
 **Recent Trend:**
 
