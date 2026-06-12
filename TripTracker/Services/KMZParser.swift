@@ -195,103 +195,125 @@ final class KMLParserDelegate: NSObject, XMLParserDelegate {
 
 // MARK: - KMZUnpacker
 
-/// Pure-Swift ZIP local-file-header reader.
+/// Pure-Swift ZIP reader driven by the central directory.
 ///
-/// Reads the binary ZIP local-file-header format to locate the first .kml entry,
-/// handling both stored (method 0) and DEFLATE (method 8) compression.
+/// Locates the End-Of-Central-Directory record, walks the central directory
+/// (whose sizes are authoritative even for streamed/data-descriptor entries),
+/// and extracts the first usable `.kml` entry — handling both stored (method 0)
+/// and DEFLATE (method 8) compression.
 ///
-/// Security: T-04-03-TRAVERSAL — rejects entry filenames containing ".." or starting with "/".
+/// Why the central directory, not local-header scanning: entries written with
+/// general-purpose bit-flag bit 3 (streamed output, common in Google Earth /
+/// My Maps exports) store `compSize = 0` in the local header and put the real
+/// sizes in a trailing data descriptor. Reading sizes from the local header
+/// therefore imports such archives empty. The central directory always carries
+/// the correct compressed/uncompressed sizes (CR-01).
 enum KMZUnpacker {
 
-    // ZIP local file header field offsets
-    private static let signatureOffset   = 0
-    private static let compressionOffset = 8
-    private static let compSizeOffset    = 18
-    private static let nameLenOffset     = 26
-    private static let extraLenOffset    = 28
-    private static let nameOffset        = 30
+    private static let localSig: UInt32   = 0x04034b50
+    private static let centralSig: UInt32 = 0x02014b50
+    private static let eocdSig: UInt32    = 0x06054b50
 
-    private static let localSig: UInt32 = 0x04034b50
-
-    /// Unpack a KMZ archive and return the raw bytes of the first .kml entry.
+    /// Unpack a KMZ archive and return the decompressed bytes of the first
+    /// usable `.kml` entry.
     ///
     /// - Parameter data: Raw bytes of the .kmz (ZIP) file.
     /// - Returns: The decompressed KML data.
-    /// - Throws: `KMZError.noKMLEntry` if no .kml entry is found,
-    ///           `KMZError.invalidEntry` if a path-traversal filename is detected,
+    /// - Throws: `KMZError.noKMLEntry` if no usable `.kml` entry is found,
     ///           `KMZError.malformedArchive` if the ZIP structure is unreadable.
     static func unpack(_ data: Data) throws -> Data {
-        var offset = 0
-        let bytes = data
+        // Rebase to a 0-indexed Data so absolute offset reads are always valid,
+        // even if the caller handed us a slice.
+        let bytes = Data(data)
+        guard bytes.count >= 22 else { throw KMZError.malformedArchive }
 
-        while offset + nameOffset < bytes.count {
-            // Read 4-byte local file header signature.
-            guard offset + 4 <= bytes.count else { break }
-            let sig = bytes.readUInt32LE(at: offset)
-            guard sig == localSig else {
-                // Not a local file header — may be central directory or end-of-central-directory.
+        // 1. Locate the End-Of-Central-Directory record (scan backward; the
+        //    trailing ZIP comment can be up to 65535 bytes).
+        let minEOCD = 22
+        let lowerBound = max(0, bytes.count - minEOCD - 0xFFFF)
+        var eocdOffset = -1
+        var scan = bytes.count - minEOCD
+        while scan >= lowerBound {
+            if bytes.readUInt32LE(at: scan) == eocdSig {
+                eocdOffset = scan
                 break
             }
+            scan -= 1
+        }
+        guard eocdOffset >= 0 else { throw KMZError.malformedArchive }
 
-            guard offset + nameOffset + 4 <= bytes.count else {
-                throw KMZError.malformedArchive
-            }
+        // 2. Read the central-directory location and entry count from the EOCD.
+        let cdCount  = Int(bytes.readUInt16LE(at: eocdOffset + 10))
+        let cdOffset = Int(bytes.readUInt32LE(at: eocdOffset + 16))
+        guard cdOffset >= 0, cdOffset < bytes.count else { throw KMZError.malformedArchive }
 
-            let compression = bytes.readUInt16LE(at: offset + compressionOffset)
-            let compSize    = Int(bytes.readUInt32LE(at: offset + compSizeOffset))
-            let nameLen     = Int(bytes.readUInt16LE(at: offset + nameLenOffset))
-            let extraLen    = Int(bytes.readUInt16LE(at: offset + extraLenOffset))
+        // 3. Walk central-directory records to find the first usable .kml entry.
+        var p = cdOffset
+        var processed = 0
+        while processed < cdCount, p + 46 <= bytes.count {
+            guard bytes.readUInt32LE(at: p) == centralSig else { break }
 
-            let fileDataStart = offset + nameOffset + nameLen + extraLen
-            let fileDataEnd   = fileDataStart + compSize
+            let method     = bytes.readUInt16LE(at: p + 10)
+            let compSize   = Int(bytes.readUInt32LE(at: p + 20))
+            let uncompSize = Int(bytes.readUInt32LE(at: p + 24))
+            let nameLen    = Int(bytes.readUInt16LE(at: p + 28))
+            let extraLen   = Int(bytes.readUInt16LE(at: p + 30))
+            let commentLen = Int(bytes.readUInt16LE(at: p + 32))
+            let localOffset = Int(bytes.readUInt32LE(at: p + 42))
 
-            guard fileDataEnd <= bytes.count else {
-                throw KMZError.malformedArchive
-            }
-
-            // Read entry filename (UTF-8).
-            let nameRange = (offset + nameOffset) ..< (offset + nameOffset + nameLen)
-            guard nameRange.upperBound <= bytes.count else {
-                throw KMZError.malformedArchive
-            }
-            let filenameData = bytes[nameRange]
+            let nameStart = p + 46
+            let nameEnd   = nameStart + nameLen
+            guard nameEnd <= bytes.count else { throw KMZError.malformedArchive }
+            let filenameData = bytes[nameStart ..< nameEnd]
             let filename = String(bytes: filenameData, encoding: .utf8)
                 ?? String(bytes: filenameData, encoding: .isoLatin1)
                 ?? ""
 
-            // T-04-03-TRAVERSAL: reject path-traversal filenames.
-            if filename.contains("..") || filename.hasPrefix("/") {
-                throw KMZError.invalidEntry
-            }
+            // Advance to the next central-directory record before any continue.
+            p = nameEnd + extraLen + commentLen
+            processed += 1
 
-            // Advance past this entry regardless of whether it matches.
-            offset = fileDataEnd
+            guard filename.lowercased().hasSuffix(".kml") else { continue }
 
-            // Check for a .kml file.
-            guard filename.lowercased().hasSuffix(".kml") else {
+            // T-04-03-TRAVERSAL (CR-03): the unpacker never writes entries to
+            // disk, so a traversal-style name is only a label, not a real
+            // zip-slip risk. Skip suspicious names rather than aborting the whole
+            // archive — a single odd sibling entry must not kill a valid import.
+            if filename.contains("..") || filename.hasPrefix("/") || filename.contains("\\") {
                 continue
             }
 
-            let compressedData = bytes[fileDataStart ..< fileDataEnd]
+            // 4. Read the LOCAL header at localOffset to find the true data
+            //    start. Local name/extra lengths can differ from the central
+            //    directory's, so they must be read from the local header itself.
+            guard localOffset >= 0, localOffset + 30 <= bytes.count,
+                  bytes.readUInt32LE(at: localOffset) == localSig else {
+                throw KMZError.malformedArchive
+            }
+            let localNameLen  = Int(bytes.readUInt16LE(at: localOffset + 26))
+            let localExtraLen = Int(bytes.readUInt16LE(at: localOffset + 28))
+            let dataStart = localOffset + 30 + localNameLen + localExtraLen
+            let dataEnd   = dataStart + compSize
+            guard compSize >= 0, dataStart >= 0, dataEnd <= bytes.count else {
+                throw KMZError.malformedArchive
+            }
 
-            switch compression {
+            let compressedData = Data(bytes[dataStart ..< dataEnd])
+
+            switch method {
             case 0:
                 // Stored — no decompression needed.
-                return Data(compressedData)
-
+                return compressedData
             case 8:
-                // DEFLATE — decompress via NSData zlib API (Assumption A2).
-                // ZIP DEFLATE is raw DEFLATE; NSData .zlib expects a zlib-wrapped stream.
-                // We add the zlib header (0x78 0x9C) and a 4-byte Adler-32 trailer to
-                // produce a valid zlib stream before calling .decompressed(using: .zlib).
-                let rawDeflate = Data(compressedData)
-                if let decompressed = decompressDeflate(rawDeflate) {
+                // DEFLATE (raw, no zlib wrapper). COMPRESSION_ZLIB decodes raw
+                // ZIP DEFLATE directly; size the output to the authoritative
+                // central-directory uncompressed size (CR-02).
+                if let decompressed = decompressDeflate(compressedData, expectedSize: uncompSize) {
                     return decompressed
                 }
                 throw KMZError.malformedArchive
-
             default:
-                // Unsupported compression method — skip this entry.
+                // Unsupported compression for this .kml — keep scanning.
                 continue
             }
         }
@@ -301,28 +323,40 @@ enum KMZUnpacker {
 
     // MARK: - DEFLATE decompression helper
 
-    /// Decompresses raw DEFLATE bytes (ZIP method 8) using the Compression framework.
+    /// Decompresses raw DEFLATE bytes (ZIP method 8) via the Compression framework.
     ///
-    /// ZIP DEFLATE is raw DEFLATE without a zlib header/trailer. We use the Apple
-    /// Compression framework with COMPRESSION_ZLIB which handles raw DEFLATE correctly,
-    /// or fall back to a manual buffer-doubling approach.
-    private static func decompressDeflate(_ raw: Data) -> Data? {
-        // Use Apple Compression framework with COMPRESSION_ZLIB algorithm.
-        // COMPRESSION_ZLIB operates on raw DEFLATE data (the ZIP format).
-        let destinationBufferSize = max(raw.count * 8, 65536)  // initial guess: 8x compressed size
-        return raw.withUnsafeBytes { srcPointer -> Data? in
-            guard let srcBase = srcPointer.baseAddress else { return nil }
-            var destinationBuffer = [UInt8](repeating: 0, count: destinationBufferSize)
-            let decompressedSize = compression_decode_buffer(
-                &destinationBuffer,
-                destinationBufferSize,
-                srcBase.assumingMemoryBound(to: UInt8.self),
-                raw.count,
-                nil,
-                COMPRESSION_ZLIB
-            )
-            guard decompressedSize > 0 else { return nil }
-            return Data(destinationBuffer[0 ..< decompressedSize])
+    /// `expectedSize` is the authoritative uncompressed size from the central
+    /// directory. The output is sized to it directly; if it is absent (0) or the
+    /// decode fills the buffer exactly without matching it, the buffer grows and
+    /// retries so large KML payloads are never silently truncated (CR-02).
+    private static func decompressDeflate(_ raw: Data, expectedSize: Int) -> Data? {
+        let maxCapacity = 256 * 1024 * 1024
+        let hasAuthoritativeSize = expectedSize > 0 && expectedSize <= maxCapacity
+        var capacity = hasAuthoritativeSize ? expectedSize : max(raw.count * 8, 65536)
+        var sizedFromAuthority = hasAuthoritativeSize
+
+        while true {
+            let cap = max(capacity, 1)
+            var dst = [UInt8](repeating: 0, count: cap)
+            let n = raw.withUnsafeBytes { srcPointer -> Int in
+                guard let srcBase = srcPointer.baseAddress else { return 0 }
+                return compression_decode_buffer(
+                    &dst, cap,
+                    srcBase.assumingMemoryBound(to: UInt8.self), raw.count,
+                    nil, COMPRESSION_ZLIB
+                )
+            }
+            if n <= 0 { return nil }
+            if n < cap { return Data(dst[0 ..< n]) }
+            // n == cap: buffer was filled exactly.
+            if sizedFromAuthority && n == expectedSize {
+                // Exact fit against the authoritative size — trust it.
+                return Data(dst[0 ..< n])
+            }
+            // Possible truncation — grow and retry.
+            if capacity >= maxCapacity { return nil }
+            capacity = min(capacity * 2, maxCapacity)
+            sizedFromAuthority = false
         }
     }
 }

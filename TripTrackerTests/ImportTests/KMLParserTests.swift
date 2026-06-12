@@ -126,15 +126,29 @@ struct KMLParserTests {
         #expect(placemarks.contains { $0.latitude != nil && $0.longitude != nil })
     }
 
-    @Test func kmzUnpackerRejectsPathTraversal() throws {
-        // Build a minimal ZIP with a path-traversal filename "../../etc/passwd".
-        let maliciousFilename = "../../etc/passwd"
-        let kmlPayload = "<kml/>".data(using: .utf8)!
-        let zipData = makeFakeStoredZIP(filename: maliciousFilename, content: kmlPayload)
+    @Test func maliciousSiblingEntryDoesNotAbortValidImport() throws {
+        // CR-03: a path-traversal-named sibling entry must NOT abort the whole
+        // archive. The unpacker writes nothing to disk, so the name is only a
+        // label — the malicious .kml is skipped and the valid doc.kml is parsed.
+        let evil = ZIPEntry(name: "../../etc/passwd.kml", content: "<kml/>".data(using: .utf8)!)
+        let good = ZIPEntry(name: "doc.kml", content: sampleKML)
+        let zipData = makeStoredZIP([evil, good])
         let parser = KMZParser()
-        #expect(throws: KMZError.invalidEntry) {
-            try parser.parse(kmzData: zipData)
-        }
+        let placemarks = try parser.parse(kmzData: zipData)
+        #expect(placemarks.contains { $0.name == "Antelope Canyon" })
+    }
+
+    @Test func parsesStreamedEntryWithDataDescriptor() throws {
+        // CR-01: a streamed entry (general-purpose bit 3) stores compSize/uncompSize
+        // as 0 in the local header and the real sizes only in the central directory
+        // + a trailing data descriptor. Central-directory-driven extraction must
+        // still recover the full payload (old local-header scan imported empty).
+        let entry = ZIPEntry(name: "doc.kml", content: sampleKML, streamed: true)
+        let zipData = makeStoredZIP([entry])
+        let parser = KMZParser()
+        let placemarks = try parser.parse(kmzData: zipData)
+        #expect(placemarks.count == 1)
+        #expect(placemarks[0].name == "Antelope Canyon")
     }
 }
 
@@ -144,39 +158,85 @@ struct KMLParserTests {
 /// Swift Testing structs can't be used as AnyClass, so we need a class reference.
 private final class KMLParserTestsClass {}
 
-// MARK: - Fake ZIP builder (for path-traversal test)
+// MARK: - ZIP builder (stored method, complete archive with central directory)
 
-/// Builds a minimal stored-method (method=0) ZIP local file header.
-private func makeFakeStoredZIP(filename: String, content: Data) -> Data {
-    var zip = Data()
-    let filenameData = filename.data(using: .utf8)!
-    let compressedSize = UInt32(content.count)
-    let uncompressedSize = compressedSize
+/// A single stored (uncompressed) entry for `makeStoredZIP`.
+/// `streamed == true` sets general-purpose bit 3 and zeroes the local-header
+/// sizes (real sizes live only in the central directory + data descriptor),
+/// reproducing the streamed-export shape that broke CR-01.
+private struct ZIPEntry {
+    let name: String
+    let content: Data
+    var streamed: Bool = false
+}
 
-    // Local file header
-    func appendUInt32LE(_ v: UInt32, to data: inout Data) {
-        data.append(UInt8(v & 0xFF))
-        data.append(UInt8((v >> 8) & 0xFF))
-        data.append(UInt8((v >> 16) & 0xFF))
-        data.append(UInt8((v >> 24) & 0xFF))
+/// Builds a complete stored-method ZIP (local headers + central directory + EOCD)
+/// so the central-directory-driven `KMZUnpacker` can read it like a real archive.
+private func makeStoredZIP(_ entries: [ZIPEntry]) -> Data {
+    var out = Data()
+    func u16(_ v: UInt16, _ d: inout Data) {
+        d.append(UInt8(v & 0xFF)); d.append(UInt8((v >> 8) & 0xFF))
     }
-    func appendUInt16LE(_ v: UInt16, to data: inout Data) {
-        data.append(UInt8(v & 0xFF))
-        data.append(UInt8((v >> 8) & 0xFF))
+    func u32(_ v: UInt32, _ d: inout Data) {
+        d.append(UInt8(v & 0xFF)); d.append(UInt8((v >> 8) & 0xFF))
+        d.append(UInt8((v >> 16) & 0xFF)); d.append(UInt8((v >> 24) & 0xFF))
     }
 
-    appendUInt32LE(0x04034b50, to: &zip)    // signature
-    appendUInt16LE(20, to: &zip)            // version needed
-    appendUInt16LE(0, to: &zip)             // general purpose bit flag
-    appendUInt16LE(0, to: &zip)             // compression method = stored
-    appendUInt16LE(0, to: &zip)             // last mod time
-    appendUInt16LE(0, to: &zip)             // last mod date
-    appendUInt32LE(0, to: &zip)             // CRC-32 (not validated by our reader)
-    appendUInt32LE(compressedSize, to: &zip)
-    appendUInt32LE(uncompressedSize, to: &zip)
-    appendUInt16LE(UInt16(filenameData.count), to: &zip)
-    appendUInt16LE(0, to: &zip)             // extra field length
-    zip.append(filenameData)
-    zip.append(content)
-    return zip
+    struct Record { let name: Data; let size: UInt32; let offset: UInt32; let gpFlag: UInt16 }
+    var records: [Record] = []
+
+    for e in entries {
+        let nameData = e.name.data(using: .utf8)!
+        let size = UInt32(e.content.count)
+        let offset = UInt32(out.count)
+        let gpFlag: UInt16 = e.streamed ? 0x0008 : 0
+
+        u32(0x04034b50, &out)                 // local file header signature
+        u16(20, &out)                         // version needed
+        u16(gpFlag, &out)                     // general purpose bit flag
+        u16(0, &out)                          // method = stored
+        u16(0, &out); u16(0, &out)            // mod time, date
+        u32(0, &out)                          // crc (not validated by our reader)
+        u32(e.streamed ? 0 : size, &out)      // comp size (0 if streamed)
+        u32(e.streamed ? 0 : size, &out)      // uncomp size (0 if streamed)
+        u16(UInt16(nameData.count), &out)     // name length
+        u16(0, &out)                          // extra length
+        out.append(nameData)
+        out.append(e.content)
+        if e.streamed {
+            u32(0x08074b50, &out)             // data descriptor signature
+            u32(0, &out)                      // crc
+            u32(size, &out)                   // comp size
+            u32(size, &out)                   // uncomp size
+        }
+        records.append(Record(name: nameData, size: size, offset: offset, gpFlag: gpFlag))
+    }
+
+    let cdStart = UInt32(out.count)
+    for r in records {
+        u32(0x02014b50, &out)                 // central directory signature
+        u16(20, &out); u16(20, &out)          // version made by / needed
+        u16(r.gpFlag, &out)                   // general purpose bit flag
+        u16(0, &out)                          // method = stored
+        u16(0, &out); u16(0, &out)            // mod time, date
+        u32(0, &out)                          // crc
+        u32(r.size, &out)                     // comp size (authoritative)
+        u32(r.size, &out)                     // uncomp size (authoritative)
+        u16(UInt16(r.name.count), &out)       // name length
+        u16(0, &out); u16(0, &out)            // extra, comment length
+        u16(0, &out); u16(0, &out)            // disk start, internal attrs
+        u32(0, &out)                          // external attrs
+        u32(r.offset, &out)                   // local header offset
+        out.append(r.name)
+    }
+    let cdSize = UInt32(out.count) - cdStart
+
+    u32(0x06054b50, &out)                     // EOCD signature
+    u16(0, &out); u16(0, &out)                // disk numbers
+    u16(UInt16(records.count), &out)          // entries this disk
+    u16(UInt16(records.count), &out)          // total entries
+    u32(cdSize, &out)                         // central directory size
+    u32(cdStart, &out)                        // central directory offset
+    u16(0, &out)                              // comment length
+    return out
 }
