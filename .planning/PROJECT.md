@@ -42,9 +42,9 @@ When you're planning a trip to a specific region, instantly see only your saved 
 - [ ] MAP-05: User can view saved places as a list with the same filters as the map
 
 **TikTok import**
-- [ ] IMPORT-01: App extracts a likely place name and location from a shared TikTok URL
-- [ ] IMPORT-02: App shows confidence level for each extracted location (high/medium/low)
-- [ ] IMPORT-03: User confirms or corrects the extracted place before saving
+- [x] IMPORT-01: App extracts a likely place name and location from a shared TikTok URL — *Validated in Phase 4: import-capture*
+- [x] IMPORT-02: App shows confidence level for each extracted location (high/medium/low) — *Validated in Phase 4: import-capture*
+- [x] IMPORT-03: User confirms or corrects the extracted place before saving — *Validated in Phase 4: import-capture*
 
 **Trip planning**
 - [ ] PLAN-01: User can generate a day trip from saved places near a starting point
@@ -123,4 +123,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-05-28 — Phase 3 complete (adventure-tracking: globe hero, NPS parks, trails, live stats)*
+*Last updated: 2026-06-12 — Phase 4 complete (import-capture: URL share-extension import + on-device extraction, KMZ/KML bulk import). 4 runtime-UX items tracked in 04-HUMAN-UAT.md.*
