@@ -14,7 +14,7 @@ struct SchemaV1Tests {
 
     // In-memory container helper — never touches disk or CloudKit
     private func makeContainer() throws -> ModelContainer {
-        let schema = Schema(SchemaV1.models)
+        let schema = Schema(SchemaV3.models)
         let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         return try ModelContainer(for: schema, configurations: [config])
     }
@@ -38,7 +38,7 @@ struct SchemaV1Tests {
     @Test func modelContainerInitializesWithCloudKitConfig() async throws {
         // D-08, FOUND-01: ModelContainer must initialize cleanly with in-memory config.
         // Real CloudKit config (.automatic) is validated on-device only.
-        let schema = Schema(SchemaV1.models)
+        let schema = Schema(SchemaV3.models)
         let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         _ = try ModelContainer(for: schema, configurations: [config])
         // If we reach here, initialization succeeded — no explicit assertion needed.

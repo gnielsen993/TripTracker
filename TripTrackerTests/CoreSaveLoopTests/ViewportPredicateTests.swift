@@ -6,7 +6,7 @@ import SwiftData
 @MainActor
 struct ViewportPredicateTests {
     private func makeContainer() throws -> ModelContainer {
-        let schema = Schema(SchemaV1.models)
+        let schema = Schema(SchemaV3.models)
         let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         return try ModelContainer(for: schema, configurations: [config])
     }
