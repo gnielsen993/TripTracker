@@ -207,7 +207,7 @@ New components needed for Phase 5. All consume `@Environment(\.theme)`. No new t
 ### PLAN-06: Mark Trip Complete
 
 1. "Mark Trip Complete" is a full-width accent-filled button at the bottom of `TripDetailView` (saved trips only, not drafts).
-2. Tapping shows a `.confirmationDialog`: "Mark [Trip Name] complete? This will update the visited status of all [N] stops." Confirm: "Mark Complete" (accent). Cancel: "Cancel".
+2. Tapping shows a `.confirmationDialog`: "Mark [Trip Name] complete? This will update the visited status of all [N] stops." Confirm: "Mark Complete" (accent). Dismiss: "Keep Planning".
 3. On confirm: all itinerary stops' `SavedPlace.status` updates to `.visited`; trip's end date is stamped. A `StatChipView`-style success badge appears ("Trip complete — N places visited").
 
 ### Draft vs. Saved State
@@ -252,7 +252,7 @@ New components needed for Phase 5. All consume `@Environment(\.theme)`. No new t
 | Mark-complete confirm button | "Mark Complete" |
 | Mark-complete success | "Trip complete — {N} places visited" |
 | Discard draft confirmation | "Save this trip?" |
-| Discard draft — save | "Save" |
+| Discard draft — save | "Keep Trip" |
 | Discard draft — discard | "Discard" |
 | Discard draft — keep | "Keep Editing" |
 | Error: generation failed | "Couldn't build a trip from your saved places in this area. Try adjusting your radius or adding more places." |
