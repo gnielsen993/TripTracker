@@ -34,18 +34,21 @@ created: 2026-06-17
 
 All values drawn from `ThemeSpacing.standard` in `TripTracker/Theme/Theme.swift`.
 
+Primary scale — values restricted to the standard set {4, 8, 16, 24, 32, 48, 64}:
+
 | Token | Value | Usage |
 |-------|-------|-------|
 | xs | 4pt | Icon gaps, confidence-pill vertical padding, inline list row padding |
-| s | 8pt | Compact element spacing, chip internal padding, drag-handle gutters |
-| m | 12pt | Card internal padding, section insets, chip horizontal padding |
-| l | 16pt | Default section inset (list `listRowInsets` leading/trailing), CTA vertical padding |
+| s | 8pt | Compact element spacing, chip internal padding, drag-handle gutters, chip horizontal padding |
+| l | 16pt | Card internal padding, section insets, default `listRowInsets` leading/trailing, CTA vertical padding |
 | xl | 24pt | Horizontal scroll padding, major row groupings |
 | xxl | 32pt | Page-level layout gaps |
 
 **Source:** `Theme.swift` line 96 — `ThemeSpacing(xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32)`.
 
 **Exceptions:**
+
+- `m: 12pt` — existing shipped token defined in `ThemeSpacing.standard` at `Theme.swift` line 96. It is a multiple of 4 but falls outside the standard checker set. It is available for use when a component needs a value tighter than `l: 16pt` and looser than `s: 8pt` (e.g., a tight secondary card inset or intermediate pill padding). Use `s: 8pt` for chip horizontal padding and `l: 16pt` for card internal padding and section insets in Phase 5 UI; do not introduce new Phase 5 usages for `m` without explicit justification in code comments.
 - Touch targets for reorder drag handles and stop add/remove buttons: minimum 44pt tall (iOS HIG minimum tap target; enforced via `.frame(minHeight: 44)` wrapper).
 - Map preview embedded in itinerary cards: fixed height 160pt (consistent with `ImportConfirmView` map section precedent).
 - Full-bleed planner map (route view): no horizontal padding — map ignores safe area horizontally, respects safe area vertically for toolbar and bottom controls.
