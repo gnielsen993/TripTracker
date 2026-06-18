@@ -15,7 +15,7 @@ struct TripTrackerApp: App {
     @State private var importQueueManager = ImportQueueManager()
 
     let container: ModelContainer = {
-        let schema = Schema(SchemaV3.models)
+        let schema = Schema(SchemaV4.models)
 
         // When running under XCTest, use an in-memory store so the test host
         // boots cleanly without requiring iCloud access. The environment key
@@ -28,7 +28,7 @@ struct TripTrackerApp: App {
         if isTestEnvironment {
             if let c = try? ModelContainer(for: schema, configurations: [memConfig]) { return c }
             // Fallback: let SwiftData pick defaults for the model classes directly.
-            if let c = try? ModelContainer(for: SchemaV3.SavedPlace.self) { return c }
+            if let c = try? ModelContainer(for: SchemaV4.SavedPlace.self) { return c }
             fatalError("TripTracker: ModelContainer init failed in test environment")
         }
 

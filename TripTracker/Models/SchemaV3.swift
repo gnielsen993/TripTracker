@@ -195,11 +195,7 @@ extension SchemaV3 {
     }
 }
 
-// MARK: - Top-level aliases
+// MARK: - Top-level aliases removed
 
-// App code uses unqualified names — no changes required in existing Swift files.
-// SchemaV2.swift's typealiases have been removed; these are the single source of truth.
-typealias SavedPlace = SchemaV3.SavedPlace
-typealias NationalPark = SchemaV3.NationalPark
-typealias Trail = SchemaV3.Trail
-typealias CompletionRecord = SchemaV3.CompletionRecord
+// SchemaV3 top-level aliases migrated to SchemaV4.swift.
+// SchemaV4.swift is now the single source of truth for unqualified model names.
