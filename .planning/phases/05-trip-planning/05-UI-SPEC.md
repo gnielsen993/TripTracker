@@ -56,26 +56,34 @@ All values drawn from `ThemeSpacing.standard` in `TripTracker/Theme/Theme.swift`
 
 All roles map to `ThemeTypography.standard` in `TripTracker/Theme/Theme.swift`. Sizes are Apple Dynamic Type system sizes; SwiftUI renders them at the user's preferred text size. All use `.design: .rounded`.
 
+Exactly 4 font sizes and 2 weights are used across this phase.
+
 | Role | SwiftUI Style | Effective Size (default) | Weight | Line Height |
 |------|---------------|--------------------------|--------|-------------|
 | Display | `.largeTitle` | ~34pt | Bold | 1.2 |
 | Heading | `.title2` | ~22pt | Semibold | 1.2 |
-| Subheading | `.headline` | ~17pt | Semibold | 1.3 |
-| Body | `.body` | ~17pt | Regular (400) | 1.5 |
-| Label / Callout | `.callout` | ~16pt | Regular (400) | 1.4 |
+| Body | `.body` | ~17pt | Regular (400) or Semibold | 1.5 |
 | Caption | `.caption` | ~12pt | Regular (400) | 1.3 |
 
-**Source:** `Theme.swift` lines 78–86 — `ThemeTypography.standard`.  
-**Weight rule:** Exactly 2 weights used — Regular (400) for body/label/caption; Semibold/Bold for headings and CTAs.
+**Weight rule:** Exactly 2 weights used — Regular (400) and Semibold. Body at Semibold replaces what was previously a separate "Subheading" size; hierarchy is expressed through weight and color, not an additional size step. The former `.callout` (~16pt) secondary text role is folded into Body Regular with `textSecondary` color.
+
+**Source:** `Theme.swift` lines 78–86 — `ThemeTypography.standard`.
 
 **Phase 5 typography assignments:**
-- Trip title / day label (e.g., "Day 2 — Moab area"): `.headline` (semibold)
-- Stop name in itinerary row: `.body` (regular)
-- Drive-time estimate ("~45 min drive"): `.callout` (regular, `textSecondary` color)
-- Feasibility warning body: `.callout` (regular, `warning` color)
-- Feasibility warning label pill: `.caption` (semibold)
-- Section header ("Stops", "Feasibility"): `.headline` (semibold)
-- CTA buttons ("Generate Trip", "Save Trip", "Mark Complete"): `.headline` (semibold, full-width)
+
+| UI Element | Role | Weight | Color |
+|------------|------|--------|-------|
+| Planner screen title / trip title | Heading | Semibold | `textPrimary` |
+| Day label (e.g., "Day 2 — Moab area") | Body | Semibold | `textPrimary` |
+| Section header ("Stops", "Feasibility") | Body | Semibold | `textPrimary` |
+| CTA buttons ("Generate Trip", "Save Trip", "Mark Complete") | Body | Semibold | accent or on-accent |
+| Stop name in itinerary row | Body | Regular | `textPrimary` |
+| Drive-time estimate ("~45 min drive") | Body | Regular | `textSecondary` |
+| Feasibility warning body text | Body | Regular | `warning` |
+| Feasibility warning label pill | Caption | Regular | on-warning |
+| Trip stop count / metadata subtext | Body | Regular | `textSecondary` |
+| Must-include badge | Caption | Regular | on-accent |
+| Draft badge | Caption | Regular | `textTertiary` |
 
 ---
 
@@ -105,7 +113,7 @@ All values resolved from the active `ThemePreset` + `ColorScheme` at runtime via
 | `theme.colors.danger` | Remove-stop destructive action button text |
 | `theme.colors.success` | "Trip Complete" badge after marking complete |
 | `theme.colors.textSecondary` | Drive-time estimates, stop-count subtext, section labels |
-| `theme.colors.textTertiary` | Estimated (~) drive-time marker when `MKDirections` unavailable |
+| `theme.colors.textTertiary` | Estimated (~) drive-time marker when `MKDirections` unavailable; Draft badge |
 | `theme.colors.border` | Drag reorder handle, card dividers, sheet top-stroke |
 | `theme.colors.accentMuted` | Must-include pin anchor badge background |
 
@@ -125,6 +133,8 @@ Six screens (or composited views) are needed to satisfy PLAN-01..06.
 | `ItineraryDraftView` | Full-screen (pushed or presented) | After generation completes |
 | `TripDetailView` | Pushed from `PlannerView` trip list | Tap a saved trip |
 | `ExportTripSheet` | Bottom action sheet | "Export" button in `ItineraryDraftView` / `TripDetailView` |
+
+**Primary focal point:** On `PlannerView` in the empty state, the primary visual anchor is the "Plan a Trip" CTA button. When trips exist, the primary focal point shifts to the `TripCardView` list rows occupying the main scroll area.
 
 ---
 
@@ -201,7 +211,7 @@ New components needed for Phase 5. All consume `@Environment(\.theme)`. No new t
 
 - A generated or edited itinerary is a **draft** until the user explicitly taps "Save Trip".
 - Draft indicator: "Draft" badge in `textTertiary` next to the trip title.
-- "Save Trip" CTA: full-width, accent fill, `.headline` weight. Persists `TripPlan` + `ItineraryItem` to `SchemaV4`.
+- "Save Trip" CTA: full-width, accent fill, Body Semibold weight. Persists `TripPlan` + `ItineraryItem` to `SchemaV4`.
 - Navigating away from an unsaved draft shows an `.alert`: "Save this trip?" / "Save" / "Discard" / "Keep Editing".
 
 ---
