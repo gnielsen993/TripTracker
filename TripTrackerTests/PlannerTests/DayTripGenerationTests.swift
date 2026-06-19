@@ -2,11 +2,9 @@
 //  DayTripGenerationTests.swift
 //  TripTrackerTests
 //
-//  TDD RED phase — pins PLAN-01 day-trip generation behavior.
-//  These tests assert against the DefaultPlannerEngine contract (Plan 05-02).
-//  They FAIL until Plan 05-02 ships DefaultPlannerEngine.
-//  DO NOT stub the assertions away — RED is intentional.
-//  Referenced by: 05-01 PLAN.md Task 3
+//  TDD GREEN phase — pins PLAN-01 day-trip generation behavior.
+//  DefaultPlannerEngine.generateDayTrip ships in Plan 05-02 (this plan).
+//  Referenced by: 05-02 PLAN.md Task 1
 //
 
 import Foundation
@@ -15,13 +13,20 @@ import SwiftData
 import CoreLocation
 @testable import TripTracker
 
+@Suite(.serialized)
 @MainActor
 struct DayTripGenerationTests {
 
-    // In-memory container helper — CRITICAL: must use SchemaV4.models (Pitfall 5)
+    // In-memory container helper — CRITICAL: must use SchemaV4.models (Pitfall 5).
+    // Use a unique store name per call so parallel Swift Testing clones never share
+    // the same in-memory store (cross-clone contamination causes flaky cap counts).
     private func makeContainer() throws -> ModelContainer {
         let schema = Schema(SchemaV4.models)
-        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        let config = ModelConfiguration(
+            UUID().uuidString,
+            schema: schema,
+            isStoredInMemoryOnly: true
+        )
         return try ModelContainer(for: schema, configurations: [config])
     }
 
@@ -33,7 +38,7 @@ struct DayTripGenerationTests {
 
         // Create 10 places all near Zion (origin)
         let origin = CLLocationCoordinate2D(latitude: 37.2, longitude: -113.0)
-        var ids: [PersistentIdentifier] = []
+        var places: [SavedPlace] = []
         for i in 0..<10 {
             let place = SavedPlace(
                 name: "Place \(i)",
@@ -41,11 +46,13 @@ struct DayTripGenerationTests {
                 longitude: -113.0 + Double(i) * 0.02
             )
             context.insert(place)
-            ids.append(place.persistentModelID)
+            places.append(place)
         }
+        // Save BEFORE collecting persistentModelIDs — temporary IDs become stable after save.
         try context.save()
+        let ids = places.map(\.persistentModelID)
 
-        let engine = DefaultPlannerEngine()
+        let engine = DefaultPlannerEngine(existingContext: context)
         let result = try await engine.generateDayTrip(from: ids, startingAt: origin)
 
         #expect(result.count <= 5, "Day trip should cap at 5 stops, got \(result.count)")
@@ -73,10 +80,10 @@ struct DayTripGenerationTests {
         // latitude and longitude remain nil (default)
         context.insert(nilCoordPlace)
 
+        // Save BEFORE collecting persistentModelIDs — temporary IDs become stable after save.
         try context.save()
-
         let ids = [validPlace.persistentModelID, nilCoordPlace.persistentModelID]
-        let engine = DefaultPlannerEngine()
+        let engine = DefaultPlannerEngine(existingContext: context)
         let result = try await engine.generateDayTrip(from: ids, startingAt: origin)
 
         // Result must not include the nil-coordinate place
@@ -102,10 +109,11 @@ struct DayTripGenerationTests {
         context.insert(nearPlace)
         context.insert(midPlace)
         context.insert(farPlace)
+        // Save BEFORE collecting persistentModelIDs — temporary IDs become stable after save.
         try context.save()
 
         let ids = [farPlace.persistentModelID, midPlace.persistentModelID, nearPlace.persistentModelID]
-        let engine = DefaultPlannerEngine()
+        let engine = DefaultPlannerEngine(existingContext: context)
         let result = try await engine.generateDayTrip(from: ids, startingAt: origin)
 
         guard result.count >= 2 else {

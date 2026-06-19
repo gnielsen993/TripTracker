@@ -18,10 +18,16 @@ import CoreLocation
 @MainActor
 struct MultiDayClusteringTests {
 
-    // In-memory container helper — CRITICAL: must use SchemaV4.models (Pitfall 5)
+    // In-memory container helper — CRITICAL: must use SchemaV4.models (Pitfall 5).
+    // Use a unique store name per call so parallel Swift Testing clones never share
+    // the same in-memory store (cross-clone contamination causes flaky results).
     private func makeContainer() throws -> ModelContainer {
         let schema = Schema(SchemaV4.models)
-        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+        let config = ModelConfiguration(
+            UUID().uuidString,
+            schema: schema,
+            isStoredInMemoryOnly: true
+        )
         return try ModelContainer(for: schema, configurations: [config])
     }
 
@@ -32,28 +38,30 @@ struct MultiDayClusteringTests {
         let context = ModelContext(container)
 
         // Create 9 places spread across 3 rough geographic clusters
-        var ids: [PersistentIdentifier] = []
+        var places: [SavedPlace] = []
         // Cluster 1: near Zion (~37.2N, 113W)
         for i in 0..<3 {
             let place = SavedPlace(name: "Zion-\(i)", latitude: 37.2 + Double(i) * 0.05, longitude: -113.0)
             context.insert(place)
-            ids.append(place.persistentModelID)
+            places.append(place)
         }
         // Cluster 2: near Bryce (~37.6N, 112W)
         for i in 0..<3 {
             let place = SavedPlace(name: "Bryce-\(i)", latitude: 37.6 + Double(i) * 0.05, longitude: -112.2)
             context.insert(place)
-            ids.append(place.persistentModelID)
+            places.append(place)
         }
         // Cluster 3: near Capitol Reef (~38.1N, 111W)
         for i in 0..<3 {
             let place = SavedPlace(name: "Capitol-\(i)", latitude: 38.1 + Double(i) * 0.05, longitude: -111.2)
             context.insert(place)
-            ids.append(place.persistentModelID)
+            places.append(place)
         }
+        // Save BEFORE collecting persistentModelIDs — temporary IDs become stable after save.
         try context.save()
+        let ids = places.map(\.persistentModelID)
 
-        let engine = DefaultPlannerEngine()
+        let engine = DefaultPlannerEngine(existingContext: context)
         let result = try await engine.generateMultiDayTrip(
             from: ids,
             numDays: 3,
@@ -70,32 +78,35 @@ struct MultiDayClusteringTests {
         let context = ModelContext(container)
 
         // Create places in two geographic groups
-        var group1Ids: [PersistentIdentifier] = []
-        var group2Ids: [PersistentIdentifier] = []
+        var group1Places: [SavedPlace] = []
+        var group2Places: [SavedPlace] = []
 
         // Group 1: southern cluster (~37N, 113W)
         for i in 0..<4 {
             let place = SavedPlace(name: "South-\(i)", latitude: 37.0 + Double(i) * 0.05, longitude: -113.0)
             context.insert(place)
-            group1Ids.append(place.persistentModelID)
+            group1Places.append(place)
         }
 
         // Group 2: northern cluster (~39N, 112W)
         for i in 0..<4 {
             let place = SavedPlace(name: "North-\(i)", latitude: 39.0 + Double(i) * 0.05, longitude: -112.0)
             context.insert(place)
-            group2Ids.append(place.persistentModelID)
+            group2Places.append(place)
         }
 
         // must-include: a place in the southern cluster
         let mustIncludePlace = SavedPlace(name: "Must-Visit-South", latitude: 37.1, longitude: -113.0)
         context.insert(mustIncludePlace)
-        let mustIncludeID = mustIncludePlace.persistentModelID
 
+        // Save BEFORE collecting persistentModelIDs — temporary IDs become stable after save.
         try context.save()
 
+        let group1Ids = group1Places.map(\.persistentModelID)
+        let group2Ids = group2Places.map(\.persistentModelID)
+        let mustIncludeID = mustIncludePlace.persistentModelID
         let allIds = group1Ids + group2Ids + [mustIncludeID]
-        let engine = DefaultPlannerEngine()
+        let engine = DefaultPlannerEngine(existingContext: context)
         let result = try await engine.generateMultiDayTrip(
             from: allIds,
             numDays: 2,
@@ -125,7 +136,7 @@ struct MultiDayClusteringTests {
         let context = ModelContext(container)
 
         // Create places with locality information
-        var ids: [PersistentIdentifier] = []
+        var localityPlaces: [SavedPlace] = []
         for i in 0..<6 {
             let place = SavedPlace(
                 name: "Place \(i)",
@@ -134,11 +145,13 @@ struct MultiDayClusteringTests {
             )
             place.locality = i < 3 ? "Springdale" : "Escalante"
             context.insert(place)
-            ids.append(place.persistentModelID)
+            localityPlaces.append(place)
         }
+        // Save BEFORE collecting persistentModelIDs — temporary IDs become stable after save.
         try context.save()
+        let ids = localityPlaces.map(\.persistentModelID)
 
-        let engine = DefaultPlannerEngine()
+        let engine = DefaultPlannerEngine(existingContext: context)
         let result = try await engine.generateMultiDayTrip(from: ids, numDays: 2, mustInclude: [])
 
         // Each day cluster should be non-empty
