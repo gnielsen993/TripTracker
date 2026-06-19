@@ -194,6 +194,7 @@ struct ItineraryDraftView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var viewModel: ItineraryDraftViewModel
+    @State private var showExportSheet = false
 
     init(draft: DraftItinerary) {
         _viewModel = State(initialValue: ItineraryDraftViewModel(draft: draft))
@@ -323,6 +324,17 @@ struct ItineraryDraftView: View {
                     draftBadge
                 }
             }
+            ToolbarItem(placement: .topBarLeading) {
+                // Export Route — disabled when <2 stops (D-09 minimum).
+                Button {
+                    showExportSheet = true
+                } label: {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .disabled(orderedCoordinates.count < 2)
+                .accessibilityLabel("Export Route")
+                .accessibilityHint(orderedCoordinates.count < 2 ? "Add stops to export a route" : "Open the route in a map app")
+            }
             ToolbarItem(placement: .primaryAction) {
                 EditButton()
                     .onChange(of: viewModel.isEditMode) { _, _ in }
@@ -356,6 +368,8 @@ struct ItineraryDraftView: View {
                 dismiss()
             }
         }
+        // Export trip sheet — adaptive multi-waypoint or ordered-list (D-08/D-09).
+        .exportTripSheet(isPresented: $showExportSheet, stops: orderedCoordinates)
         // Add Stop sheet.
         .sheet(isPresented: $viewModel.showAddStopSheet) {
             AddStopPickerView(
