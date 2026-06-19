@@ -181,7 +181,7 @@ Plans:
   4. User can drag to reorder stops, add a saved place not in the draft, or remove a stop — the itinerary recalculates drive times after each manual edit (PLAN-04).
   5. User can export the trip as a destinations list to Apple Maps or Google Maps — tapping the export opens the selected map app with all stops loaded as a route (PLAN-05).
   6. User can tap "Mark Trip Complete"; all saved places in the itinerary have their visited status updated with the trip's end date (PLAN-06).
-**Plans:** 1/4 plans executed
+**Plans:** 2/4 plans executed
 
 ### Phase 6: Pre-Launch Polish
 **Goal:** A JSON backup round-trip is verified, the CloudKit container is promoted from development to production (mandatory gate — records do not transfer), a 2-device sync test passes, performance holds at 500+ pins, and the build is App Review ready.
@@ -207,5 +207,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 2. Core Save Loop | 6/6 | Complete   | 2026-05-25 |
 | 3. Adventure Tracking | 7/7 | Complete   | 2026-05-28 |
 | 4. Import & Capture | 3/3 | Complete   | 2026-06-01 |
-| 5. Trip Planning | 1/4 | In Progress|  |
+| 5. Trip Planning | 2/4 | In Progress|  |
 | 6. Pre-Launch Polish | 0/TBD | Not started | - |
