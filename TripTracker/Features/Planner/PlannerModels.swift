@@ -37,7 +37,10 @@ struct DraftStop: Identifiable {
     /// Day number within the itinerary (0 = day trip; 1+ = multi-day).
     let dayNumber: Int
     /// Display label for the day group (e.g., "Day 1 — Zion area"), editable by the user.
-    let dayLabel: String
+    var dayLabel: String
+    /// Position within the overall stop list; used to reassign ascending order after drag-reorder.
+    /// Updated by `updateSortIndexes()` in ItineraryDraftView whenever stops are reordered/added/removed.
+    var sortIndex: Int
 
     init(
         id: UUID = UUID(),
@@ -47,7 +50,8 @@ struct DraftStop: Identifiable {
         driveTimeSeconds: TimeInterval,
         isRefined: Bool = false,
         dayNumber: Int = 0,
-        dayLabel: String = ""
+        dayLabel: String = "",
+        sortIndex: Int = 0
     ) {
         self.id = id
         self.placeID = placeID
@@ -57,6 +61,7 @@ struct DraftStop: Identifiable {
         self.isRefined = isRefined
         self.dayNumber = dayNumber
         self.dayLabel = dayLabel
+        self.sortIndex = sortIndex
     }
 }
 
