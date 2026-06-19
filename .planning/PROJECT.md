@@ -47,10 +47,10 @@ When you're planning a trip to a specific region, instantly see only your saved 
 - [x] IMPORT-03: User confirms or corrects the extracted place before saving — *Validated in Phase 4: import-capture*
 
 **Trip planning**
-- [ ] PLAN-01: User can generate a day trip from saved places near a starting point
-- [ ] PLAN-02: User can build a multi-day trip from saved places in a chosen region
-- [ ] PLAN-03: App flags feasibility issues (too much driving, overpacked days)
-- [ ] PLAN-04: User can export a trip itinerary (PDF, Apple Maps, shareable link)
+- [x] PLAN-01: User can generate a day trip from saved places near a starting point — *Validated in Phase 5: trip-planning*
+- [x] PLAN-02: User can build a multi-day trip from saved places in a chosen region — *Validated in Phase 5: trip-planning*
+- [x] PLAN-03: App flags feasibility issues (too much driving, overpacked days) — *Validated in Phase 5: trip-planning (per-day feasibility)*
+- [x] PLAN-04: User can export a trip itinerary (Apple Maps / Google Maps); also manual stop editing + mark-complete — *Validated in Phase 5: trip-planning*
 
 ### Out of Scope
 
@@ -123,4 +123,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-12 — Phase 4 complete (import-capture: URL share-extension import + on-device extraction, KMZ/KML bulk import). 4 runtime-UX items tracked in 04-HUMAN-UAT.md.*
+*Last updated: 2026-06-19 — Phase 5 complete (trip-planning: day-trip generator, multi-day builder, per-day feasibility, manual stop editing, Apple/Google Maps export, mark-trip-complete). Verified 6/6 must-haves; 7 runtime-UX items tracked in 05-HUMAN-UAT.md.*

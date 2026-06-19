@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Core Save Loop** - Manual place save, full-bleed map, geographic filter, list view, theme picker (completed 2026-05-25)
 - [x] **Phase 3: Adventure Tracking** - Mark visited, Flighty-style fill map, national parks, trails, stats dashboard (completed 2026-05-28)
 - [x] **Phase 4: Import & Capture** - Share sheet extension, on-device extraction pipeline, KMZ/KML import (completed 2026-06-01)
-- [x] **Phase 5: Trip Planning** - Day trip generator, multi-day builder, feasibility engine, map export (4/4 plans executed; verification gaps_found 2026-06-19; gap-closure planned 05-05-PLAN.md) (completed 2026-06-19)
+- [x] **Phase 5: Trip Planning** - Day trip generator, multi-day builder, feasibility engine, map export (5/5 plans executed incl. gap-closure 05-05; verification 6/6 must-haves verified, 7 human-UAT items pending) (completed 2026-06-19)
 - [ ] **Phase 6: Pre-Launch Polish** - JSON backup, CloudKit production promotion gate, 2-device sync, performance
 
 ## Phase Details
