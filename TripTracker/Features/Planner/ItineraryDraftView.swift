@@ -78,14 +78,30 @@ final class ItineraryDraftViewModel {
         updateSortIndexes()
     }
 
-    /// Moves stops within a specific day's section.
+    /// Moves stops within a specific day's section (PLAN-04 / BLOCKER 2 fix).
+    ///
+    /// Reorders only the target day's stops locally, then rebuilds `draft.stops`
+    /// by emitting each day's stops in dayNumber-ascending order — preserving global
+    /// day sequence. This replaces the previous `otherStops + dayStops` approach,
+    /// which broke cross-day sortIndex ordering because other days were prepended
+    /// regardless of their dayNumber.
     func moveStop(for dayNumber: Int, from source: IndexSet, to destination: Int) {
+        // Step 1: Reorder the target day's stops locally.
         var dayStops = stops(for: dayNumber)
         dayStops.move(fromOffsets: source, toOffset: destination)
 
-        // Rebuild the full draft.stops array: swap positions for moved day, keep others in place.
-        let otherStops = draft.stops.filter { $0.dayNumber != dayNumber }
-        draft.stops = otherStops + dayStops
+        // Step 2: Build a mutable per-day map from the current draft, replacing the
+        //         target day's stops with the newly reordered slice.
+        var dayMap: [Int: [DraftStop]] = Dictionary(
+            grouping: draft.stops,
+            by: { $0.dayNumber }
+        )
+        dayMap[dayNumber] = dayStops
+
+        // Step 3: Reconstruct draft.stops in ascending dayNumber order so global
+        //         day ordering (day 1 < day 2 < day 3 …) is always preserved.
+        let sortedDayNumbers = dayMap.keys.sorted()
+        draft.stops = sortedDayNumbers.flatMap { dayMap[$0] ?? [] }
         draft.isModified = true
         updateSortIndexes()
     }
@@ -151,14 +167,10 @@ final class ItineraryDraftViewModel {
 
     /// Recomputes feasibility warnings from the current draft state.
     /// Called after any edit so banners update live (D-04).
+    /// Uses per-day aggregation so multi-day trips are evaluated day-by-day,
+    /// not with all stops flattened (PLAN-03 / BLOCKER 3 fix).
     func recalculateFeasibility() {
-        let coords = draft.stops.compactMap { $0.coordinate }
-        let totalDrive = draft.stops.reduce(0) { $0 + $1.driveTimeSeconds }
-        var warnings: [FeasibilityWarning] = []
-        if let w = checkExcessiveDriving(totalDriveSeconds: totalDrive) { warnings.append(w) }
-        if let w = checkOverpackedStops(stopCount: draft.stops.count) { warnings.append(w) }
-        warnings += checkBacktracking(stops: coords)
-        draft.feasibilityWarnings = warnings
+        draft.feasibilityWarnings = feasibilityWarnings(for: draft.stops)
     }
 
     // MARK: - Save
@@ -451,39 +463,100 @@ struct ItineraryDraftView: View {
     }
 
     // MARK: - Multi-Day Body
+    //
+    // PLAN-04 / BLOCKER 1 fix: The previous implementation used a bare ForEach of
+    // DaySection card views inside a ScrollView. DaySection had stored onMove/onDelete
+    // closures but never wired them to any SwiftUI modifier — making reorder and delete
+    // dead code for multi-day drafts.
+    //
+    // Chosen approach: a SINGLE List with one Section per dayNumber. Each Section's
+    // ForEach attaches .onMove(perform:) (for drag-reorder) and .swipeActions (for
+    // swipe-to-delete), matching the working singleDayBody pattern. DaySection is now
+    // a pure Section header view — the stop rows live inside the Section's ForEach so
+    // SwiftUI can bind .onMove/.onDelete to them directly (research note: these modifiers
+    // only work on ForEach inside a List).
+    //
+    // Structural tradeoff: stops appear inside a grouped List instead of independent
+    // rounded-card views. This loses the card-visual per day but is the correct
+    // SwiftUI approach for working multi-section .onMove without a UIKit wrapper.
+    // See SUMMARY for the full tradeoff discussion.
 
-    @ViewBuilder
     private var multiDayBody: some View {
-        ForEach(viewModel.dayNumbers, id: \.self) { dayNum in
-            let dayStops = viewModel.stops(for: dayNum)
-            let labelBinding = Binding<String>(
-                get: {
-                    viewModel.draft.stops.first(where: { $0.dayNumber == dayNum })?.dayLabel ?? "Day \(dayNum)"
-                },
-                set: { newLabel in
-                    for i in viewModel.draft.stops.indices where viewModel.draft.stops[i].dayNumber == dayNum {
-                        viewModel.draft.stops[i].dayLabel = newLabel
+        let totalStops = viewModel.draft.stops.count
+        return List {
+            ForEach(viewModel.dayNumbers, id: \.self) { dayNum in
+                let dayStops = viewModel.stops(for: dayNum)
+                let labelBinding = Binding<String>(
+                    get: {
+                        viewModel.draft.stops.first(where: { $0.dayNumber == dayNum })?.dayLabel ?? "Day \(dayNum)"
+                    },
+                    set: { newLabel in
+                        for i in viewModel.draft.stops.indices where viewModel.draft.stops[i].dayNumber == dayNum {
+                            viewModel.draft.stops[i].dayLabel = newLabel
+                        }
+                        viewModel.draft.isModified = true
                     }
-                    viewModel.draft.isModified = true
-                }
-            )
+                )
 
-            DaySection(
-                dayNumber: dayNum,
-                label: labelBinding,
-                stops: dayStops,
-                isEditing: viewModel.isEditMode,
-                onMove: { source, destination in
-                    viewModel.moveStop(for: dayNum, from: source, to: destination)
-                    viewModel.recalculateFeasibility()
-                    Task { await refineDriveTimes() }
-                },
-                onDelete: { offsets in
-                    viewModel.deleteStop(for: dayNum, at: offsets)
-                    viewModel.recalculateFeasibility()
+                Section {
+                    // Stop rows — ForEach must be a direct List child for .onMove to work.
+                    ForEach(Array(dayStops.enumerated()), id: \.element.id) { index, stop in
+                        VStack(spacing: 0) {
+                            // Drive time pill between stops (not before the first).
+                            if index > 0 {
+                                HStack {
+                                    Spacer()
+                                    DriveTimePill(
+                                        seconds: stop.driveTimeSeconds,
+                                        isRefined: stop.isRefined
+                                    )
+                                    .animation(
+                                        reduceMotion ? .none : .easeInOut(duration: 0.25),
+                                        value: stop.isRefined
+                                    )
+                                    Spacer()
+                                }
+                                .padding(.vertical, theme.spacing.xs)
+                            }
+                            ItineraryStopRow(stop: stop, stopNumber: index + 1, isEditing: viewModel.isEditMode)
+                        }
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(theme.colors.background)
+                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                            Button(role: .destructive) {
+                                withAnimation {
+                                    viewModel.deleteStop(for: dayNum, at: IndexSet(integer: index))
+                                    viewModel.recalculateFeasibility()
+                                }
+                            } label: {
+                                Label("Remove", systemImage: "trash")
+                            }
+                            .tint(theme.colors.danger)
+                        }
+                    }
+                    .onMove { source, destination in
+                        viewModel.moveStop(for: dayNum, from: source, to: destination)
+                        viewModel.recalculateFeasibility()
+                        Task { await refineDriveTimes() }
+                    }
+                    .onDelete { offsets in
+                        viewModel.deleteStop(for: dayNum, at: offsets)
+                        viewModel.recalculateFeasibility()
+                    }
+                } header: {
+                    DaySection(
+                        dayNumber: dayNum,
+                        label: labelBinding,
+                        isEditing: viewModel.isEditMode
+                    )
+                    .listRowInsets(EdgeInsets())
                 }
-            )
+            }
         }
+        .listStyle(.insetGrouped)
+        .frame(height: max(CGFloat(totalStops) * 72 + CGFloat(viewModel.dayNumbers.count) * 52, 200))
+        .background(theme.colors.background)
+        .padding(.top, theme.spacing.m)
     }
 
     // MARK: - Background Drive Time Refinement

@@ -117,3 +117,46 @@ func checkBacktracking(
 
     return warnings
 }
+
+// MARK: - Per-Day Aggregation Helper
+
+/// Computes feasibility warnings for a multi-day draft by evaluating each day independently.
+///
+/// Groups `stops` by `dayNumber`, then for each day (in ascending dayNumber order) runs
+/// the three existing check functions on that day's data only. Results are concatenated
+/// in day order.
+///
+/// This is the correct caller for both `ItineraryDraftView.recalculateFeasibility` and
+/// `MultiDaySetupView`'s draft construction block. Using this instead of flat-summing
+/// across all days ensures:
+///   - Excessive-driving threshold is applied per-day (not cumulative across a multi-day trip).
+///   - Overpacked-stops threshold is applied per-day.
+///   - Backtracking is detected within a single day's route only; cross-day legs are ignored.
+///
+/// - Parameter stops: All stops in the draft (any `dayNumber`, any order).
+/// - Returns: Concatenated `FeasibilityWarning` array for all days in day-ascending order.
+///   Empty when `stops` is empty.
+func feasibilityWarnings(for stops: [DraftStop]) -> [FeasibilityWarning] {
+    guard !stops.isEmpty else { return [] }
+
+    let grouped = Dictionary(grouping: stops, by: { $0.dayNumber })
+    let sortedDayNumbers = grouped.keys.sorted()
+
+    var warnings: [FeasibilityWarning] = []
+    for dayNumber in sortedDayNumbers {
+        let dayStops = (grouped[dayNumber] ?? []).sorted { $0.sortIndex < $1.sortIndex }
+
+        let totalDrive = dayStops.reduce(0.0) { $0 + $1.driveTimeSeconds }
+        let coords = dayStops.compactMap { $0.coordinate }
+
+        if let w = checkExcessiveDriving(totalDriveSeconds: totalDrive) {
+            warnings.append(w)
+        }
+        if let w = checkOverpackedStops(stopCount: dayStops.count) {
+            warnings.append(w)
+        }
+        warnings += checkBacktracking(stops: coords)
+    }
+
+    return warnings
+}

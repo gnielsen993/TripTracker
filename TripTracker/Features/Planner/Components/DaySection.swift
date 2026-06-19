@@ -2,80 +2,52 @@
 //  DaySection.swift
 //  TripTracker
 //
-//  Per-day container for a multi-day itinerary draft.
-//  Renders an inline-editable auto-label and a draggable stop list.
+//  Per-day section header for a multi-day itinerary draft.
 //
-//  UI-SPEC: card insets theme.spacing.l; chip horizontal padding theme.spacing.s.
-//  Accessibility: reduce-motion aware (no reorder animations when enabled).
+//  PLAN-04 / BLOCKER 1 fix: The previous implementation rendered stops in a bare
+//  VStack/ForEach and never wired its stored onMove/onDelete closures, making
+//  multi-day drag-reorder and swipe-delete dead code.
+//
+//  Resolution: DaySection is now a pure header view. The caller (multiDayBody in
+//  ItineraryDraftView) wraps it in a List { Section(header: DaySection(...)) { … } }
+//  and attaches .onMove(perform:) and .swipeActions(…) to the Section's ForEach.
+//  This matches the approach required by SwiftUI's documented constraint that
+//  .onMove/.onDelete only work on a ForEach directly inside a List — not on
+//  arbitrary VStack children.
+//
+//  Structural tradeoff: Multi-day stops now appear inside a single List with one
+//  Section per day rather than independent card views in a ScrollView. This loses
+//  the card-with-rounded-corners visual (replaced by grouped list insets), but it is
+//  the only way to enable working .onMove drag handles across multiple day sections
+//  without a UIKit representable wrapper. The SUMMARY documents this decision.
+//
 //  D-12: auto-label is editable inline after generation.
+//  Accessibility: reduce-motion aware (no reorder animations when enabled).
+//
+//  UI-SPEC: chip horizontal padding theme.spacing.s.
 //
 
 import SwiftUI
-import CoreLocation
 
+/// Header view for one day section in the multi-day itinerary List.
+///
+/// Place this as the `header:` argument of a SwiftUI `Section`, then render
+/// `ItineraryStopRow` + `DriveTimePill` rows directly inside the `Section`'s
+/// `ForEach` with `.onMove` and `.swipeActions` attached to that ForEach.
 struct DaySection: View {
     let dayNumber: Int
-    /// The mutable day label binding — editable via TextField.
+    /// The mutable day label binding — editable via TextField (D-12).
     @Binding var label: String
-    /// Stops belonging to this day.
-    let stops: [DraftStop]
-    /// Whether the parent list is in edit mode (shows drag handles).
+    /// Whether the parent list is in edit mode (surfaced via editMode environment).
     let isEditing: Bool
-    /// Called when the user moves a stop within this day.
-    let onMove: (IndexSet, Int) -> Void
-    /// Called when the user deletes a stop from this day.
-    let onDelete: (IndexSet) -> Void
 
     @Environment(\.theme) private var theme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var isEditingLabel: Bool = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // MARK: - Day Header with Editable Label
-            dayHeader
-
-            // MARK: - Stop List
-            if stops.isEmpty {
-                Text("No stops for this day")
-                    .font(theme.typography.caption)
-                    .foregroundStyle(theme.colors.textTertiary)
-                    .padding(.horizontal, theme.spacing.l)
-                    .padding(.vertical, theme.spacing.m)
-            } else {
-                ForEach(Array(stops.enumerated()), id: \.element.id) { index, stop in
-                    // Drive time pill between stops (not before the first).
-                    if index > 0 {
-                        HStack {
-                            Spacer()
-                            DriveTimePill(
-                                seconds: stop.driveTimeSeconds,
-                                isRefined: stop.isRefined
-                            )
-                            .animation(
-                                reduceMotion ? .none : .easeInOut(duration: 0.25),
-                                value: stop.isRefined
-                            )
-                            Spacer()
-                        }
-                        .padding(.vertical, theme.spacing.xs)
-                    }
-
-                    ItineraryStopRow(stop: stop, stopNumber: index + 1, isEditing: isEditing)
-                        .padding(.horizontal, theme.spacing.l)
-                }
-            }
-        }
-        .background(theme.colors.surface)
-        .clipShape(RoundedRectangle(cornerRadius: theme.radii.md, style: .continuous))
-        .padding(.horizontal, theme.spacing.m)
-        .padding(.top, theme.spacing.m)
-    }
-
-    // MARK: - Day Header
-
-    private var dayHeader: some View {
+        // Header-only row: day number badge + editable label.
+        // Rendered as the Section header — SwiftUI keeps it visually distinct.
         HStack(spacing: theme.spacing.s) {
             // Day number badge
             ZStack {
@@ -112,7 +84,7 @@ struct DaySection: View {
 
             Spacer()
 
-            // Edit label pencil icon.
+            // Edit label pencil/checkmark icon.
             Button {
                 withAnimation(.easeInOut(duration: 0.15)) {
                     isEditingLabel.toggle()
@@ -124,8 +96,8 @@ struct DaySection: View {
             }
             .accessibilityLabel(isEditingLabel ? "Done editing day label" : "Edit day label")
         }
-        .padding(.horizontal, theme.spacing.l)
-        .padding(.vertical, theme.spacing.m)
+        .padding(.horizontal, theme.spacing.s)
+        .padding(.vertical, theme.spacing.s)
         .accessibilityElement(children: .combine)
     }
 }
