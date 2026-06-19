@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Core Save Loop** - Manual place save, full-bleed map, geographic filter, list view, theme picker (completed 2026-05-25)
 - [x] **Phase 3: Adventure Tracking** - Mark visited, Flighty-style fill map, national parks, trails, stats dashboard (completed 2026-05-28)
 - [x] **Phase 4: Import & Capture** - Share sheet extension, on-device extraction pipeline, KMZ/KML import (completed 2026-06-01)
-- [ ] **Phase 5: Trip Planning** - Day trip generator, multi-day builder, feasibility engine, map export (4/4 plans executed; verification gaps_found 2026-06-19 — see 05-VERIFICATION.md)
+- [ ] **Phase 5: Trip Planning** - Day trip generator, multi-day builder, feasibility engine, map export (4/4 plans executed; verification gaps_found 2026-06-19; gap-closure planned 05-05-PLAN.md)
 - [ ] **Phase 6: Pre-Launch Polish** - JSON backup, CloudKit production promotion gate, 2-device sync, performance
 
 ## Phase Details
@@ -181,7 +181,8 @@ Plans:
   4. User can drag to reorder stops, add a saved place not in the draft, or remove a stop — the itinerary recalculates drive times after each manual edit (PLAN-04).
   5. User can export the trip as a destinations list to Apple Maps or Google Maps — tapping the export opens the selected map app with all stops loaded as a route (PLAN-05).
   6. User can tap "Mark Trip Complete"; all saved places in the itinerary have their visited status updated with the trip's end date (PLAN-06).
-**Plans:** 4/4 plans complete
+**Plans:** 4/4 plans complete + 1 gap-closure plan
+  - [ ] 05-05-PLAN.md — Gap closure (PLAN-03, PLAN-04): per-day feasibility scoping + multi-day reorder/delete wiring + day-local sortIndex
 
 ### Phase 6: Pre-Launch Polish
 **Goal:** A JSON backup round-trip is verified, the CloudKit container is promoted from development to production (mandatory gate — records do not transfer), a 2-device sync test passes, performance holds at 500+ pins, and the build is App Review ready.
