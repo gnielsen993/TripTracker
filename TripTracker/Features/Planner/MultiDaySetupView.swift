@@ -361,13 +361,10 @@ struct MultiDaySetupView: View {
                     }
                 }
 
-                // Compute feasibility warnings across all stops.
-                let coords = stops.compactMap { $0.coordinate }
-                let totalDrive = stops.reduce(0) { $0 + $1.driveTimeSeconds }
-                var warnings: [FeasibilityWarning] = []
-                if let w = checkExcessiveDriving(totalDriveSeconds: totalDrive) { warnings.append(w) }
-                if let w = checkOverpackedStops(stopCount: stops.count) { warnings.append(w) }
-                warnings += checkBacktracking(stops: coords)
+                // Compute feasibility warnings per day (PLAN-03 / BLOCKER 3 fix).
+                // Uses the per-day aggregation helper so a 3-day trip whose individual
+                // days are each under 6h doesn't incorrectly warn about excessive driving.
+                let warnings = feasibilityWarnings(for: stops)
 
                 let regionName = viewModel.resolvedLocationName
                 let builtDraft = DraftItinerary(

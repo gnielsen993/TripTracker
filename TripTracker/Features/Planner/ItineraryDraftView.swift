@@ -151,14 +151,10 @@ final class ItineraryDraftViewModel {
 
     /// Recomputes feasibility warnings from the current draft state.
     /// Called after any edit so banners update live (D-04).
+    /// Uses per-day aggregation so multi-day trips are evaluated day-by-day,
+    /// not with all stops flattened (PLAN-03 / BLOCKER 3 fix).
     func recalculateFeasibility() {
-        let coords = draft.stops.compactMap { $0.coordinate }
-        let totalDrive = draft.stops.reduce(0) { $0 + $1.driveTimeSeconds }
-        var warnings: [FeasibilityWarning] = []
-        if let w = checkExcessiveDriving(totalDriveSeconds: totalDrive) { warnings.append(w) }
-        if let w = checkOverpackedStops(stopCount: draft.stops.count) { warnings.append(w) }
-        warnings += checkBacktracking(stops: coords)
-        draft.feasibilityWarnings = warnings
+        draft.feasibilityWarnings = feasibilityWarnings(for: draft.stops)
     }
 
     // MARK: - Save
