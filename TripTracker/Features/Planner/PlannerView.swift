@@ -102,8 +102,7 @@ struct PlannerView: View {
     private var tripList: some View {
         List {
             ForEach(trips) { trip in
-                // Plan 04 builds TripDetailView — placeholder NavigationLink for now.
-                NavigationLink(destination: TripDetailPlaceholderView(trip: trip)) {
+                NavigationLink(destination: TripDetailView(trip: trip)) {
                     TripCardView(trip: trip)
                 }
                 .listRowInsets(EdgeInsets(
@@ -117,24 +116,6 @@ struct PlannerView: View {
             }
         }
         .listStyle(.plain)
-        .background(theme.colors.background)
-    }
-}
-
-// MARK: - TripDetail Placeholder (Plan 04)
-
-/// Temporary placeholder shown when tapping a trip card until Plan 04 ships TripDetailView.
-private struct TripDetailPlaceholderView: View {
-    let trip: TripPlan
-    @Environment(\.theme) private var theme
-
-    var body: some View {
-        ContentUnavailableView(
-            trip.title.isEmpty ? "Untitled Trip" : trip.title,
-            systemImage: "map",
-            description: Text("Full trip detail view ships in Plan 04.")
-        )
-        .navigationTitle(trip.title.isEmpty ? "Trip" : trip.title)
         .background(theme.colors.background)
     }
 }
