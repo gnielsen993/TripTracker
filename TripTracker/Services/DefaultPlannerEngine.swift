@@ -7,8 +7,8 @@
 //  nil-coordinate exclusion (Pitfall 7). Radius filtering is the ViewModel's responsibility —
 //  the engine receives ViewModel-pre-filtered IDs and handles nil-exclusion, ordering, and capping.
 //
-//  Multi-day generation (PLAN-02) ships in Plan 05-03; generateMultiDayTrip stubs throw
-//  to keep MultiDayClusteringTests RED until Plan 05-03 lands.
+//  Multi-day generation (PLAN-02) implemented in Plan 05-03 via ClusterEngine.clusterPlaces.
+//  MultiDayClusteringTests are GREEN as of Plan 05-03.
 //
 //  D-16: Deterministic, on-device planner — no live AI calls this phase.
 //
@@ -31,7 +31,7 @@ import CoreLocation
 /// `generateDayTrip` receives ViewModel-pre-filtered IDs, excludes nil-coordinate places,
 /// orders stops via greedy nearest-neighbor, and caps at 5 (D-02).
 ///
-/// `generateMultiDayTrip` ships in Plan 05-03; throws `.notImplemented`.
+/// `generateMultiDayTrip` delegates to `ClusterEngine.clusterPlaces` (Plan 05-03).
 @MainActor
 final class DefaultPlannerEngine: PlannerEngine {
     private let modelContext: ModelContext
@@ -100,14 +100,63 @@ final class DefaultPlannerEngine: PlannerEngine {
         return ordered
     }
 
-    /// Multi-day trip generation — ships in Plan 05-03.
-    /// Stub: always throws `.notImplemented` to keep MultiDayClusteringTests RED.
+    /// Generates a multi-day itinerary by clustering saved places geographically.
+    ///
+    /// Algorithm (D-10, D-11, D-12):
+    /// 1. Resolve all PersistentIdentifiers to SavedPlace values via fetch (same approach as generateDayTrip).
+    /// 2. Separate must-include places from the general candidate set.
+    /// 3. Delegate to `clusterPlaces(_:intoDayCount:mustInclude:)` in ClusterEngine (seeded k-means-lite).
+    /// 4. Map each ordered cluster back to `[PersistentIdentifier]` and return `[[PersistentIdentifier]]`.
+    ///
+    /// - Parameters:
+    ///   - places: ViewModel-provided PersistentIdentifiers for all candidate places.
+    ///   - numDays: Number of day clusters (k). Must be >= 1.
+    ///   - mustInclude: Identifiers of places anchored to their nearest cluster (D-11).
+    /// - Returns: Array of `numDays` arrays; each inner array is ordered IDs for that day.
+    /// - Throws: `PlannerError.insufficientPlaces` if no valid-coordinate candidates exist.
     func generateMultiDayTrip(
         from places: [PersistentIdentifier],
         numDays: Int,
         mustInclude: [PersistentIdentifier]
     ) async throws -> [[PersistentIdentifier]] {
-        throw PlannerError.notImplemented
+        guard numDays > 0, !places.isEmpty else {
+            throw PlannerError.insufficientPlaces
+        }
+
+        // Resolve all candidate identifiers via fetch (same reliability as generateDayTrip).
+        let requestedIDSet = Set(places)
+        let mustIncludeIDSet = Set(mustInclude)
+        let allPlaces = (try? modelContext.fetch(FetchDescriptor<SavedPlace>())) ?? []
+
+        var candidatePlaces: [SavedPlace] = []
+        var mustIncludePlaces: [SavedPlace] = []
+
+        for place in allPlaces {
+            let placeID = place.persistentModelID
+            guard requestedIDSet.contains(placeID), place.coordinate != nil else { continue }
+            candidatePlaces.append(place)
+            if mustIncludeIDSet.contains(placeID) {
+                mustIncludePlaces.append(place)
+            }
+        }
+
+        guard !candidatePlaces.isEmpty else {
+            throw PlannerError.insufficientPlaces
+        }
+
+        // Cluster via ClusterEngine (pure function — on-device, deterministic, D-16).
+        let dayGroups = clusterPlaces(candidatePlaces, intoDayCount: numDays, mustInclude: mustIncludePlaces)
+
+        // Map each ordered group of SavedPlace back to [PersistentIdentifier].
+        // Build a lookup so we can find the PersistentIdentifier for each SavedPlace.id (UUID).
+        var idLookup: [UUID: PersistentIdentifier] = [:]
+        for place in allPlaces {
+            idLookup[place.id] = place.persistentModelID
+        }
+
+        return dayGroups.map { group in
+            group.compactMap { idLookup[$0.id] }
+        }
     }
 }
 

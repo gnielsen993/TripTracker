@@ -17,6 +17,7 @@ struct PlannerView: View {
 
     @State private var showTripTypeDialog = false
     @State private var showDayTripSetup = false
+    @State private var showMultiDaySetup = false
 
     var body: some View {
         NavigationStack {
@@ -43,8 +44,7 @@ struct PlannerView: View {
                     showDayTripSetup = true
                 }
                 Button("Multi-Day") {
-                    // Plan 05-03 implements MultiDaySetupView.
-                    // Placeholder — no-op until Phase 5 Plan 03.
+                    showMultiDaySetup = true
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
@@ -52,6 +52,9 @@ struct PlannerView: View {
             }
             .sheet(isPresented: $showDayTripSetup) {
                 DayTripSetupView()
+            }
+            .sheet(isPresented: $showMultiDaySetup) {
+                MultiDaySetupView()
             }
         }
     }
