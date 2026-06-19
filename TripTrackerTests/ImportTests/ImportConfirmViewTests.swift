@@ -16,7 +16,7 @@ struct ImportConfirmViewTests {
     // MARK: - Container Setup
 
     private func makeContainer() throws -> ModelContainer {
-        let schema = Schema(SchemaV3.models)
+        let schema = Schema(SchemaV4.models)
         let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
         return try ModelContainer(for: schema, configurations: [config])
     }
