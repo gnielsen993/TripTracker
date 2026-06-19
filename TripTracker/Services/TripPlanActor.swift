@@ -25,6 +25,46 @@ import SwiftData
 @ModelActor
 actor TripPlanActor {
 
+    /// Marks a saved trip as complete, setting visited status on all referenced `SavedPlace` records.
+    ///
+    /// D-15: Reuses the existing `markVisited` free function semantics — sets `status = .visited`
+    /// and `visitedAt = endDate` on every `SavedPlace` referenced by the trip's `ItineraryItem`s.
+    ///
+    /// T-05-15 (Threat): Guards nil/dangling `savedPlaceID` lookups — missing places are skipped,
+    /// never crash and never mutate the wrong record.
+    ///
+    /// - Parameters:
+    ///   - planID: The `PersistentIdentifier` of the `TripPlan` to complete.
+    ///   - endDate: The trip completion date, stamped on the plan and each visited place.
+    /// - Throws: If `modelContext.save()` fails (e.g., persistence error).
+    func markComplete(_ planID: PersistentIdentifier, endDate: Date) throws {
+        // Fetch the TripPlan by PersistentIdentifier.
+        guard let plan = modelContext.model(for: planID) as? TripPlan else { return }
+
+        // Collect all SavedPlace UUIDs referenced by the trip's ordered items.
+        let placeIDs = plan.orderedItems.map { $0.savedPlaceID }
+
+        // Fetch all SavedPlaces and filter to those referenced by this trip (T-05-15: nil guard).
+        let allPlaces = (try? modelContext.fetch(FetchDescriptor<SavedPlace>())) ?? []
+        let placeIDSet = Set(placeIDs)
+        let tripPlaces = allPlaces.filter { placeIDSet.contains($0.id) }
+
+        // Mark each referenced SavedPlace as visited (D-15: reuse markVisited semantics).
+        for place in tripPlaces {
+            place.status = .visited
+            place.visitedAt = endDate
+        }
+
+        // Stamp the TripPlan completion fields.
+        plan.endDate = endDate
+        plan.completedAt = Date()
+        plan.isCompleted = true
+        plan.updatedAt = Date()
+
+        // REQUIRED: background ModelActor contexts do not autosave (Pitfall 6).
+        try modelContext.save()
+    }
+
     /// Persists a draft itinerary as a new `TripPlan` with child `ItineraryItem` records.
     ///
     /// Insert order (Pitfall 4 — post-insert relationship assignment):
