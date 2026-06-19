@@ -108,4 +108,105 @@ struct FeasibilityTests {
         let warnings = checkBacktracking(stops: stops)
         #expect(warnings.isEmpty, "No backtracking warnings expected for fewer than 3 stops")
     }
+
+    // MARK: - feasibilityWarnings(for:) — per-day aggregation
+
+    private func makeStop(
+        dayNumber: Int,
+        driveTimeSeconds: TimeInterval,
+        latitude: Double,
+        longitude: Double
+    ) -> DraftStop {
+        DraftStop(
+            placeID: UUID(),
+            name: "Stop",
+            coordinate: CLLocationCoordinate2D(latitude: latitude, longitude: longitude),
+            driveTimeSeconds: driveTimeSeconds,
+            dayNumber: dayNumber
+        )
+    }
+
+    // A 3-day trip with 2h/day each day (total 6h) should yield zero excessiveDriving warnings
+    // because each individual day is under the 6h threshold.
+    @Test func perDayFeasibility_threeDaysWith2hEachProducesNoExcessiveDrivingWarnings() {
+        var stops: [DraftStop] = []
+        for day in 1...3 {
+            // 2h driving split across two stops per day
+            stops.append(makeStop(dayNumber: day, driveTimeSeconds: 3600, latitude: 37.0 + Double(day) * 0.1, longitude: -112.5))
+            stops.append(makeStop(dayNumber: day, driveTimeSeconds: 3600, latitude: 37.1 + Double(day) * 0.1, longitude: -112.4))
+        }
+        let warnings = feasibilityWarnings(for: stops)
+        let drivingWarnings = warnings.filter { $0.kind == .excessiveDriving }
+        #expect(drivingWarnings.isEmpty, "3-day trip with 2h/day should produce no excessiveDriving warnings; got \(drivingWarnings.count)")
+    }
+
+    // A 1-day trip with 7h driving should yield exactly one excessiveDriving warning.
+    @Test func perDayFeasibility_singleDayWith7hProducesOneExcessiveDrivingWarning() {
+        let stops = [
+            makeStop(dayNumber: 1, driveTimeSeconds: 3.5 * 3600, latitude: 37.0, longitude: -112.5),
+            makeStop(dayNumber: 1, driveTimeSeconds: 3.5 * 3600, latitude: 37.1, longitude: -112.4)
+        ]
+        let warnings = feasibilityWarnings(for: stops)
+        let drivingWarnings = warnings.filter { $0.kind == .excessiveDriving }
+        #expect(drivingWarnings.count == 1, "1-day trip with 7h driving should produce exactly one excessiveDriving warning; got \(drivingWarnings.count)")
+    }
+
+    // A day with 8 stops among multiple days gives exactly one overpackedStops warning for that day.
+    @Test func perDayFeasibility_oneDayWith8StopsProducesOneOverpackedWarning() {
+        var stops: [DraftStop] = []
+        // Day 1: 8 stops (over the 7-stop threshold)
+        for i in 0..<8 {
+            stops.append(makeStop(dayNumber: 1, driveTimeSeconds: 100, latitude: 37.0 + Double(i) * 0.01, longitude: -112.5))
+        }
+        // Day 2: 3 stops (under threshold)
+        for i in 0..<3 {
+            stops.append(makeStop(dayNumber: 2, driveTimeSeconds: 100, latitude: 38.0 + Double(i) * 0.01, longitude: -112.5))
+        }
+        let warnings = feasibilityWarnings(for: stops)
+        let overpackWarnings = warnings.filter { $0.kind == .overpackedStops }
+        #expect(overpackWarnings.count == 1, "Only day 1 should trigger overpackedStops; got \(overpackWarnings.count)")
+    }
+
+    // A 2-day trip whose only apparent "backtrack" is the gap between day 1's last stop and
+    // day 2's first stop should produce zero backtracking warnings (evaluated per day).
+    @Test func perDayFeasibility_crossDayOnlyBacktrackProducesNoWarnings() {
+        // Day 1: two stops going east A→B (straight line, no backtrack within day)
+        let day1Stops = [
+            makeStop(dayNumber: 1, driveTimeSeconds: 600, latitude: 37.0, longitude: -115.0),
+            makeStop(dayNumber: 1, driveTimeSeconds: 600, latitude: 37.0, longitude: -113.0)
+        ]
+        // Day 2: one stop far north (would look like backtrack cross-day, but day 1 only has 2 stops → no middle stop)
+        let day2Stops = [
+            makeStop(dayNumber: 2, driveTimeSeconds: 600, latitude: 40.0, longitude: -112.5)
+        ]
+        let stops = day1Stops + day2Stops
+        let warnings = feasibilityWarnings(for: stops)
+        let backtrackWarnings = warnings.filter {
+            if case .backtracking = $0.kind { return true }
+            return false
+        }
+        #expect(backtrackWarnings.isEmpty, "Cross-day gap should not generate backtracking warnings; got \(backtrackWarnings.count)")
+    }
+
+    // A genuine within-day detour still produces a backtracking warning.
+    @Test func perDayFeasibility_withinDayDetourProducesBacktrackingWarning() {
+        // A→B→C where B is far north off the A→C route (day 1 only)
+        let stops = [
+            makeStop(dayNumber: 1, driveTimeSeconds: 600, latitude: 37.0, longitude: -112.5),  // A
+            makeStop(dayNumber: 1, driveTimeSeconds: 600, latitude: 40.0, longitude: -112.5),  // B (far north detour)
+            makeStop(dayNumber: 1, driveTimeSeconds: 600, latitude: 37.1, longitude: -112.5)   // C (near A)
+        ]
+        let warnings = feasibilityWarnings(for: stops)
+        let backtrackWarnings = warnings.filter {
+            if case .backtracking = $0.kind { return true }
+            return false
+        }
+        #expect(!backtrackWarnings.isEmpty, "A massive within-day detour should generate a backtracking warning")
+    }
+
+    // Empty stops array should produce no warnings and not crash.
+    @Test func perDayFeasibility_emptyStopsProducesNoWarnings() {
+        let warnings = feasibilityWarnings(for: [])
+        #expect(warnings.isEmpty, "Empty stops should produce no warnings")
+    }
 }
