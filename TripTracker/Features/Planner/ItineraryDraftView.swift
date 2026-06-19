@@ -78,14 +78,30 @@ final class ItineraryDraftViewModel {
         updateSortIndexes()
     }
 
-    /// Moves stops within a specific day's section.
+    /// Moves stops within a specific day's section (PLAN-04 / BLOCKER 2 fix).
+    ///
+    /// Reorders only the target day's stops locally, then rebuilds `draft.stops`
+    /// by emitting each day's stops in dayNumber-ascending order — preserving global
+    /// day sequence. This replaces the previous `otherStops + dayStops` approach,
+    /// which broke cross-day sortIndex ordering because other days were prepended
+    /// regardless of their dayNumber.
     func moveStop(for dayNumber: Int, from source: IndexSet, to destination: Int) {
+        // Step 1: Reorder the target day's stops locally.
         var dayStops = stops(for: dayNumber)
         dayStops.move(fromOffsets: source, toOffset: destination)
 
-        // Rebuild the full draft.stops array: swap positions for moved day, keep others in place.
-        let otherStops = draft.stops.filter { $0.dayNumber != dayNumber }
-        draft.stops = otherStops + dayStops
+        // Step 2: Build a mutable per-day map from the current draft, replacing the
+        //         target day's stops with the newly reordered slice.
+        var dayMap: [Int: [DraftStop]] = Dictionary(
+            grouping: draft.stops,
+            by: { $0.dayNumber }
+        )
+        dayMap[dayNumber] = dayStops
+
+        // Step 3: Reconstruct draft.stops in ascending dayNumber order so global
+        //         day ordering (day 1 < day 2 < day 3 …) is always preserved.
+        let sortedDayNumbers = dayMap.keys.sorted()
+        draft.stops = sortedDayNumbers.flatMap { dayMap[$0] ?? [] }
         draft.isModified = true
         updateSortIndexes()
     }
