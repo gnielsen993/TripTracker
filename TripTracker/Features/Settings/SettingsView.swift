@@ -47,6 +47,12 @@ struct SettingsView: View {
     @State private var exportErrorMessage: String? = nil
     @State private var isExporting: Bool = false
 
+    // Restore state (SETT-03)
+    @State private var isShowingImporter: Bool = false
+    @State private var pendingRestoreData: Data? = nil
+    @State private var isShowingRestoreSheet: Bool = false
+    @State private var restoreErrorMessage: String? = nil
+
     var body: some View {
         NavigationStack {
             List {
@@ -205,6 +211,36 @@ struct SettingsView: View {
                                 trailing: theme.spacing.l
                             ))
                     }
+
+                    // Restore button — SETT-03. Non-destructive merge; no role: .destructive.
+                    Button {
+                        restoreErrorMessage = nil
+                        isShowingImporter = true
+                    } label: {
+                        Label("Restore from Backup…", systemImage: "tray.and.arrow.down")
+                            .font(theme.typography.body)
+                            .foregroundStyle(theme.colors.accent)
+                    }
+                    .listRowBackground(theme.colors.surface)
+                    .listRowInsets(EdgeInsets(
+                        top: theme.spacing.l,
+                        leading: theme.spacing.l,
+                        bottom: theme.spacing.l,
+                        trailing: theme.spacing.l
+                    ))
+
+                    if let restoreErrorMessage {
+                        Text(restoreErrorMessage)
+                            .font(theme.typography.caption)
+                            .foregroundStyle(theme.colors.warning)
+                            .listRowBackground(theme.colors.surface)
+                            .listRowInsets(EdgeInsets(
+                                top: theme.spacing.s,
+                                leading: theme.spacing.l,
+                                bottom: theme.spacing.s,
+                                trailing: theme.spacing.l
+                            ))
+                    }
                 }
 
                 Section("About") {
@@ -223,6 +259,35 @@ struct SettingsView: View {
                     break
                 case .failure(let error):
                     exportErrorMessage = error.localizedDescription
+                }
+            }
+            // Restore import (SETT-03). Read Data WHILE the security scope is open,
+            // on @MainActor; only Data (Sendable) is handed to BackupRestoreView /
+            // the actor — the URL never crosses the actor boundary (Pitfall 2).
+            .fileImporter(
+                isPresented: $isShowingImporter,
+                allowedContentTypes: [.json]
+            ) { result in
+                switch result {
+                case .success(let url):
+                    let didScope = url.startAccessingSecurityScopedResource()
+                    defer { if didScope { url.stopAccessingSecurityScopedResource() } }
+                    do {
+                        pendingRestoreData = try Data(contentsOf: url)
+                        isShowingRestoreSheet = true
+                    } catch {
+                        restoreErrorMessage = "Couldn't read the backup file: \(error.localizedDescription)"
+                    }
+                case .failure(let error):
+                    restoreErrorMessage = error.localizedDescription
+                }
+            }
+            .sheet(isPresented: $isShowingRestoreSheet) {
+                if let data = pendingRestoreData {
+                    BackupRestoreView(data: data) {
+                        isShowingRestoreSheet = false
+                        pendingRestoreData = nil
+                    }
                 }
             }
         }
