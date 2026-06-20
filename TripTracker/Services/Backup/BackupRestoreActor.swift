@@ -59,15 +59,21 @@ actor BackupRestoreActor {
             trailFlags: trails.filter(\.isCompleted).map(TrailFlagDTO.init)
         )
 
+        // Use the DEFAULT date strategy (deferredToDate). This MUST stay in sync
+        // with restore()'s plain JSONDecoder so a backup round-trips — a mismatched
+        // strategy (e.g. .iso8601 here only) makes exported files un-restorable.
         let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .iso8601
         let data = try encoder.encode(envelope)
 
-        // Write to a uniquely-named temp file
-        let timestamp = Date.now.ISO8601Format()
+        // Write into a per-export unique temp subdirectory so two exports in the
+        // same second never collide on the timestamped filename (the user-facing
+        // name stays clean; colons are stripped for filesystem friendliness).
+        let exportDir = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: exportDir, withIntermediateDirectories: true)
+        let timestamp = Date.now.ISO8601Format().replacingOccurrences(of: ":", with: "-")
         let fileName = "TripTracker-Backup-\(timestamp).json"
-        let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent(fileName)
+        let url = exportDir.appendingPathComponent(fileName)
         try data.write(to: url)
 
         return url
