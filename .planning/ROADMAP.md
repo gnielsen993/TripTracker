@@ -195,7 +195,29 @@ Plans:
   3. A 2-device iCloud sync test passes: a place saved on Device A appears on Device B within 30 seconds on a stable Wi-Fi connection; edits and deletions propagate correctly in both directions.
   4. The places map renders and scrolls at 60fps with 500+ pins using `Marker`-only rendering; no visible jank on a 3-year-old device.
   5. App passes an internal App Review pre-flight: privacy manifest is present, location permission strings match the mandated copy, no private API usage, share extension is within App Review guidelines for thin triggers.
-**Plans:** TBD
+**Plans:** 4 plans
+
+Plans:
+
+**Wave 1** *(unblocked; 06-01 and 06-03 parallel — no file overlap)*
+- [ ] 06-01-PLAN.md — Wave-0 backup tests (7) + Export slice: BackupEnvelope DTOs + BackupRestoreActor.exportBackup + SettingsView ShareLink/fileExporter (SETT-02)
+- [ ] 06-03-PLAN.md — Launch-readiness docs: LAUNCH-RUNBOOK.md (CloudKit Dev→Prod hard gate + 2-device sync + pin profiling) + APP-REVIEW-CHECKLIST.md
+
+**Wave 2** *(blocked on 06-01 — shares SettingsView + BackupRestoreActor)*
+- [ ] 06-02-PLAN.md — Restore slice: BackupRestoreActor.restore (version guard + merge-by-UUID + flags) + BackupRestoreView confirm/summary + SettingsView fileImporter (SETT-03)
+
+**Wave 3** *(blocked on 06-02 — shares SettingsView)*
+- [ ] 06-04-PLAN.md — DEBUG SeedGenerator + Settings Developer section + PrivacyInfo.xcprivacy + human-verify checkpoint (500+ pin 60fps, Debug-only, dual-target manifest)
+
+**Cross-cutting constraints:**
+- SchemaV4 is FROZEN — backup serializes via Codable DTO structs decoupled from `@Model`; no schema change, plan-less ModelContainer, never `migrationPlan:`
+- TripPlan↔ItineraryItem encoding cycle avoided by flattening items into `BackupEnvelope.itineraryItems` with a `planID` back-reference
+- Restore is exact-version-match only (D-04) — version guard precedes any insert so a mismatch applies nothing (no partial write)
+- Restore merge-by-UUID, skip duplicates, tolerate dangling references (D-05/D-06/D-07); park/trail flags applied to existing records only (D-02)
+- Security-scoped fileImporter URL read as `Data` on `@MainActor` before the actor hop; only `Data` crosses to BackupRestoreActor (Pitfall 2)
+- Every `@ModelActor` write ends with explicit `try modelContext.save()` (Pitfall 7); backup tests use `Schema(SchemaV4.models)` containers
+- DEBUG seed generator + Settings Developer section fully `#if DEBUG`-gated; absent from Release
+- No new third-party packages (RESEARCH Package Legitimacy Audit empty)
 
 ## Progress
 
@@ -209,4 +231,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 3. Adventure Tracking | 7/7 | Complete   | 2026-05-28 |
 | 4. Import & Capture | 3/3 | Complete   | 2026-06-01 |
 | 5. Trip Planning | 5/5 | Complete   | 2026-06-19 |
-| 6. Pre-Launch Polish | 0/TBD | Not started | - |
+| 6. Pre-Launch Polish | 0/4 | Planned | - |
