@@ -177,7 +177,7 @@ struct RestoreResult: Sendable {
 
 extension SavedPlaceDTO {
     /// Create a DTO from a SwiftData model instance.
-    init(_ model: SavedPlace) {
+    nonisolated init(_ model: SavedPlace) {
         self.id = model.id
         self.name = model.name
         self.typeRaw = model.typeRaw
@@ -200,7 +200,7 @@ extension SavedPlaceDTO {
 
 extension CompletionRecordDTO {
     /// Create a DTO from a SwiftData model instance.
-    init(_ model: CompletionRecord) {
+    nonisolated init(_ model: CompletionRecord) {
         self.id = model.id
         self.entityKindRaw = model.entityKindRaw
         self.entityID = model.entityID
@@ -213,7 +213,7 @@ extension CompletionRecordDTO {
 extension TripPlanDTO {
     /// Create a DTO from a SwiftData model instance.
     /// NOTE: items/@Relationship is intentionally not encoded here.
-    init(_ model: TripPlan) {
+    nonisolated init(_ model: TripPlan) {
         self.id = model.id
         self.title = model.title
         self.startDate = model.startDate
@@ -229,7 +229,7 @@ extension TripPlanDTO {
 extension ItineraryItemDTO {
     /// Create a DTO from a SwiftData model instance.
     /// planID is read from the back-reference `item.plan?.id`.
-    init(_ model: ItineraryItem) {
+    nonisolated init(_ model: ItineraryItem) {
         self.id = model.id
         self.planID = model.plan?.id ?? UUID()
         self.sortIndex = model.sortIndex
@@ -245,7 +245,7 @@ extension ItineraryItemDTO {
 extension ParkFlagDTO {
     /// Create a flag DTO from a visited NationalPark model.
     /// Only stable id + visited flag + date are captured (D-02).
-    init(_ model: NationalPark) {
+    nonisolated init(_ model: NationalPark) {
         self.parkCode = model.parkCode
         self.isVisited = model.isVisited
         self.visitedAt = model.visitedAt
@@ -255,7 +255,7 @@ extension ParkFlagDTO {
 extension TrailFlagDTO {
     /// Create a flag DTO from a completed Trail model.
     /// Only stable id (name+region) + completed flag + date are captured (D-02).
-    init(_ model: Trail) {
+    nonisolated init(_ model: Trail) {
         self.name = model.name
         self.region = model.region
         self.isCompleted = model.isCompleted
