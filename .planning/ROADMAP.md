@@ -195,13 +195,13 @@ Plans:
   3. A 2-device iCloud sync test passes: a place saved on Device A appears on Device B within 30 seconds on a stable Wi-Fi connection; edits and deletions propagate correctly in both directions.
   4. The places map renders and scrolls at 60fps with 500+ pins using `Marker`-only rendering; no visible jank on a 3-year-old device.
   5. App passes an internal App Review pre-flight: privacy manifest is present, location permission strings match the mandated copy, no private API usage, share extension is within App Review guidelines for thin triggers.
-**Plans:** 4 plans
+**Plans:** 2/4 plans executed
 
 Plans:
 
 **Wave 1** *(unblocked; 06-01 and 06-03 parallel — no file overlap)*
-- [ ] 06-01-PLAN.md — Wave-0 backup tests (7) + Export slice: BackupEnvelope DTOs + BackupRestoreActor.exportBackup + SettingsView ShareLink/fileExporter (SETT-02)
-- [ ] 06-03-PLAN.md — Launch-readiness docs: LAUNCH-RUNBOOK.md (CloudKit Dev→Prod hard gate + 2-device sync + pin profiling) + APP-REVIEW-CHECKLIST.md
+- [x] 06-01-PLAN.md — Wave-0 backup tests (7) + Export slice: BackupEnvelope DTOs + BackupRestoreActor.exportBackup + SettingsView ShareLink/fileExporter (SETT-02)
+- [x] 06-03-PLAN.md — Launch-readiness docs: LAUNCH-RUNBOOK.md (CloudKit Dev→Prod hard gate + 2-device sync + pin profiling) + APP-REVIEW-CHECKLIST.md
 
 **Wave 2** *(blocked on 06-01 — shares SettingsView + BackupRestoreActor)*
 - [ ] 06-02-PLAN.md — Restore slice: BackupRestoreActor.restore (version guard + merge-by-UUID + flags) + BackupRestoreView confirm/summary + SettingsView fileImporter (SETT-03)
@@ -231,4 +231,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 3. Adventure Tracking | 7/7 | Complete   | 2026-05-28 |
 | 4. Import & Capture | 3/3 | Complete   | 2026-06-01 |
 | 5. Trip Planning | 5/5 | Complete   | 2026-06-19 |
-| 6. Pre-Launch Polish | 0/4 | Planned | - |
+| 6. Pre-Launch Polish | 2/4 | In Progress|  |
