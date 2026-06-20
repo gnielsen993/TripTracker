@@ -246,6 +246,29 @@ struct SettingsView: View {
                 Section("About") {
                     LabeledContent("Version", value: "1.0")
                 }
+
+                #if DEBUG
+                // DEBUG-only performance profiling aid (D-12). Compiled out of Release.
+                Section("Developer") {
+                    Button {
+                        Task {
+                            let seeder = SeedGenerator(modelContainer: modelContext.container)
+                            try? await seeder.seed500Places()
+                        }
+                    } label: {
+                        Label("Seed 500 Test Places", systemImage: "hammer")
+                            .font(theme.typography.body)
+                            .foregroundStyle(theme.colors.accent)
+                    }
+                    .listRowBackground(theme.colors.surface)
+                    .listRowInsets(EdgeInsets(
+                        top: theme.spacing.l,
+                        leading: theme.spacing.l,
+                        bottom: theme.spacing.l,
+                        trailing: theme.spacing.l
+                    ))
+                }
+                #endif
             }
             .navigationTitle("Settings")
             .fileExporter(
