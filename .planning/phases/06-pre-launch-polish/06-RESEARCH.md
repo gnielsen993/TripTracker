@@ -846,22 +846,25 @@ For a Development-signed build (Xcode run), the app connects to the Development 
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Does Phase 6 code introduce any new `NSPrivacyAccessedAPICategoryFileTimestamp` triggers beyond what's listed?**
    - What we know: `FileManager.temporaryDirectory` + `Data.write(to:)` in `BackupRestoreActor` are file-timestamp-adjacent APIs.
    - What's unclear: Apple's exact definition of which syscalls trigger this category; the official Required Reasons page should be checked at implementation time.
    - Recommendation: Audit all new `FileManager`, `Data(contentsOf:)`, and file attribute calls in Phase 6 code before submitting to App Store.
+   - RESOLVED: Delegated to the App Review pre-flight step — the FileManager/file-attribute audit is an explicit line item in `docs/APP-REVIEW-CHECKLIST.md` (plan 06-03 T2), and the `3B52.1` file-timestamp reason code is declared in `PrivacyInfo.xcprivacy` (plan 06-04 T2). No plan-blocking impact.
 
 2. **Does the Share Extension target need `PrivacyInfo.xcprivacy`?**
    - What we know: The extension uses App Group `UserDefaults` (a required-reason API). The extension process is a separate binary.
    - What's unclear: Whether Apple's App Store tooling validates the extension's binary separately from the main app.
    - Recommendation: Add `PrivacyInfo.xcprivacy` to the Share Extension target as well to be safe. This is documented in D-13 intent.
+   - RESOLVED: CONTEXT.md D-13 + plan 06-04 T2 add the manifest to the app target; dual-target (Share Extension) membership is called out for the human verifier in the 06-04 checkpoint and the App Review checklist. Implemented per recommendation.
 
 3. **SwiftUI `fileExporter` behavior in iOS 26 Liquid Glass UI — any visual regressions?**
    - What we know: `fileExporter` is a stable API since iOS 17. iOS 26 renames/reskins UI but the underlying file-picker is OS-provided.
    - What's unclear: Whether iOS 26's new design system changes the document picker appearance in ways that affect usability.
    - Recommendation: Test on iOS 26 device/simulator during implementation; no code change expected.
+   - RESOLVED: No code change required (OS-provided picker). Visual check folded into the manual export/restore UAT in `06-VALIDATION.md`. Non-blocking.
 
 ---
 
