@@ -17,7 +17,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 3: Adventure Tracking** - Mark visited, Flighty-style fill map, national parks, trails, stats dashboard (completed 2026-05-28)
 - [x] **Phase 4: Import & Capture** - Share sheet extension, on-device extraction pipeline, KMZ/KML import (completed 2026-06-01)
 - [x] **Phase 5: Trip Planning** - Day trip generator, multi-day builder, feasibility engine, map export (5/5 plans executed incl. gap-closure 05-05; verification 6/6 must-haves verified, 7 human-UAT items pending) (completed 2026-06-19)
-- [ ] **Phase 6: Pre-Launch Polish** - JSON backup, CloudKit production promotion gate, 2-device sync, performance
+- [x] **Phase 6: Pre-Launch Polish** - JSON backup, CloudKit production promotion gate, 2-device sync, performance (completed 2026-06-20)
 
 ## Phase Details
 
@@ -195,7 +195,7 @@ Plans:
   3. A 2-device iCloud sync test passes: a place saved on Device A appears on Device B within 30 seconds on a stable Wi-Fi connection; edits and deletions propagate correctly in both directions.
   4. The places map renders and scrolls at 60fps with 500+ pins using `Marker`-only rendering; no visible jank on a 3-year-old device.
   5. App passes an internal App Review pre-flight: privacy manifest is present, location permission strings match the mandated copy, no private API usage, share extension is within App Review guidelines for thin triggers.
-**Plans:** 3/4 plans executed
+**Plans:** 4/4 plans complete
 
 Plans:
 
@@ -207,7 +207,7 @@ Plans:
 - [x] 06-02-PLAN.md — Restore slice: BackupRestoreActor.restore (version guard + merge-by-UUID + flags) + BackupRestoreView confirm/summary + SettingsView fileImporter (SETT-03)
 
 **Wave 3** *(blocked on 06-02 — shares SettingsView)*
-- [ ] 06-04-PLAN.md — DEBUG SeedGenerator + Settings Developer section + PrivacyInfo.xcprivacy + human-verify checkpoint (500+ pin 60fps, Debug-only, dual-target manifest)
+- [x] 06-04-PLAN.md — DEBUG SeedGenerator + Settings Developer section + PrivacyInfo.xcprivacy + human-verify checkpoint (500+ pin 60fps, Debug-only, dual-target manifest)
 
 **Cross-cutting constraints:**
 - SchemaV4 is FROZEN — backup serializes via Codable DTO structs decoupled from `@Model`; no schema change, plan-less ModelContainer, never `migrationPlan:`
@@ -231,4 +231,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 3. Adventure Tracking | 7/7 | Complete   | 2026-05-28 |
 | 4. Import & Capture | 3/3 | Complete   | 2026-06-01 |
 | 5. Trip Planning | 5/5 | Complete   | 2026-06-19 |
-| 6. Pre-Launch Polish | 3/4 | In Progress|  |
+| 6. Pre-Launch Polish | 4/4 | Complete   | 2026-06-20 |
