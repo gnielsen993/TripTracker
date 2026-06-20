@@ -4,11 +4,48 @@
 //
 
 import SwiftUI
+import SwiftData
 import AuthenticationServices
+import UniformTypeIdentifiers
+
+// MARK: - BackupDocument
+
+/// FileDocument wrapper for a JSON backup Data blob, used with .fileExporter.
+/// Pattern 4 from 06-RESEARCH.md.
+struct BackupDocument: FileDocument {
+    static var readableContentTypes: [UTType] { [.json] }
+
+    let data: Data
+
+    init(data: Data) {
+        self.data = data
+    }
+
+    init(configuration: ReadConfiguration) throws {
+        guard let fileData = configuration.file.regularFileContents else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        self.data = fileData
+    }
+
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: data)
+    }
+}
+
+// MARK: - SettingsView
 
 struct SettingsView: View {
     @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var modelContext
     @Environment(SyncStatusManager.self) private var syncStatusManager
+
+    // Export state
+    @State private var isShowingExporter: Bool = false
+    @State private var exportDocument: BackupDocument? = nil
+    @State private var exportURL: URL? = nil
+    @State private var exportErrorMessage: String? = nil
+    @State private var isExporting: Bool = false
 
     var body: some View {
         NavigationStack {
@@ -83,16 +120,137 @@ struct SettingsView: View {
                         ))
                     }
                 }
+
+                // MARK: Backup Section (SETT-02, D-08)
                 Section("Backup") {
-                    Text("Export and import your saved places.")
-                        .foregroundStyle(theme.colors.textSecondary)
+                    // Export button — triggers prepareExport() which builds
+                    // the temp file and then presents both export surfaces.
+                    Button {
+                        Task { await prepareExport() }
+                    } label: {
+                        if isExporting {
+                            HStack(spacing: theme.spacing.s) {
+                                ProgressView()
+                                    .tint(theme.colors.accent)
+                                Text("Preparing backup…")
+                                    .font(theme.typography.body)
+                                    .foregroundStyle(theme.colors.textSecondary)
+                            }
+                        } else {
+                            Text("Export Backup…")
+                                .font(theme.typography.body)
+                                .foregroundStyle(theme.colors.accent)
+                        }
+                    }
+                    .disabled(isExporting)
+                    .listRowBackground(theme.colors.surface)
+                    .listRowInsets(EdgeInsets(
+                        top: theme.spacing.l,
+                        leading: theme.spacing.l,
+                        bottom: theme.spacing.l,
+                        trailing: theme.spacing.l
+                    ))
+
+                    // ShareLink — D-08 share sheet path (AirDrop, Mail, Messages).
+                    // URL-based ShareLink reliably shows "Save to Files" on iOS 16+.
+                    // (Transferable-based ShareLink has a known Save-to-Files bug FB11766691.)
+                    if let exportURL {
+                        ShareLink(
+                            item: exportURL,
+                            preview: SharePreview(
+                                "TripTracker Backup",
+                                icon: Image(systemName: "doc.badge.arrow.up")
+                            )
+                        ) {
+                            Label("Share Backup…", systemImage: "square.and.arrow.up")
+                                .font(theme.typography.body)
+                                .foregroundStyle(theme.colors.accent)
+                        }
+                        .listRowBackground(theme.colors.surface)
+                        .listRowInsets(EdgeInsets(
+                            top: theme.spacing.l,
+                            leading: theme.spacing.l,
+                            bottom: theme.spacing.l,
+                            trailing: theme.spacing.l
+                        ))
+
+                        // Save to Files — D-08 fileExporter path (reliable Save-to-Files).
+                        Button {
+                            if exportDocument != nil {
+                                isShowingExporter = true
+                            }
+                        } label: {
+                            Label("Save to Files…", systemImage: "folder.badge.plus")
+                                .font(theme.typography.body)
+                                .foregroundStyle(theme.colors.accent)
+                        }
+                        .listRowBackground(theme.colors.surface)
+                        .listRowInsets(EdgeInsets(
+                            top: theme.spacing.l,
+                            leading: theme.spacing.l,
+                            bottom: theme.spacing.l,
+                            trailing: theme.spacing.l
+                        ))
+                    }
+
+                    if let errorMessage = exportErrorMessage {
+                        Text(errorMessage)
+                            .font(theme.typography.caption)
+                            .foregroundStyle(.red)
+                            .listRowBackground(theme.colors.surface)
+                            .listRowInsets(EdgeInsets(
+                                top: theme.spacing.s,
+                                leading: theme.spacing.l,
+                                bottom: theme.spacing.s,
+                                trailing: theme.spacing.l
+                            ))
+                    }
                 }
+
                 Section("About") {
                     LabeledContent("Version", value: "1.0")
                 }
             }
             .navigationTitle("Settings")
+            .fileExporter(
+                isPresented: $isShowingExporter,
+                document: exportDocument ?? BackupDocument(data: Data()),
+                contentType: .json,
+                defaultFilename: exportURL?.lastPathComponent ?? "TripTracker-Backup.json"
+            ) { result in
+                switch result {
+                case .success:
+                    break
+                case .failure(let error):
+                    exportErrorMessage = error.localizedDescription
+                }
+            }
         }
+    }
+
+    // MARK: - Export Preparation
+
+    /// Runs the export pipeline off the main thread via BackupRestoreActor,
+    /// then stores the resulting URL and Data for the two export surfaces (D-08).
+    @MainActor
+    private func prepareExport() async {
+        isExporting = true
+        exportErrorMessage = nil
+        exportURL = nil
+        exportDocument = nil
+
+        do {
+            let actor = BackupRestoreActor(modelContainer: modelContext.container)
+            let url = try await actor.exportBackup()
+            let data = try Data(contentsOf: url)
+
+            exportURL = url
+            exportDocument = BackupDocument(data: data)
+        } catch {
+            exportErrorMessage = "Export failed: \(error.localizedDescription)"
+        }
+
+        isExporting = false
     }
 }
 
