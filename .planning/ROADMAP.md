@@ -4,6 +4,8 @@
 
 TripTracker is built in six phases that progress from a safe, versioned foundation through the core save-and-browse loop, a dramatic adventure tracking hero screen, an on-device URL import pipeline, a deterministic trip planner, and a pre-launch production promotion gate. Every phase delivers a coherent, independently verifiable capability; no phase leaves the user with a half-working feature.
 
+Phase 7 opens the post-launch v1.1 cycle: a navigation and information-architecture overhaul that makes the app map-first, removes the dead placeholder Home tab, and makes the visited-tracking experience reachable and legible.
+
 ## Phases
 
 **Phase Numbering:**
@@ -18,6 +20,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 4: Import & Capture** - Share sheet extension, on-device extraction pipeline, KMZ/KML import (completed 2026-06-01)
 - [x] **Phase 5: Trip Planning** - Day trip generator, multi-day builder, feasibility engine, map export (5/5 plans executed incl. gap-closure 05-05; verification 6/6 must-haves verified, 7 human-UAT items pending) (completed 2026-06-19)
 - [x] **Phase 6: Pre-Launch Polish** - JSON backup, CloudKit production promotion gate, 2-device sync, performance (completed 2026-06-20)
+- [ ] **Phase 7: Navigation & IA Overhaul** - Map-first home, remove dead Home tab, relocate quick actions, rename Tracking→Passport, fix unreachable tracking sheet (start of v1.1 UX work)
 
 ## Phase Details
 
@@ -219,10 +222,31 @@ Plans:
 - DEBUG seed generator + Settings Developer section fully `#if DEBUG`-gated; absent from Release
 - No new third-party packages (RESEARCH Package Legitimacy Audit empty)
 
+### Phase 7: Navigation & IA Overhaul
+**Goal:** The app opens to a map-first hero with quick actions at hand, the dead placeholder Home tab is gone, and the visited-tracking tab is renamed and made fully usable — its stats/parks/trails sheet is reachable and its empty states explain how to populate the fill map.
+**Mode:** mvp
+**Depends on:** Phase 6
+**Requirements:** NAV-01, NAV-02, NAV-03, NAV-04, NAV-05
+**Success Criteria:**
+  1. Launching the app lands on a map-first hero (the saved-places map) as the first tab; the placeholder Home tab is removed and no dead/empty tab remains in the tab bar.
+  2. Quick actions (at minimum Save place and Plan adventure) are reachable directly from the hero screen without first navigating to another tab.
+  3. The former "Tracking" tab is renamed consistently (tab label, navigation titles, and any in-app references) to the chosen name.
+  4. On a real device/simulator, the renamed tab's bottom sheet can be grabbed from its resting (peek) position and dragged into a full state — stats, parks, and trails are all reachable (fixes the stuck/off-screen sheet bug).
+  5. With no visited data, the renamed tab shows a clear empty state explaining how to mark places, parks, and trails visited so the fill map populates.
+**UI hint:** yes
+**Plans:** TBD
+
+**Cross-cutting constraints:**
+- Theme tokens only for all new/changed UI (no hard-coded colors/spacing/radii) — `Theme/` module, per CLAUDE.md
+- `Marker`-only for the saved-places hero map (no custom `Annotation` for regular pins) — preserves MAP-08/D-16
+- No SwiftData schema change — SchemaV4 stays frozen; this is presentation/navigation only
+- Reuse existing screens (`SavedPlacesMapView`, `TrackingView`, `BottomSheetView`) rather than rebuilding; this is re-wiring IA, not new features
+- Respect Reduce Motion + Dynamic Type on any new affordances
+
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -232,3 +256,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6
 | 4. Import & Capture | 3/3 | Complete   | 2026-06-01 |
 | 5. Trip Planning | 5/5 | Complete   | 2026-06-19 |
 | 6. Pre-Launch Polish | 4/4 | Complete   | 2026-06-20 |
+| 7. Navigation & IA Overhaul | 0/0 | Not Started | — |
