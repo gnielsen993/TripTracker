@@ -30,7 +30,9 @@ created: 2026-06-28
 
 ## Spacing Scale
 
-All spacing is derived from `ThemeSpacing.standard` (Theme.swift). Tokens are referenced as `theme.spacing.*`.
+All spacing is derived from `ThemeSpacing.standard` (Theme.swift line 96). Tokens are referenced as `theme.spacing.*`.
+
+**This is the project's canonical 6-token spacing scale: 4 / 8 / 12 / 16 / 24 / 32.** All six values are established, locked tokens defined in `TripTracker/Theme/Theme.swift`. The generic web 8-point grid set (4, 8, 16, 24, 32, 48, 64) does NOT govern this iOS project — the live `ThemeSpacing.standard` definition is the sole authority. `m = 12pt` is a first-class token, not an ad-hoc value; using it is required by the token-only rule in CLAUDE.md §1 Design.
 
 | Token | Value | Usage |
 |-------|-------|-------|
@@ -52,12 +54,16 @@ Exceptions:
 
 All typography roles use Dynamic Type via SwiftUI's `.system(_ style, design: .rounded)`. No hard-coded pt sizes. Reference as `theme.typography.*`.
 
-| Role | SwiftUI Style | Weight | Line Height |
-|------|--------------|--------|-------------|
-| Body | `.body` | regular (400) | system default (~1.4) |
-| Label / caption | `.caption` | regular (400) | system default |
-| Headline / subhead | `.headline` | semibold (600) | system default (~1.2) |
-| Navigation / sheet title | `.title2` | semibold (600) | system default (~1.2) |
+The live `ThemeTypography.standard` (Theme.swift lines 78–85) defines exactly 6 roles:
+
+| Role | Token | SwiftUI Style | Weight | Line Height |
+|------|-------|--------------|--------|-------------|
+| Large title | `theme.typography.largeTitle` | `.largeTitle` | bold (700) | system default (~1.1) |
+| Title | `theme.typography.title` | `.title2` | semibold (600) | system default (~1.2) |
+| Headline | `theme.typography.headline` | `.headline` | semibold (600) | system default (~1.2) |
+| Body | `theme.typography.body` | `.body` | regular (400) | system default (~1.4) |
+| Callout | `theme.typography.callout` | `.callout` | regular (400) | system default (~1.4) |
+| Caption | `theme.typography.caption` | `.caption` | regular (400) | system default |
 
 Applied specifically in Phase 7:
 
@@ -68,7 +74,8 @@ Applied specifically in Phase 7:
 | Passport tab navigation title | title | `theme.typography.title` |
 | Empty state heading | headline | `theme.typography.headline` |
 | Empty state body text | body | `theme.typography.body` |
-| Sheet hint copy ("drag up for parks & trails") | caption | `theme.typography.caption` |
+| Empty state CTA ("Mark a place visited →") | callout | `theme.typography.callout` |
+| Sheet hint copy ("Swipe up for parks & trails") | caption | `theme.typography.caption` |
 | Stat chip values | headline | `theme.typography.headline` |
 | Stat chip labels | caption | `theme.typography.caption` |
 
@@ -95,7 +102,7 @@ All colors are referenced as `theme.colors.*`. No hex literals in feature views.
 - Active tab bar item tint (`.tint(theme.colors.accent)` on `TabView`)
 - Quick-action pill button icon and label when tapped (highlight state)
 - Passport tab icon when selected
-- "drag up for parks & trails" hint text
+- "Swipe up for parks & trails" hint text
 - Region header overlay text (place name portion)
 
 **Hero map overlay opacity rule:** The region header overlay uses `theme.colors.surface` at 0.85 opacity as its backing material — enough contrast to read without blocking the map. Do NOT use `.ultraThinMaterial` or any hardcoded `Color.black.opacity(x)`.
@@ -128,7 +135,7 @@ A floating horizontal pill bar replacing the lone FAB on `SavedPlacesMapView`.
 | Position | `.bottom` overlay on the map ZStack, `padding(.bottom, 216)` (matches current FAB inset — 200pt peek height + 16pt gap) |
 | Shape | Capsule / `Capsule()` fill with `theme.colors.surface.opacity(0.92)` + 1pt `theme.colors.border` stroke |
 | Shadow | `shadow(color: .black.opacity(0.2), radius: 12, x: 0, y: 4)` |
-| Items | Three buttons: **Save place** (icon: `plus.circle.fill`), **Plan adventure** (icon: `map.fill`), and **Import** (icon: `square.and.arrow.down`). Items separated by 1pt `theme.colors.border` vertical dividers. |
+| Items | Three buttons: **Save place** (icon: `plus.circle.fill`), **Plan adventure** (icon: `map.fill`), and **Import place** (icon: `square.and.arrow.down`). Items separated by 1pt `theme.colors.border` vertical dividers. |
 | Button size | Min 44pt height × min 72pt width per button; icon above label layout |
 | Icon size | `.system(size: 20, weight: .medium)` |
 | Label style | `theme.typography.caption`, `theme.colors.textSecondary` default; `theme.colors.accent` on press |
@@ -216,7 +223,7 @@ Shown when `visitedPlaces.isEmpty && visitedParks.isEmpty && completedTrails.isE
 |---------|------|
 | Primary CTA — pill Save | "Save place" |
 | Primary CTA — pill Plan | "Plan adventure" |
-| Primary CTA — pill Import | "Import" |
+| Primary CTA — pill Import | "Import place" |
 | Region header format | "{Region Name} · {N} here" (e.g., "Southern Utah · 8 here") — source: CONTEXT.md D-05 |
 | Region header (no count variant) | "{Region Name}" |
 | Passport empty state heading | "Your Passport is empty" |
@@ -232,7 +239,7 @@ Shown when `visitedPlaces.isEmpty && visitedParks.isEmpty && completedTrails.isE
 | Accessibility label — region header | "{Region Name}, {N} saved places here" |
 | Accessibility label — Save place pill button | "Save place" |
 | Accessibility label — Plan adventure pill button | "Plan adventure" |
-| Accessibility label — Import pill button | "Import from share" |
+| Accessibility label — Import place pill button | "Import from share" |
 
 **Destructive actions in this phase:** None. `HomeView` file deletion is a code change, not a user-facing action. No confirmation dialog required.
 
@@ -292,8 +299,8 @@ No web component registry is used. All UI is SwiftUI + SF Symbols + local Theme 
 | Pill styling within theme tokens | CONTEXT.md Claude's Discretion |
 | Region source: stored .region field (no new geocoding) | CONTEXT.md Claude's Discretion — prefer reusing pin data |
 | Theme token system | CLAUDE.md / Theme.swift |
-| Spacing scale values | Theme.swift ThemeSpacing.standard |
-| Typography roles | Theme.swift ThemeTypography.standard |
+| Spacing scale values (4/8/12/16/24/32) | Theme.swift ThemeSpacing.standard line 96 |
+| Typography roles (6 tokens) | Theme.swift ThemeTypography.standard lines 78–85 |
 | Color tokens | Theme.swift ThemeColors / ThemePreset.swift |
 | BottomSheetView peek/full fractions | BottomSheetView.swift |
 | FAB inset 216pt | SavedPlacesMapView.swift |
