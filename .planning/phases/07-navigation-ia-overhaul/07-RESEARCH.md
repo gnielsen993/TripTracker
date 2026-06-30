@@ -763,22 +763,27 @@ No new security surface in this phase. The pill buttons trigger existing flows (
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
+
+> All three questions are resolved by the Phase 7 plans. Markers added per plan-checker Dimension 11.
 
 1. **Tab bar height on iOS 26 Liquid Glass**
    - What we know: iPhone tab bar chrome is historically 49pt; safe area inset adds ~34pt on notched iPhones
    - What's unclear: Whether iOS 26's Liquid Glass tab bar changes the 49pt chrome height
    - Recommendation: Use `49 + geo.safeAreaInsets.bottom` as the initial `bottomInset`; add a one-line `print` in DEBUG builds to validate on first simulator run; adjust if wrong
+   - **RESOLVED:** Use `49 + geo.safeAreaInsets.bottom` (Plan 07-02). Validate the 49pt constant on first simulator run; adjust only if the Liquid Glass chrome differs.
 
 2. **Empty state CTA: tab switching approach**
    - What we know: `RootView.swift` has no `@State selectedTab` binding today
    - What's unclear: Whether to add a simple `@State` binding or introduce an `@Observable` navigation coordinator
    - Recommendation: Add `@State private var selectedTab: Int = 0` to `RootView` and pass closures — minimal surface, no new types required
+   - **RESOLVED:** `@State private var selectedTab: Int = 0` on `RootView` + closures (Plan 07-03). No navigation-coordinator type introduced.
 
 3. **Import pill button destination**
    - What we know: The pill includes an "Import place" button; the import flow is currently triggered by the share sheet (external to the app)
    - What's unclear: What the "Import place" pill button should open inside the app — `AddPlaceView` with a URL field, or a dedicated import screen
    - Recommendation: For this phase, wire "Import place" to `AddPlaceView` (same as Save place) with a pre-selected tab or mode if `AddPlaceView` supports URL entry. If `AddPlaceView` has no import-specific mode, wire it to `AddPlaceView` and leave the deeper differentiation for a future import phase.
+   - **RESOLVED:** Wire "Import place" to `AddPlaceView` for this phase (Plan 07-01). A dedicated import entry point is deferred to a future import phase.
 
 ---
 
