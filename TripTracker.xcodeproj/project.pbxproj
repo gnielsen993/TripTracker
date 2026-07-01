@@ -6,6 +6,11 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		BB000016BB000016BB000016 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB000003BB000003BB000003 /* ShareViewController.swift */; };
+		BB000017BB000017BB000017 /* TripTrackerShareExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = BB000002BB000002BB000002 /* TripTrackerShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		5FF7F1432FB3A7CC009C2E9B /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -30,6 +35,20 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		BB000011BB000011BB000011 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				BB000017BB000017BB000017 /* TripTrackerShareExtension.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		5FF7F1352FB3A7CA009C2E9B /* TripTracker.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TripTracker.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5FF7F1422FB3A7CC009C2E9B /* TripTrackerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TripTrackerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -43,7 +62,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		AA000001AA000001AA000001 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		AA000001AA000001AA000001 /* Exceptions for "TripTracker" folder in "TripTracker" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
@@ -56,7 +75,7 @@
 		5FF7F1372FB3A7CA009C2E9B /* TripTracker */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				AA000001AA000001AA000001 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+				AA000001AA000001AA000001 /* Exceptions for "TripTracker" folder in "TripTracker" target */,
 			);
 			path = TripTracker;
 			sourceTree = "<group>";
@@ -341,25 +360,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
-
-/* Begin PBXBuildFile section */
-		BB000016BB000016BB000016 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB000003BB000003BB000003 /* ShareViewController.swift */; };
-		BB000017BB000017BB000017 /* TripTrackerShareExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = BB000002BB000002BB000002 /* TripTrackerShareExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-/* End PBXBuildFile section */
-
-/* Begin PBXCopyFilesBuildPhase section */
-		BB000011BB000011BB000011 /* Embed App Extensions */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 13;
-			files = (
-				BB000017BB000017BB000017 /* TripTrackerShareExtension.appex in Embed App Extensions */,
-			);
-			name = "Embed App Extensions";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
 		5FF7F1442FB3A7CC009C2E9B /* PBXTargetDependency */ = {
@@ -667,6 +667,11 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TripTrackerShareExtension/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../../Frameworks",
+					"@executable_path/Frameworks",
+				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = lauterstar.TripTracker.TripTrackerShareExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -677,11 +682,6 @@
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../../Frameworks",
-					"@executable_path/Frameworks",
-				);
 			};
 			name = Debug;
 		};
@@ -695,6 +695,11 @@
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = TripTrackerShareExtension/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.2;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../../Frameworks",
+					"@executable_path/Frameworks",
+				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = lauterstar.TripTracker.TripTrackerShareExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -705,11 +710,6 @@
 				SWIFT_STRICT_CONCURRENCY = complete;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../../Frameworks",
-					"@executable_path/Frameworks",
-				);
 			};
 			name = Release;
 		};

@@ -52,6 +52,25 @@ func filterByViewport(
     }
 }
 
+// MARK: - Region Label Helper
+
+/// Returns the majority region name and total visible pin count for the current viewport.
+///
+/// File-level free function — accessible to RegionHeaderTests via @testable import.
+/// Returns nil when no places are visible, when all visible places lack a region value,
+/// or when no single region accounts for more than 50% of visible pins (indeterminate).
+///
+/// - Parameters:
+///   - places: All saved places to consider (pre-filtered by type/status if needed).
+///   - visibleRegion: The current map camera region; nil when the camera has not settled.
+/// - Returns: Tuple of (name: majority region name, count: total visible pins), or nil.
+///
+/// Wave-0 RED stub — returns nil unconditionally. Plan 07-01 implements the real algorithm (GREEN).
+func regionLabel(for places: [SavedPlace], visibleRegion: MKCoordinateRegion?) -> (name: String, count: Int)? {
+    // RED STUB: always returns nil. Plan 07-01 fills in the majority-rule algorithm.
+    return nil
+}
+
 // MARK: - Saved Places Map View
 
 struct SavedPlacesMapView: View {
