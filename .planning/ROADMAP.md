@@ -234,12 +234,12 @@ Plans:
   4. On a real device/simulator, the renamed tab's bottom sheet can be grabbed from its resting (peek) position and dragged into a full state — stats, parks, and trails are all reachable (fixes the stuck/off-screen sheet bug).
   5. With no visited data, the renamed tab shows a clear empty state explaining how to mark places, parks, and trails visited so the fill map populates.
 **UI hint:** yes
-**Plans:** 4 plans
+**Plans:** 1/4 plans executed
 
 Plans:
 
 **Wave 0 — TDD RED** *(unblocked)*
-- [ ] 07-00-PLAN.md — Failing NavigationTests stubs for `regionLabel()` + `bottomInset` arithmetic, with a RED `regionLabel()` stub so the suite compiles
+- [x] 07-00-PLAN.md — Failing NavigationTests stubs for `regionLabel()` + `bottomInset` arithmetic, with a RED `regionLabel()` stub so the suite compiles
 
 **Wave 1 — Hero slice + Passport sheet fix** *(blocked on 07-00; 07-01 ∥ 07-02, no file overlap)*
 - [ ] 07-01-PLAN.md — Map hero: QuickActionPill (replaces FAB) + RegionHeaderOverlay + real `regionLabel()` (NAV-02, D-05) + `onPlanAdventure` param
@@ -268,4 +268,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | 4. Import & Capture | 3/3 | Complete   | 2026-06-01 |
 | 5. Trip Planning | 5/5 | Complete   | 2026-06-19 |
 | 6. Pre-Launch Polish | 4/4 | Complete   | 2026-06-20 |
-| 7. Navigation & IA Overhaul | 0/4 | Not Started | — |
+| 7. Navigation & IA Overhaul | 1/4 | In Progress|  |
