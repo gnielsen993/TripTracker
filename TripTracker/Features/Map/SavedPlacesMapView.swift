@@ -65,10 +65,30 @@ func filterByViewport(
 ///   - visibleRegion: The current map camera region; nil when the camera has not settled.
 /// - Returns: Tuple of (name: majority region name, count: total visible pins), or nil.
 ///
-/// Wave-0 RED stub — returns nil unconditionally. Plan 07-01 implements the real algorithm (GREEN).
+/// Majority-rule region algorithm (GREEN — Plan 07-01).
+///
+/// Returns nil when:
+///   - `visibleRegion` is nil (camera not yet settled)
+///   - No places fall inside the bounding box
+///   - All visible places lack a stored `.region` value
+///   - No single region accounts for > 50% of visible pins (indeterminate)
 func regionLabel(for places: [SavedPlace], visibleRegion: MKCoordinateRegion?) -> (name: String, count: Int)? {
-    // RED STUB: always returns nil. Plan 07-01 fills in the majority-rule algorithm.
-    return nil
+    guard let region = visibleRegion else { return nil }
+    guard !places.isEmpty else { return nil }
+    let minLat = region.center.latitude - region.span.latitudeDelta / 2
+    let maxLat = region.center.latitude + region.span.latitudeDelta / 2
+    let minLon = region.center.longitude - region.span.longitudeDelta / 2
+    let maxLon = region.center.longitude + region.span.longitudeDelta / 2
+    let visible = filterByViewport(places, minLat: minLat, maxLat: maxLat, minLon: minLon, maxLon: maxLon)
+    guard !visible.isEmpty else { return nil }
+    // Count occurrences of each stored region name among visible pins.
+    let regionCounts = Dictionary(grouping: visible.compactMap { $0.region }) { $0 }
+        .mapValues { $0.count }
+    guard let topRegion = regionCounts.max(by: { $0.value < $1.value })?.key else { return nil }
+    // Majority guard: top region must account for > 50% of visible pins.
+    let topCount = regionCounts[topRegion]!
+    guard topCount * 2 >= visible.count else { return nil }
+    return (name: topRegion, count: visible.count)
 }
 
 // MARK: - Saved Places Map View
@@ -77,7 +97,10 @@ struct SavedPlacesMapView: View {
     @Environment(FilterState.self) private var filterState
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Query private var allPlaces: [SavedPlace]
+
+    var onPlanAdventure: () -> Void = {}
 
     @State private var selectedPlace: SavedPlace? = nil
     @State private var navigationTarget: SavedPlace? = nil
@@ -158,24 +181,24 @@ struct SavedPlacesMapView: View {
                     }
                 }
             }
-            // FAB — bottom-trailing overlay on ZStack, above sheet peek top (D-11)
-            .overlay(alignment: .bottomTrailing) {
-                Button {
-                    isAddingPlace = true
-                } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 22, weight: .medium))
-                        .foregroundStyle(theme.colors.background)
-                        .frame(width: 56, height: 56)
-                        .background(theme.colors.accent)
-                        .clipShape(Circle())
-                        .shadow(color: .black.opacity(0.3), radius: 8, x: 0, y: 4)
+            // Region header overlay — top of map, shows majority region name for visible pins (D-05)
+            .overlay(alignment: .top) {
+                if let label = regionLabel(for: allPlaces, visibleRegion: visibleRegion) {
+                    RegionHeaderOverlay(name: label.name, count: label.count)
+                        .padding(.top, theme.spacing.l)
+                        .animation(reduceMotion ? .none : .easeInOut(duration: 0.2), value: visibleRegion?.center.latitude)
                 }
-                .accessibilityLabel("Add Place")
-                .padding(.trailing, theme.spacing.l)
+            }
+            // Quick-action pill — replaces FAB (D-06), centered above sheet peek
+            .overlay(alignment: .bottom) {
+                QuickActionPill(
+                    onSavePlace: { isAddingPlace = true },
+                    onPlanAdventure: onPlanAdventure,
+                    onImport: { isAddingPlace = true }
+                )
                 .padding(.bottom, 216) // 200pt peek height + 16pt gap
             }
-            // Add Place sheet (FAB entry point — D-11)
+            // Add Place sheet (pill Save + Import entry point — D-06)
             .sheet(isPresented: $isAddingPlace) {
                 AddPlaceView()
             }
@@ -194,6 +217,120 @@ struct SavedPlacesMapView: View {
             // Map stays full-bleed — navigation bar hidden
             .toolbarVisibility(.hidden, for: .navigationBar)
         }
+    }
+}
+
+// MARK: - Quick Action Pill
+
+/// Floating three-button pill replacing the lone FAB on the map (D-06).
+///
+/// Contains: Save place · Plan adventure · Import place
+/// Positioned at .bottom with 216pt bottom padding (200pt sheet peek + 16pt gap).
+/// "Plan adventure" is a no-op this phase; Plan 03 wires `onPlanAdventure` to Planner tab.
+/// "Import place" routes to AddPlaceView (same as Save) until a dedicated import flow exists.
+private struct QuickActionPill: View {
+    var onSavePlace: () -> Void
+    var onPlanAdventure: () -> Void
+    var onImport: () -> Void
+
+    @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: 0) {
+            pillButton(
+                icon: "plus.circle.fill",
+                label: "Save place",
+                accessibilityLabel: "Save place",
+                action: onSavePlace
+            )
+
+            Divider()
+                .frame(width: 1)
+                .background(theme.colors.border)
+                .padding(.vertical, theme.spacing.s)
+
+            pillButton(
+                icon: "map.fill",
+                label: "Plan adventure",
+                accessibilityLabel: "Plan adventure",
+                action: onPlanAdventure
+            )
+
+            Divider()
+                .frame(width: 1)
+                .background(theme.colors.border)
+                .padding(.vertical, theme.spacing.s)
+
+            pillButton(
+                icon: "square.and.arrow.down",
+                label: "Import place",
+                accessibilityLabel: "Import from share",
+                action: onImport
+            )
+        }
+        .background(
+            Capsule()
+                .fill(theme.colors.surface.opacity(0.92))
+                .overlay(
+                    Capsule()
+                        .strokeBorder(theme.colors.border, lineWidth: 1)
+                )
+        )
+        .shadow(color: .black.opacity(0.2), radius: 12, x: 0, y: 4)
+    }
+
+    @ViewBuilder
+    private func pillButton(
+        icon: String,
+        label: String,
+        accessibilityLabel: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            VStack(spacing: theme.spacing.xs) {
+                Image(systemName: icon)
+                    .font(.system(size: 20, weight: .medium))
+                Text(label)
+                    .font(theme.typography.caption)
+            }
+            .foregroundStyle(theme.colors.textSecondary)
+            .frame(minWidth: 72, minHeight: 44)
+            .padding(.vertical, theme.spacing.s)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(accessibilityLabel)
+    }
+}
+
+// MARK: - Region Header Overlay
+
+/// Floating header at the top of the map showing the majority region and visible pin count.
+///
+/// Shows "{Region} · {N} here" when a single region accounts for >50% of visible pins.
+/// Hidden (not rendered) when region is indeterminate, viewport is empty, or no region data exists.
+private struct RegionHeaderOverlay: View {
+    let name: String
+    let count: Int
+
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Text(name)
+                .font(theme.typography.headline)
+                .foregroundStyle(theme.colors.textPrimary)
+            Text(" · \(count) here")
+                .font(theme.typography.headline)
+                .foregroundStyle(theme.colors.textSecondary)
+        }
+        .padding(.horizontal, theme.spacing.l)
+        .padding(.vertical, theme.spacing.m)
+        .background(
+            RoundedRectangle(cornerRadius: theme.radii.md, style: .continuous)
+                .fill(theme.colors.surface.opacity(0.85))
+        )
+        .accessibilityLabel("\(name), \(count) saved places here")
     }
 }
 
