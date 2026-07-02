@@ -16,10 +16,35 @@ enum SheetState {
     case full
 }
 
+// MARK: - Peek-Offset Helper
+
+/// Returns the peek-state `targetOffset` for `BottomSheetView`.
+///
+/// Mirrors the peek-state `targetOffset` arithmetic inside `BottomSheetView.body`
+/// (where `currentHeight = screenHeight * peekFraction`). The Wave-0
+/// `BottomSheetInsetTests` pins this same arithmetic contract:
+///   - `bottomSheetTargetOffset(screenHeight: 932, peekFraction: 0.25, dragOffset: 0, bottomInset: 83) == 616`
+///   - `bottomSheetTargetOffset(screenHeight: 932, peekFraction: 0.25, dragOffset: 0, bottomInset: 0) == 699`
+///
+/// The inline `body` formula and this helper are mathematically identical for the
+/// peek case — keeping them in lockstep is the goal.
+func bottomSheetTargetOffset(
+    screenHeight: CGFloat,
+    peekFraction: CGFloat,
+    dragOffset: CGFloat,
+    bottomInset: CGFloat
+) -> CGFloat {
+    screenHeight - screenHeight * peekFraction + dragOffset - bottomInset
+}
+
 // MARK: - Bottom Sheet
 
 struct BottomSheetView<Content: View>: View {
     @Binding var state: SheetState
+    /// Subtracts from `targetOffset` so the sheet rests above the tab bar on screens
+    /// that report full device height (e.g. Passport tab with no NavigationStack wrapper).
+    /// Default of 0 preserves existing Map-tab call site behavior — no callers need to change.
+    var bottomInset: CGFloat = 0
     @ViewBuilder var content: () -> Content
 
     @Environment(\.theme) private var theme
@@ -35,7 +60,7 @@ struct BottomSheetView<Content: View>: View {
             let peekHeight = screenHeight * peekFraction
             let fullHeight = screenHeight * fullFraction
             let currentHeight = state == .peek ? peekHeight : fullHeight
-            let targetOffset = screenHeight - currentHeight + dragOffset
+            let targetOffset = screenHeight - currentHeight + dragOffset - bottomInset
 
             VStack(spacing: 0) {
                 // Drag handle — DragGesture attaches HERE ONLY, not to the VStack.
