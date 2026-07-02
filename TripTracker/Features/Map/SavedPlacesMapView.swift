@@ -189,24 +189,16 @@ struct SavedPlacesMapView: View {
                         .animation(reduceMotion ? .none : .easeInOut(duration: 0.2), value: visibleRegion?.center.latitude)
                 }
             }
-            // FAB — bottom-trailing overlay on ZStack, above sheet peek top (D-11)
-            .overlay(alignment: .bottomTrailing) {
-                Button {
-                    isAddingPlace = true
-                } label: {
-                    Image(systemName: "plus")
-                        .font(.system(size: 22, weight: .medium))
-                        .foregroundStyle(theme.colors.background)
-                        .frame(width: 56, height: 56)
-                        .background(theme.colors.accent)
-                        .clipShape(Circle())
-                        .shadow(color: .black.opacity(0.3), radius: 8, x: 0, y: 4)
-                }
-                .accessibilityLabel("Add Place")
-                .padding(.trailing, theme.spacing.l)
+            // Quick-action pill — replaces FAB (D-06), centered above sheet peek
+            .overlay(alignment: .bottom) {
+                QuickActionPill(
+                    onSavePlace: { isAddingPlace = true },
+                    onPlanAdventure: onPlanAdventure,
+                    onImport: { isAddingPlace = true }
+                )
                 .padding(.bottom, 216) // 200pt peek height + 16pt gap
             }
-            // Add Place sheet (FAB entry point — D-11)
+            // Add Place sheet (pill Save + Import entry point — D-06)
             .sheet(isPresented: $isAddingPlace) {
                 AddPlaceView()
             }
@@ -225,6 +217,89 @@ struct SavedPlacesMapView: View {
             // Map stays full-bleed — navigation bar hidden
             .toolbarVisibility(.hidden, for: .navigationBar)
         }
+    }
+}
+
+// MARK: - Quick Action Pill
+
+/// Floating three-button pill replacing the lone FAB on the map (D-06).
+///
+/// Contains: Save place · Plan adventure · Import place
+/// Positioned at .bottom with 216pt bottom padding (200pt sheet peek + 16pt gap).
+/// "Plan adventure" is a no-op this phase; Plan 03 wires `onPlanAdventure` to Planner tab.
+/// "Import place" routes to AddPlaceView (same as Save) until a dedicated import flow exists.
+private struct QuickActionPill: View {
+    var onSavePlace: () -> Void
+    var onPlanAdventure: () -> Void
+    var onImport: () -> Void
+
+    @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: 0) {
+            pillButton(
+                icon: "plus.circle.fill",
+                label: "Save place",
+                accessibilityLabel: "Save place",
+                action: onSavePlace
+            )
+
+            Divider()
+                .frame(width: 1)
+                .background(theme.colors.border)
+                .padding(.vertical, theme.spacing.s)
+
+            pillButton(
+                icon: "map.fill",
+                label: "Plan adventure",
+                accessibilityLabel: "Plan adventure",
+                action: onPlanAdventure
+            )
+
+            Divider()
+                .frame(width: 1)
+                .background(theme.colors.border)
+                .padding(.vertical, theme.spacing.s)
+
+            pillButton(
+                icon: "square.and.arrow.down",
+                label: "Import place",
+                accessibilityLabel: "Import from share",
+                action: onImport
+            )
+        }
+        .background(
+            Capsule()
+                .fill(theme.colors.surface.opacity(0.92))
+                .overlay(
+                    Capsule()
+                        .strokeBorder(theme.colors.border, lineWidth: 1)
+                )
+        )
+        .shadow(color: .black.opacity(0.2), radius: 12, x: 0, y: 4)
+    }
+
+    @ViewBuilder
+    private func pillButton(
+        icon: String,
+        label: String,
+        accessibilityLabel: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            VStack(spacing: theme.spacing.xs) {
+                Image(systemName: icon)
+                    .font(.system(size: 20, weight: .medium))
+                Text(label)
+                    .font(theme.typography.caption)
+            }
+            .foregroundStyle(theme.colors.textSecondary)
+            .frame(minWidth: 72, minHeight: 44)
+            .padding(.vertical, theme.spacing.s)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(accessibilityLabel)
     }
 }
 
