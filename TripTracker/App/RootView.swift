@@ -17,27 +17,34 @@ struct RootView: View {
 
     @State private var pendingImportURL: URL?
     @State private var pendingDocumentPlacemarks: [KMLPlacemark]?
+    // NAV-01 / D-01: Map-first 5-tab lineup. selectedTab drives pill + empty-state closures.
+    // D-02: dead Home tab deleted entirely. D-03: SavedPlacesMapView is tab 0 (hero). D-07: Passport rename.
+    @State private var selectedTab: Int = 0
 
     var body: some View {
         let theme = themeManager.theme(for: systemScheme)
-        TabView {
-            HomeView()
-                .tabItem { Label("Home", systemImage: "house") }
+        // Tab order: Map(0) · Places(1) · Passport(2) · Planner(3) · Settings(4)
+        // RESEARCH Example 3 / UI-SPEC §RootView TabView (lines 171-181).
+        TabView(selection: $selectedTab) {
+            SavedPlacesMapView(onPlanAdventure: { selectedTab = 3 })
+                .tabItem { Label("Map", systemImage: "map") }
+                .tag(0)
 
             PlacesView()
                 .tabItem { Label("Places", systemImage: "mappin.and.ellipse") }
+                .tag(1)
 
-            SavedPlacesMapView()
-                .tabItem { Label("Map", systemImage: "map") }
-
-            TrackingView()
-                .tabItem { Label("Tracking", systemImage: "globe.americas.fill") }
+            TrackingView(onNavigateToPlaces: { selectedTab = 1 })
+                .tabItem { Label("Passport", systemImage: "book.closed.fill") }
+                .tag(2)
 
             PlannerView()
                 .tabItem { Label("Planner", systemImage: "calendar") }
+                .tag(3)
 
             SettingsView()
                 .tabItem { Label("Settings", systemImage: "gearshape") }
+                .tag(4)
         }
         .tint(theme.colors.accent)
         .environment(\.theme, theme)
