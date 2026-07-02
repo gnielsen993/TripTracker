@@ -2,15 +2,23 @@
 //  TrackingView.swift
 //  TripTracker
 //
-//  Root screen for the Tracking tab. Full globe-hero assembly (03-07).
+//  Root screen for the Passport tab. Full globe-hero assembly (03-07).
 //
 //  Layer structure (UI-SPEC §1 Surface Hierarchy):
 //    Layer 0 (bottom): TrackingMapView — full-bleed UIViewRepresentable MKMapView globe
 //    Layer 1 (top):    BottomSheetView — reused from Phase 2, same peek/full pattern
 //
 //  Sheet content:
-//    Peek: StatsView (compact) + "Show all parks" toggle (D-06)
+//    Peek: stat chips + "Swipe up for parks & trails" hint + "Show all parks" toggle (D-06)
 //    Full: custom Parks/Trails tab bar + tab content + StatsView
+//
+//  D-08 bottomInset fix (NAV-04):
+//    A body-level GeometryReader reads geo.safeAreaInsets.bottom. The BottomSheetView
+//    receives bottomInset: 49 + geo.safeAreaInsets.bottom so its peek offset subtracts
+//    the tab bar (49pt chrome) + safe area from targetOffset — placing the sheet visibly
+//    above the tab bar instead of mostly off-screen.
+//    The GeometryReader is the OUTERMOST body wrapper; .task and .onChange modifiers
+//    attach to the GeometryReader's result (RESEARCH.md Pitfall 1).
 //
 //  Stats recompute strategy (TRACK-07, Pitfall 6):
 //    Three @Query properties — visitedPlaces, visitedParks, completedTrails — drive
@@ -58,21 +66,27 @@ struct TrackingView: View {
     private var completedTrails: [Trail]
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            // Layer 0: Full-bleed globe (UIViewRepresentable)
-            // TRACK-08: This is the ONLY map on this screen — no SavedPlace pins composited.
-            TrackingMapView(
-                visitedPolygons: viewModel.visitedPolygons,
-                visitedParkAnnotations: viewModel.visitedParkAnnotations,
-                allParkAnnotations: viewModel.allParkAnnotations,
-                showAllParks: viewModel.showAllParks,
-                accentColor: UIColor(theme.colors.accent)
-            )
-            .ignoresSafeArea(.all)
+        // D-08 fix (NAV-04): GeometryReader is OUTERMOST so geo.safeAreaInsets.bottom
+        // is non-zero (RESEARCH.md Pitfall 1 — inside .ignoresSafeArea(.all) it reads 0).
+        // The .task and .onChange modifiers attach to this GeometryReader result, not inside it.
+        GeometryReader { geo in
+            ZStack(alignment: .bottom) {
+                // Layer 0: Full-bleed globe (UIViewRepresentable)
+                // TRACK-08: This is the ONLY map on this screen — no SavedPlace pins composited.
+                TrackingMapView(
+                    visitedPolygons: viewModel.visitedPolygons,
+                    visitedParkAnnotations: viewModel.visitedParkAnnotations,
+                    allParkAnnotations: viewModel.allParkAnnotations,
+                    showAllParks: viewModel.showAllParks,
+                    accentColor: UIColor(theme.colors.accent)
+                )
+                .ignoresSafeArea(.all)
 
-            // Layer 1: Reused BottomSheetView — same component as Map tab (Phase 2)
-            BottomSheetView(state: $sheetState) {
-                VStack(spacing: 0) {
+                // Layer 1: Reused BottomSheetView — same component as Map tab (Phase 2).
+                // bottomInset: 49pt tab bar chrome + dynamic safe area so the peek
+                // rests above the tab bar (D-08 fix).
+                BottomSheetView(state: $sheetState, bottomInset: 49 + geo.safeAreaInsets.bottom) {
+                    VStack(spacing: 0) {
 
                     // MARK: Peek header (always visible in both states)
                     HStack(alignment: .center, spacing: theme.spacing.m) {
@@ -102,6 +116,20 @@ struct TrackingView: View {
                     }
                     .padding(.horizontal, theme.spacing.xl)
                     .padding(.vertical, theme.spacing.m)
+
+                    // Swipe-up hint (NAV-03 / UI-SPEC §3): visible in peek, hidden in full.
+                    HStack(spacing: theme.spacing.xs) {
+                        Image(systemName: "chevron.up")
+                            .font(theme.typography.caption)
+                            .foregroundStyle(theme.colors.textTertiary)
+                        Text("Swipe up for parks & trails")
+                            .font(theme.typography.caption)
+                            .foregroundStyle(theme.colors.textSecondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.bottom, theme.spacing.s)
+                    .opacity(sheetState == .full ? 0 : 1)
+                    .accessibilityHidden(sheetState == .full)
 
                     Divider()
                         .background(theme.colors.border)
@@ -162,7 +190,8 @@ struct TrackingView: View {
                     }
                 }
             }
-        }
+        }       // end ZStack
+        }       // end GeometryReader — modifiers below attach to its result (RESEARCH.md Pitfall 1)
         .toolbarVisibility(.hidden, for: .navigationBar)
 
         // MARK: Fetch parks + load GeoJSON on appear
