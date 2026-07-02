@@ -46,6 +46,9 @@ enum TrackingTab {
 // MARK: - Tracking View
 
 struct TrackingView: View {
+    // Injected by RootView (Task 2) — default no-op so #Preview and bare constructions compile.
+    var onNavigateToPlaces: () -> Void = {}
+
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var modelContext
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -89,47 +92,60 @@ struct TrackingView: View {
                     VStack(spacing: 0) {
 
                     // MARK: Peek header (always visible in both states)
-                    HStack(alignment: .center, spacing: theme.spacing.m) {
-                        // Compact stat chips: Places / States / Parks (UI-SPEC §3)
-                        HStack(spacing: theme.spacing.s) {
-                            StatChipView(value: viewModel.stats.placesVisited, label: "Places")
-                            StatChipView(value: viewModel.stats.statesVisited, label: "States")
-                            StatChipView(value: viewModel.stats.parksVisited, label: "Parks")
-                        }
+                    // NAV-05 / D-09: show guided empty state when no visited data exists;
+                    // show stat chips when user has at least one visited item.
+                    Group {
+                        if visitedPlaces.isEmpty && visitedParks.isEmpty && completedTrails.isEmpty {
+                            PassportEmptyState(onMarkVisited: onNavigateToPlaces)
+                                .padding(.horizontal, theme.spacing.xl)
+                                .padding(.vertical, theme.spacing.m)
+                        } else {
+                            // Data state: compact stat chips + show-all-parks toggle
+                            HStack(alignment: .center, spacing: theme.spacing.m) {
+                                // Compact stat chips: Places / States / Parks (UI-SPEC §3)
+                                HStack(spacing: theme.spacing.s) {
+                                    StatChipView(value: viewModel.stats.placesVisited, label: "Places")
+                                    StatChipView(value: viewModel.stats.statesVisited, label: "States")
+                                    StatChipView(value: viewModel.stats.parksVisited, label: "Parks")
+                                }
 
-                        Spacer()
+                                Spacer()
 
-                        // D-06: "Show all parks" toggle in sheet header, not Settings
-                        VStack(alignment: .trailing, spacing: theme.spacing.xs) {
-                            Text("All parks")
-                                .font(theme.typography.caption)
-                                .foregroundStyle(
-                                    viewModel.showAllParks
-                                        ? theme.colors.accent
-                                        : theme.colors.textSecondary
-                                )
-                            Toggle("All parks", isOn: $viewModel.showAllParks)
-                                .labelsHidden()
-                                .toggleStyle(.switch)
-                                .accessibilityLabel("Show all parks toggle, \(viewModel.showAllParks ? "on" : "off")")
+                                // D-06: "Show all parks" toggle in sheet header, not Settings
+                                VStack(alignment: .trailing, spacing: theme.spacing.xs) {
+                                    Text("All parks")
+                                        .font(theme.typography.caption)
+                                        .foregroundStyle(
+                                            viewModel.showAllParks
+                                                ? theme.colors.accent
+                                                : theme.colors.textSecondary
+                                        )
+                                    Toggle("All parks", isOn: $viewModel.showAllParks)
+                                        .labelsHidden()
+                                        .toggleStyle(.switch)
+                                        .accessibilityLabel("Show all parks toggle, \(viewModel.showAllParks ? "on" : "off")")
+                                }
+                            }
+                            .padding(.horizontal, theme.spacing.xl)
+                            .padding(.vertical, theme.spacing.m)
+
+                            // Swipe-up hint (NAV-03 / UI-SPEC §3): visible in peek, hidden in full.
+                            HStack(spacing: theme.spacing.xs) {
+                                Image(systemName: "chevron.up")
+                                    .font(theme.typography.caption)
+                                    .foregroundStyle(theme.colors.textTertiary)
+                                Text("Swipe up for parks & trails")
+                                    .font(theme.typography.caption)
+                                    .foregroundStyle(theme.colors.textSecondary)
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.bottom, theme.spacing.s)
+                            .opacity(sheetState == .full ? 0 : 1)
+                            .accessibilityHidden(sheetState == .full)
                         }
                     }
-                    .padding(.horizontal, theme.spacing.xl)
-                    .padding(.vertical, theme.spacing.m)
-
-                    // Swipe-up hint (NAV-03 / UI-SPEC §3): visible in peek, hidden in full.
-                    HStack(spacing: theme.spacing.xs) {
-                        Image(systemName: "chevron.up")
-                            .font(theme.typography.caption)
-                            .foregroundStyle(theme.colors.textTertiary)
-                        Text("Swipe up for parks & trails")
-                            .font(theme.typography.caption)
-                            .foregroundStyle(theme.colors.textSecondary)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.bottom, theme.spacing.s)
-                    .opacity(sheetState == .full ? 0 : 1)
-                    .accessibilityHidden(sheetState == .full)
+                    .animation(reduceMotion ? .none : .easeInOut(duration: 0.25),
+                               value: visitedPlaces.isEmpty && visitedParks.isEmpty && completedTrails.isEmpty)
 
                     Divider()
                         .background(theme.colors.border)
@@ -240,6 +256,44 @@ struct TrackingView: View {
         .onChange(of: completedTrails.count) { _, _ in
             viewModel.recomputeStats(context: modelContext)
         }
+    }
+}
+
+// MARK: - Passport Empty State
+
+/// Shown in the BottomSheetView peek area when all three visited @Query arrays are empty.
+/// CTA calls `onMarkVisited` which RootView wires to `{ selectedTab = 1 }` (Places tab).
+/// Adapts the PlannerView.emptyState layout pattern with UI-SPEC PassportEmptyState values.
+private struct PassportEmptyState: View {
+    var onMarkVisited: () -> Void
+
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        VStack(spacing: theme.spacing.m) {
+            Image(systemName: "globe.americas")
+                .font(.system(size: 40))
+                .foregroundStyle(theme.colors.accentMuted)
+
+            Text("Your Passport is empty")
+                .font(theme.typography.headline)
+                .foregroundStyle(theme.colors.textPrimary)
+
+            Text("Mark places, parks, and trails visited to fill your Passport.")
+                .font(theme.typography.body)
+                .foregroundStyle(theme.colors.textSecondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, theme.spacing.xl)
+
+            Button(action: onMarkVisited) {
+                Text("Mark a place visited")
+                    .font(theme.typography.callout)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(theme.colors.accent)
+            }
+            .accessibilityLabel("Mark a place visited")
+        }
+        .frame(maxWidth: .infinity)
     }
 }
 
