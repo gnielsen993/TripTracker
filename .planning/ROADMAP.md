@@ -234,7 +234,7 @@ Plans:
   4. On a real device/simulator, the renamed tab's bottom sheet can be grabbed from its resting (peek) position and dragged into a full state — stats, parks, and trails are all reachable (fixes the stuck/off-screen sheet bug).
   5. With no visited data, the renamed tab shows a clear empty state explaining how to mark places, parks, and trails visited so the fill map populates.
 **UI hint:** yes
-**Plans:** 1/4 plans executed
+**Plans:** 3/4 plans executed
 
 Plans:
 
@@ -242,8 +242,8 @@ Plans:
 - [x] 07-00-PLAN.md — Failing NavigationTests stubs for `regionLabel()` + `bottomInset` arithmetic, with a RED `regionLabel()` stub so the suite compiles
 
 **Wave 1 — Hero slice + Passport sheet fix** *(blocked on 07-00; 07-01 ∥ 07-02, no file overlap)*
-- [ ] 07-01-PLAN.md — Map hero: QuickActionPill (replaces FAB) + RegionHeaderOverlay + real `regionLabel()` (NAV-02, D-05) + `onPlanAdventure` param
-- [ ] 07-02-PLAN.md — D-08 fix: `BottomSheetView.bottomInset` + GeometryReader in TrackingView + Swipe-up hint + Passport rename (NAV-03, NAV-04)
+- [x] 07-01-PLAN.md — Map hero: QuickActionPill (replaces FAB) + RegionHeaderOverlay + real `regionLabel()` (NAV-02, D-05) + `onPlanAdventure` param
+- [x] 07-02-PLAN.md — D-08 fix: `BottomSheetView.bottomInset` + GeometryReader in TrackingView + Swipe-up hint + Passport rename (NAV-03, NAV-04)
 
 **Wave 2 — Tab surgery + empty state** *(blocked on 07-01, 07-02)*
 - [ ] 07-03-PLAN.md — RootView Map-first 5-tab surgery + delete HomeView + Passport label/icon + selectedTab closures + PassportEmptyState (NAV-01, NAV-03, NAV-05)
@@ -268,4 +268,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | 4. Import & Capture | 3/3 | Complete   | 2026-06-01 |
 | 5. Trip Planning | 5/5 | Complete   | 2026-06-19 |
 | 6. Pre-Launch Polish | 4/4 | Complete   | 2026-06-20 |
-| 7. Navigation & IA Overhaul | 1/4 | In Progress|  |
+| 7. Navigation & IA Overhaul | 3/4 | In Progress|  |
