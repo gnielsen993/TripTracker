@@ -21,6 +21,8 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 5: Trip Planning** - Day trip generator, multi-day builder, feasibility engine, map export (5/5 plans executed incl. gap-closure 05-05; verification 6/6 must-haves verified, 7 human-UAT items pending) (completed 2026-06-19)
 - [x] **Phase 6: Pre-Launch Polish** - JSON backup, CloudKit production promotion gate, 2-device sync, performance (completed 2026-06-20)
 - [x] **Phase 7: Navigation & IA Overhaul** - Map-first home, remove dead Home tab, relocate quick actions, rename Tracking→Passport, fix unreachable tracking sheet (start of v1.1 UX work) (completed 2026-07-02)
+- [ ] **Phase 8: UX Repair** - Fix hands-on-audit P0/P1 defects: giant quick-action pill, region→passport pipeline, Passport sheet drag, map→detail navigation, banner overlay (source: `phases/08-ux-repair/08-UX-AUDIT.md`)
+- [ ] **Phase 9: Region Experience & Premium Polish** - Region browser/jump-to-region, cluster/density signal, Places search, visited celebration moment, theme-token cleanup, import onboarding
 
 ## Phase Details
 
@@ -255,10 +257,38 @@ Plans:
 - Reuse existing screens (`SavedPlacesMapView`, `TrackingView`, `BottomSheetView`) rather than rebuilding; this is re-wiring IA, not new features
 - Respect Reduce Motion + Dynamic Type on any new affordances
 
+### Phase 8: UX Repair
+**Goal:** Every defect in the 2026-07-03 hands-on audit (`phases/08-ux-repair/08-UX-AUDIT.md`) rated P0/P1 is fixed and re-verified on-device: the core loop (save → see on map → mark visited → passport lights up) works end-to-end for a real captured place, and no first-screen layout bug remains.
+**Mode:** mvp
+**Depends on:** Phase 7
+**Requirements:** UX audit P0 items 1-4, P1 items 5-8 (see 08-UX-AUDIT.md — supersedes Phase 7 criteria 2 & 4, which failed hands-on verification)
+**Success Criteria:**
+  1. Quick-action pill renders as a compact horizontal capsule above the sheet peek; pins in the map center are visible and tappable. (Root cause: expanding `Divider`s in `QuickActionPill` HStack, `SavedPlacesMapView.swift`.)
+  2. Saving a real place via search always persists a canonical state/country identity (fallback reverse geocode when `administrativeArea` is nil); marking it visited increments the Passport state count and fills the state polygon. `"UT"`-vs-`"Utah"`-vs-`"Southern Utah"` vocabulary mismatch resolved with a canonical field (additive optional — SchemaV4 stays frozen, plan-less container).
+  3. Passport sheet expands with a slow deliberate drag anywhere on its header (≥44pt target), not only a >300-velocity flick on the 36×4pt handle; snap logic accounts for `dragOffset`. Stats chip labels are not clipped by the tab bar; globe re-frames visited content on tab entry.
+  4. Tapping a selected pin's peek card pushes PlaceDetailView; rows in the map sheet list navigate to detail.
+  5. Sync banner no longer overlays navigation chrome on any tab (safeAreaInset or in-flow), is themed for dark mode, and is dismissible; trip-type chooser presents as a bottom action sheet; Multi-Day region selection works and suggestions do not reappear after selecting (guard the `locationQuery` onChange loop); manual Dark mode renders dark map tiles.
+**UI hint:** yes
+**Plans:** TBD (run /gsd-plan-phase)
+
+### Phase 9: Region Experience & Premium Polish
+**Goal:** The core promise — "planning a trip to a region, instantly see only your pins there" — has an explicit UI, and the app's visual layer reads premium: no stock-chrome seams, a celebration payoff for marking places visited, and discoverable import onboarding.
+**Mode:** standard
+**Depends on:** Phase 8
+**Requirements:** UX audit P2 items 1-6 (see 08-UX-AUDIT.md)
+**Success Criteria:**
+  1. A region browser (saved-regions rail/chips derived from canonical regions) jumps the map camera to a region and scopes the list to it.
+  2. Map communicates density at country/state zoom (cluster counts or heat treatment) instead of silently decluttering 500 pins.
+  3. Places list has search and region grouping; finding one place among 500 takes seconds, not scrolling.
+  4. Marking a place/park visited produces a celebration moment (stamp animation + haptic, Reduce Motion-aware) and updates parks/state fill in the same gesture.
+  5. Zero hard-coded colors/fonts outside `Theme/` in Features/ (audit found ~11 color + ~12 font violations); Form-based Planner screens restyled with theme tokens; first-launch onboarding surfaces the share-sheet import path.
+**UI hint:** yes
+**Plans:** TBD (run /gsd-plan-phase)
+
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -269,3 +299,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7
 | 5. Trip Planning | 5/5 | Complete   | 2026-06-19 |
 | 6. Pre-Launch Polish | 4/4 | Complete   | 2026-06-20 |
 | 7. Navigation & IA Overhaul | 4/4 | Complete   | 2026-07-02 |
+| 8. UX Repair | 0/? | Not started | — |
+| 9. Region Experience & Premium Polish | 0/? | Not started | — |
