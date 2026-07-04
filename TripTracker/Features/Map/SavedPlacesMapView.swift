@@ -246,7 +246,7 @@ private struct QuickActionPill: View {
             )
 
             Divider()
-                .frame(width: 1)
+                .frame(width: 1, height: 36)
                 .background(theme.colors.border)
                 .padding(.vertical, theme.spacing.s)
 
@@ -258,7 +258,7 @@ private struct QuickActionPill: View {
             )
 
             Divider()
-                .frame(width: 1)
+                .frame(width: 1, height: 36)
                 .background(theme.colors.border)
                 .padding(.vertical, theme.spacing.s)
 
@@ -269,6 +269,7 @@ private struct QuickActionPill: View {
                 action: onImport
             )
         }
+        .fixedSize(horizontal: false, vertical: true)
         .background(
             Capsule()
                 .fill(theme.colors.surface.opacity(0.92))
