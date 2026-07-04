@@ -269,7 +269,17 @@ Plans:
   4. Tapping a selected pin's peek card pushes PlaceDetailView; rows in the map sheet list navigate to detail.
   5. Sync banner no longer overlays navigation chrome on any tab (safeAreaInset or in-flow), is themed for dark mode, and is dismissible; trip-type chooser presents as a bottom action sheet; Multi-Day region selection works and suggestions do not reappear after selecting (guard the `locationQuery` onChange loop); manual Dark mode renders dark map tiles.
 **UI hint:** yes
-**Plans:** TBD (run /gsd-plan-phase)
+**Plans:** 4 plans
+
+Plans:
+
+**Wave 1** *(parallel — no file overlap)*
+- [ ] 08-01-PLAN.md — Map first-screen: compact QuickActionPill + peek-card/list-row navigation (AUDIT-01, AUDIT-04)
+- [ ] 08-02-PLAN.md — Region pipeline: canonical stateCode/countryCode + reverse-geocode fallback + Passport stats/fill (AUDIT-02)
+
+**Wave 2** *(08-03 after 08-02; 08-04 after 08-01+08-02 — shared files)*
+- [ ] 08-03-PLAN.md — Passport bottom sheet: grabbable header drag, dragOffset-aware snap, unclipped peek, globe re-frame (AUDIT-03)
+- [ ] 08-04-PLAN.md — Chrome + dialogs: banner relocation/theme/dismiss, trip-type bottom sheet, Multi-Day selection guard, POI type inference, seed feedback, dark map tiles (AUDIT-05, AUDIT-06, AUDIT-07, AUDIT-08)
 
 ### Phase 9: Region Experience & Premium Polish
 **Goal:** The core promise — "planning a trip to a region, instantly see only your pins there" — has an explicit UI, and the app's visual layer reads premium: no stock-chrome seams, a celebration payoff for marking places visited, and discoverable import onboarding.
