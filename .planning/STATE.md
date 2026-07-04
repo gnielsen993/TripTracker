@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: planning
-stopped_at: Phase 8 UX audit written — awaiting /gsd-plan-phase 08
-last_updated: "2026-07-03T00:00:00.000Z"
-last_activity: 2026-07-03
+status: executing
+stopped_at: Phase 7 UI-SPEC approved
+last_updated: "2026-07-04T22:48:26.378Z"
+last_activity: 2026-07-04 -- Phase 08 planning complete
 progress:
   total_phases: 9
   completed_phases: 7
-  total_plans: 34
+  total_plans: 38
   completed_plans: 34
   percent: 78
 ---
@@ -27,12 +27,13 @@ See: .planning/PROJECT.md (updated 2026-05-23)
 
 Phase: 08 (ux-repair) — NEEDS PLANNING
 Plan: 0 of ?
-Status: Hands-on UX audit complete (`phases/08-ux-repair/08-UX-AUDIT.md`, committed 217c3ae). Next step: `/gsd-plan-phase 08`.
-Last activity: 2026-07-03
+Status: Ready to execute
+Last activity: 2026-07-04 -- Phase 08 planning complete
 
 Progress: [████████──] 78%
 
 **Key facts for next session (from 2026-07-03 hands-on audit):**
+
 - Phase 7 success criteria 2 & 4 FAIL hands-on re-verification (giant QuickActionPill; Passport sheet can't expand) — root causes documented in 08-UX-AUDIT.md with file:line.
 - The core loop's passport payoff is broken end-to-end: real captures persist empty `region` (verified in sqlite) and the fill-matching vocabularies ("UT" / "Utah" / "Southern Utah") never align.
 - Simulator iPhone 17 Pro (C4F04A59) still holds walkthrough state: 500 seeded test places + Zion (visited), theme Dark/Dusk.
