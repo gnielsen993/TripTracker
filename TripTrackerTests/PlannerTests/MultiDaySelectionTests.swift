@@ -15,6 +15,7 @@ import Foundation
 import Testing
 @testable import TripTracker
 
+@MainActor
 struct MultiDaySelectionTests {
 
     // MARK: - shouldSearch guard

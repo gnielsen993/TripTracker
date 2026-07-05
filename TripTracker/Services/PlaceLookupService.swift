@@ -13,6 +13,8 @@ import Foundation
 /// Value type; `Sendable` so results can cross actor boundaries safely.
 /// Phase 2 extended: added `locality`, `region`, and `country` for the
 /// confirm step of the Add Place flow (populated from MKPlacemark fields).
+/// Phase 8-04 extended: added `poiCategoryRaw` for POI→PlaceType inference
+/// at save time (captured at search time because MKMapItem is not Sendable).
 struct PlaceLookupResult: Sendable {
     /// Display name of the matching place.
     let name: String
@@ -26,6 +28,12 @@ struct PlaceLookupResult: Sendable {
     let region: String?
     /// Country name (MKPlacemark.country).
     let country: String?
+    /// Raw description of the MKPointOfInterestCategory captured at search time.
+    /// MKMapItem is NOT Sendable — this string captures the category before the
+    /// map item is released. Mapped to PlaceType via placeType(forPOICategoryRaw:).
+    /// Defaults to nil for call sites that do not have a POI category available
+    /// (e.g. current-location results, URL extraction results).
+    var poiCategoryRaw: String? = nil
 }
 
 /// Resolves free-text place queries to geographic results.
