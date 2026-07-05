@@ -46,6 +46,16 @@ final class GlobeOverlayCoordinator: NSObject, MKMapViewDelegate, @unchecked Sen
     /// Gray tint for unvisited park pins (D-05).
     private let unvisitedColor: UIColor = .gray
 
+    // MARK: - Re-frame tracking (08-03)
+
+    /// Stores the last `frameToken` value seen in `updateUIView`.
+    ///
+    /// When `TrackingMapView.updateUIView` observes a new `frameToken` different from this
+    /// stored value, it fires `setRegion(_:animated:)` then updates this property.
+    /// Using the coordinator (stable across redraws) avoids the @State overhead of a
+    /// SwiftUI-managed previous-token state.
+    var lastFrameToken: Int = -1
+
     // MARK: - Init
 
     /// - Parameter accentColor: The current theme accent color for visited park pins.

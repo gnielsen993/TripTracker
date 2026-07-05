@@ -76,12 +76,17 @@ struct TrackingView: View {
             ZStack(alignment: .bottom) {
                 // Layer 0: Full-bleed globe (UIViewRepresentable)
                 // TRACK-08: This is the ONLY map on this screen — no SavedPlace pins composited.
+                // 08-03: targetRegion + frameToken drive re-frame on tab entry; animateReframe
+                // respects Reduce Motion so the camera jump is instant when the flag is set.
                 TrackingMapView(
                     visitedPolygons: viewModel.visitedPolygons,
                     visitedParkAnnotations: viewModel.visitedParkAnnotations,
                     allParkAnnotations: viewModel.allParkAnnotations,
                     showAllParks: viewModel.showAllParks,
-                    accentColor: UIColor(theme.colors.accent)
+                    accentColor: UIColor(theme.colors.accent),
+                    targetRegion: viewModel.visitedRegion,
+                    frameToken: viewModel.globeFrameToken,
+                    animateReframe: !reduceMotion
                 )
                 .ignoresSafeArea(.all)
 
@@ -127,7 +132,12 @@ struct TrackingView: View {
                                 }
                             }
                             .padding(.horizontal, theme.spacing.xl)
-                            .padding(.vertical, theme.spacing.m)
+                            .padding(.top, theme.spacing.m)
+                            // 08-03: add explicit bottom padding so stat-chip labels clear the
+                            // rounded sheet corner and the iOS 26 floating tab bar. The tab bar
+                            // sits above the sheet's visible area (handled by bottomInset at the
+                            // call site), but the chip labels need room above the corner radius.
+                            .padding(.bottom, theme.spacing.l)
 
                             // Swipe-up hint (NAV-03 / UI-SPEC §3): visible in peek, hidden in full.
                             HStack(spacing: theme.spacing.xs) {
@@ -235,6 +245,11 @@ struct TrackingView: View {
 
             // 4. Compute initial stats
             viewModel.recomputeStats(context: modelContext)
+
+            // 5. Re-frame the globe to visited content now that polygons are loaded (08-03).
+            // requestGlobeReframe() increments globeFrameToken; TrackingMapView's updateUIView
+            // detects the new token and calls setRegion with the current visitedRegion.
+            viewModel.requestGlobeReframe()
         }
 
         // MARK: Pitfall 6 — Reactive stats recompute on any mark action (TRACK-07, T-03-21)
@@ -265,6 +280,16 @@ struct TrackingView: View {
 
         .onChange(of: completedTrails.count) { _, _ in
             viewModel.recomputeStats(context: modelContext)
+        }
+
+        // 08-03: Re-frame the globe on tab re-entry so any accidental pan (e.g. to Antarctica)
+        // is reset to visited content when the user returns to the Passport tab.
+        // .onAppear fires on first appear AND on each tab re-entry; the .task above already
+        // handles the initial load case (requestGlobeReframe after GeoJSON), so this onAppear
+        // call is additive — a double increment on first appear is harmless (both resolve to
+        // the same visited region). On subsequent tab returns, this is the sole trigger.
+        .onAppear {
+            viewModel.requestGlobeReframe()
         }
     }
 }

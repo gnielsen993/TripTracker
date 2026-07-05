@@ -3,8 +3,17 @@
 //  TripTracker
 //
 //  Custom two-state draggable bottom sheet. Replaces .sheet(presentationDetents:)
-//  per D-14. DragGesture is attached to the drag handle Capsule ONLY — not the outer
-//  VStack — to avoid conflicting with the ScrollView inside the Full state (RESEARCH.md Pitfall 4).
+//  per D-14.
+//
+//  08-03 drag fix:
+//    - DragGesture is now attached to a header region via .contentShape(Rectangle()) giving
+//      a hit target ≥44pt tall — not just the 36x4pt Capsule handle (RESEARCH.md Pitfall 4
+//      is respected: the gesture is on the HEADER REGION ONLY, not the ScrollView content).
+//    - Snap decision is extracted into the pure helper bottomSheetSnapState() so the position
+//      branch compares effectiveHeight = currentHeight - dragOffset against the midpoint.
+//      The old code compared the state-only currentHeight, ignoring in-flight dragOffset,
+//      so a slow drag always snapped back to the current state (root cause).
+//    - Tap-on-handle toggles peek ↔ full using the same helper (velocity 0 = position branch).
 //
 
 import SwiftUI
@@ -37,6 +46,39 @@ func bottomSheetTargetOffset(
     screenHeight - screenHeight * peekFraction + dragOffset - bottomInset
 }
 
+// MARK: - Snap Decision Helper
+
+/// Decides the next sheet state after a drag or flick gesture ends.
+///
+/// Offset sign convention (matches the existing `targetOffset` arithmetic):
+///   - Dragging UP  = negative `dragOffset`
+///   - `effectiveHeight = currentHeight - dragOffset`
+///   → an upward drag increases `effectiveHeight` toward `fullHeight` (sheet grows upward)
+///
+/// Decision rules:
+///   1. `|velocity| > 300` → snap by velocity sign (positive = downward = `.peek`)
+///   2. otherwise → compare `effectiveHeight` against the midpoint
+///
+/// Extracted as a free function (same pattern as `bottomSheetTargetOffset`) so the
+/// `BottomSheetSnapTests` test suite and `BottomSheetView.body` share one contract.
+func bottomSheetSnapState(
+    state: SheetState,
+    peekHeight: CGFloat,
+    fullHeight: CGFloat,
+    dragOffset: CGFloat,
+    velocity: CGFloat
+) -> SheetState {
+    let currentHeight: CGFloat = state == .peek ? peekHeight : fullHeight
+    // effectiveHeight accounts for in-flight drag: dragging up (negative offset) raises it.
+    let effectiveHeight = currentHeight - dragOffset
+    let midpoint = (peekHeight + fullHeight) / 2
+    if abs(velocity) > 300 {
+        return velocity > 0 ? .peek : .full
+    } else {
+        return effectiveHeight < midpoint ? .peek : .full
+    }
+}
+
 // MARK: - Bottom Sheet
 
 struct BottomSheetView<Content: View>: View {
@@ -63,38 +105,60 @@ struct BottomSheetView<Content: View>: View {
             let targetOffset = screenHeight - currentHeight + dragOffset - bottomInset
 
             VStack(spacing: 0) {
-                // Drag handle — DragGesture attaches HERE ONLY, not to the VStack.
-                Capsule()
-                    .fill(theme.colors.border)
-                    .frame(width: 36, height: 4)
-                    .padding(.top, theme.spacing.s)
-                    .padding(.bottom, theme.spacing.s)
-                    .gesture(
-                        DragGesture(minimumDistance: 4)
-                            .onChanged { value in
-                                dragOffset = value.translation.height
-                            }
-                            .onEnded { value in
-                                let velocity = value.predictedEndTranslation.height
-                                let midpoint = (peekHeight + fullHeight) / 2
-                                let newState: SheetState
-                                if abs(velocity) > 300 {
-                                    // Flick gesture: snap direction based on velocity sign
-                                    newState = velocity > 0 ? .peek : .full
-                                } else {
-                                    // Position-based snap to nearest state
-                                    newState = currentHeight < midpoint ? .peek : .full
-                                }
-                                if reduceMotion {
+                // Drag header region — a ≥44pt tall container that covers the handle plus
+                // enough padding above/below to meet the 44pt minimum tap target (HIG).
+                // .contentShape(Rectangle()) extends the hit region to the full container
+                // bounds, not just the visible Capsule pixels (RESEARCH.md Pitfall 4: the
+                // gesture is on this HEADER REGION, not the ScrollView content below).
+                VStack(spacing: 0) {
+                    Capsule()
+                        .fill(theme.colors.border)
+                        .frame(width: 36, height: 4)
+                        .padding(.vertical, theme.spacing.s)
+                }
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 4)
+                        .onChanged { value in
+                            dragOffset = value.translation.height
+                        }
+                        .onEnded { value in
+                            let velocity = value.predictedEndTranslation.height
+                            let newState = bottomSheetSnapState(
+                                state: state,
+                                peekHeight: peekHeight,
+                                fullHeight: fullHeight,
+                                dragOffset: dragOffset,
+                                velocity: velocity
+                            )
+                            if reduceMotion {
+                                state = newState
+                            } else {
+                                withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
                                     state = newState
-                                } else {
-                                    withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
-                                        state = newState
-                                    }
                                 }
-                                dragOffset = 0
                             }
+                            dragOffset = 0
+                        }
+                )
+                .onTapGesture {
+                    // Tap on handle toggles peek ↔ full using the same snap logic
+                    let newState = bottomSheetSnapState(
+                        state: state,
+                        peekHeight: peekHeight,
+                        fullHeight: fullHeight,
+                        dragOffset: 0,
+                        velocity: state == .peek ? -400 : 400  // simulate a flick in the expand/collapse direction
                     )
+                    if reduceMotion {
+                        state = newState
+                    } else {
+                        withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+                            state = newState
+                        }
+                    }
+                }
 
                 content()
             }
