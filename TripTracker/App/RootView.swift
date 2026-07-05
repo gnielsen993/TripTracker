@@ -108,13 +108,19 @@ struct RootView: View {
             }
         }
         // FIFO import sheet — dismissing one presents the next if queued (D-02).
-        .sheet(item: $pendingImportURL) { url in
+        // WR-07: the FIFO continuation lives on the sheet's onDismiss, which fires
+        // for EVERY dismissal path — including interactive swipe-down, which never
+        // invoked the closure passed into ImportConfirmView and left queued imports
+        // stranded until the next scenePhase activation.
+        .sheet(item: $pendingImportURL, onDismiss: {
+            pendingImportURL = importQueueManager.dequeueFirst()
+        }) { url in
             ImportConfirmView(
                 sourceURL: url,
                 viewModel: AddPlaceViewModel(context: modelContext),
                 onDismiss: {
-                    // After the user dismisses, check for further queued items (D-02 FIFO).
-                    pendingImportURL = importQueueManager.dequeueFirst()
+                    // Close the sheet; the FIFO continues in the sheet's onDismiss above.
+                    pendingImportURL = nil
                 }
             )
         }
