@@ -39,9 +39,14 @@ struct SyncStatusBanner: View {
         HStack(spacing: theme.spacing.s) {
             Image(systemName: "icloud.slash")
                 .foregroundStyle(theme.colors.accent)
-            Text("Sign in with iCloud to sync your places")
+            // WR-10: surface a failed sign-in attempt instead of silently swallowing it.
+            Text(syncStatusManager.signInErrorMessage ?? "Sign in with iCloud to sync your places")
                 .font(.caption)
-                .foregroundStyle(theme.colors.textPrimary)
+                .foregroundStyle(
+                    syncStatusManager.signInErrorMessage != nil
+                        ? theme.colors.warning
+                        : theme.colors.textPrimary
+                )
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Spacer(minLength: 0)
@@ -49,10 +54,8 @@ struct SyncStatusBanner: View {
                 // No email or name requested — D-01: minimal SIWA scopes
                 request.requestedScopes = []
             } onCompletion: { result in
-                if case .success(let auth) = result,
-                   let credential = auth.credential as? ASAuthorizationAppleIDCredential {
-                    syncStatusManager.appleUserID = credential.user
-                }
+                // WR-10: shared handler covers .failure (previously ignored).
+                syncStatusManager.handleSignInCompletion(result)
             }
             .frame(width: 130, height: 36)
             .cornerRadius(theme.radii.sm)

@@ -9,6 +9,7 @@
 
 import Observation
 import CloudKit
+import AuthenticationServices
 
 /// Observes CloudKit account status and stores the Sign in with Apple user identity.
 /// Mirrors the ThemeManager pattern: @Observable @MainActor, injected via .environment()
@@ -48,6 +49,34 @@ final class SyncStatusManager {
             } else {
                 defaults.removeObject(forKey: Self.userIDKey)
             }
+        }
+    }
+
+    // MARK: - Sign in with Apple (WR-10)
+
+    /// Human-readable message from the most recent failed SIWA attempt.
+    /// nil when no error. User cancellation (.canceled) never sets this —
+    /// backing out of the auth sheet is not an error state.
+    private(set) var signInErrorMessage: String? = nil
+
+    /// Shared SIWA completion handler for SyncStatusBanner and SettingsView (WR-10).
+    ///
+    /// Previously both surfaces pattern-matched only `.success`, so a failed sign-in
+    /// (network error, credential error) silently did nothing — the sheet closed and
+    /// the app looked as if the user never tapped.
+    func handleSignInCompletion(_ result: Result<ASAuthorization, Error>) {
+        switch result {
+        case .success(let auth):
+            signInErrorMessage = nil
+            if let credential = auth.credential as? ASAuthorizationAppleIDCredential {
+                appleUserID = credential.user
+            }
+        case .failure(let error):
+            // Ignore user cancellation — only surface real failures.
+            if let authError = error as? ASAuthorizationError, authError.code == .canceled {
+                return
+            }
+            signInErrorMessage = "Sign in failed. Please try again."
         }
     }
 

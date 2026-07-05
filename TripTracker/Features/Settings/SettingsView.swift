@@ -117,10 +117,8 @@ struct SettingsView: View {
                         SignInWithAppleButton(.signIn) { request in
                             request.requestedScopes = []
                         } onCompletion: { result in
-                            if case .success(let auth) = result,
-                               let credential = auth.credential as? ASAuthorizationAppleIDCredential {
-                                syncStatusManager.appleUserID = credential.user
-                            }
+                            // WR-10: shared handler covers .failure (previously ignored).
+                            syncStatusManager.handleSignInCompletion(result)
                         }
                         .frame(height: 44)
                         .listRowBackground(theme.colors.surface)
@@ -130,6 +128,20 @@ struct SettingsView: View {
                             bottom: theme.spacing.l,
                             trailing: theme.spacing.l
                         ))
+
+                        // WR-10: surface a failed sign-in attempt inline.
+                        if let signInError = syncStatusManager.signInErrorMessage {
+                            Text(signInError)
+                                .font(theme.typography.caption)
+                                .foregroundStyle(theme.colors.warning)
+                                .listRowBackground(theme.colors.surface)
+                                .listRowInsets(EdgeInsets(
+                                    top: theme.spacing.s,
+                                    leading: theme.spacing.l,
+                                    bottom: theme.spacing.s,
+                                    trailing: theme.spacing.l
+                                ))
+                        }
                     }
                 }
 
