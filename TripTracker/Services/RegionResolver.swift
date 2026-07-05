@@ -400,16 +400,25 @@ final class RegionResolver {
         isoCountryCode: String?
     ) async -> (stateCode: String?, countryCode: String?) {
 
+        // CR-01 defensive guard: SavedPlace.countryCode is documented as ISO 3166-1
+        // alpha-2. If a caller accidentally passes a full country NAME ("United States"),
+        // reject the hint rather than persisting corrupted, cloud-synced data.
+        let isoHint: String? = {
+            guard let code = isoCountryCode?.trimmingCharacters(in: .whitespaces),
+                  code.count == 2 else { return nil }
+            return code.uppercased()
+        }()
+
         // Step 1: Check if administrativeArea is a known 2-letter state code
         if let admin = administrativeArea, admin.count == 2,
            RegionCatalog.isValidStateCode(admin) {
-            return (stateCode: admin.uppercased(), countryCode: isoCountryCode ?? "US")
+            return (stateCode: admin.uppercased(), countryCode: isoHint ?? "US")
         }
 
         // Step 2: Check if administrativeArea is a full US state name
         if let admin = administrativeArea,
            let code = RegionCatalog.stateCode(forName: admin) {
-            return (stateCode: code, countryCode: isoCountryCode ?? "US")
+            return (stateCode: code, countryCode: isoHint ?? "US")
         }
 
         // Step 3: Fall back to reverse geocoder for the coordinate
@@ -417,7 +426,7 @@ final class RegionResolver {
 
         // If geocoder returned a stateCode, trust it (it already went through the platform)
         if let geoStateCode = geocoded.stateCode, !geoStateCode.isEmpty {
-            return (stateCode: geoStateCode, countryCode: geocoded.countryCode ?? isoCountryCode)
+            return (stateCode: geoStateCode, countryCode: geocoded.countryCode ?? isoHint)
         }
 
         // Step 4: Geocoder gave us a countryCode without a state (international coordinate)
@@ -426,6 +435,6 @@ final class RegionResolver {
         }
 
         // Step 5: Use any hint we have even if geocoder failed
-        return (stateCode: nil, countryCode: isoCountryCode)
+        return (stateCode: nil, countryCode: isoHint)
     }
 }

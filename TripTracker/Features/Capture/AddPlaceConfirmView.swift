@@ -217,7 +217,9 @@ struct AddPlaceConfirmView: View {
             latitude: lat,
             longitude: lon,
             administrativeArea: result.region,
-            isoCountryCode: result.country
+            // CR-01: pass the ISO alpha-2 code — result.country is the localized
+            // display NAME ("United States") and would corrupt SavedPlace.countryCode.
+            isoCountryCode: result.isoCountryCode
         )
         if saved { onSave() }
     }

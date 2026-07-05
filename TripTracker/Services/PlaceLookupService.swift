@@ -26,8 +26,14 @@ struct PlaceLookupResult: Sendable {
     let locality: String?
     /// State or administrative area (MKPlacemark.administrativeArea).
     let region: String?
-    /// Country name (MKPlacemark.country).
+    /// Country name (MKPlacemark.country). Display value only — NEVER pass this
+    /// where an ISO code is expected (CR-01: it is the localized full name,
+    /// e.g. "United States", not "US").
     let country: String?
+    /// ISO 3166-1 alpha-2 country code (MKPlacemark.isoCountryCode), e.g. "US".
+    /// Canonical hint for RegionResolver — distinct from the display `country`
+    /// name above (CR-01). Defaults to nil for call sites without a placemark.
+    var isoCountryCode: String? = nil
     /// Raw description of the MKPointOfInterestCategory captured at search time.
     /// MKMapItem is NOT Sendable — this string captures the category before the
     /// map item is released. Mapped to PlaceType via placeType(forPOICategoryRaw:).

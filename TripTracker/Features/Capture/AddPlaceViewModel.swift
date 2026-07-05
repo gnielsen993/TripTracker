@@ -154,6 +154,9 @@ final class AddPlaceViewModel {
                     locality: item.placemark.locality,
                     region: item.placemark.administrativeArea,
                     country: item.placemark.country,
+                    // CR-01: capture the ISO alpha-2 code separately — `country` above is
+                    // the localized display NAME and must never be persisted as a code.
+                    isoCountryCode: item.placemark.isoCountryCode,
                     poiCategoryRaw: poiRaw
                 )
             }
