@@ -158,11 +158,16 @@ struct SavedPlacesMapView: View {
                         .tint(tint)
                     }
                 }
-                // 08-04: Drive Map tiles from the resolved colorScheme so that a manual
-                // Dark/Dusk override (ThemeManager → preferredColorScheme on WindowGroup)
-                // causes the standard map style to render dark tiles, not light.
-                // colorScheme is already the post-override value supplied by SwiftUI.
-                .preferredColorScheme(colorScheme)
+                // 08-04 / WR-06: preferredColorScheme is an upward-flowing preference that
+                // applied to the WHOLE presentation from this leaf view — a scene-wide no-op
+                // (it re-asserted the already-resolved scheme) that would also fight any
+                // future per-screen scheme logic. Scope the assertion to the Map subtree
+                // via the environment instead, so the map explicitly follows the manual
+                // Dark/Dusk override resolved at the WindowGroup level.
+                // NOTE: still requires on-device verification with a manual Dark override —
+                // if tiles stay light, switch to a UIKit-backed map or file a radar; the
+                // SwiftUI MapStyle API exposes no explicit colorScheme parameter.
+                .environment(\.colorScheme, colorScheme)
                 .ignoresSafeArea(.all)
                 .onMapCameraChange(frequency: .onEnd) { context in
                     visibleRegion = context.region
