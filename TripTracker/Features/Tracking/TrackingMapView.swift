@@ -111,6 +111,15 @@ struct TrackingMapView: UIViewRepresentable {
         // Assign delegate BEFORE setting camera so delegate callbacks are live from the start
         mapView.delegate = context.coordinator
 
+        // CR-02: the two-argument dequeueReusableAnnotationView(withIdentifier:for:) used in
+        // GlobeOverlayCoordinator REQUIRES a prior register(_:forAnnotationViewWithReuseIdentifier:)
+        // call — dequeuing an unregistered identifier raises an NSException the first time a
+        // park pin is rendered.
+        mapView.register(
+            MKMarkerAnnotationView.self,
+            forAnnotationViewWithReuseIdentifier: "park"
+        )
+
         // Set initial camera ONCE here — never unconditionally in updateUIView (Pitfall 1)
         let camera = MKMapCamera(
             lookingAtCenter: CLLocationCoordinate2D(latitude: 39, longitude: -98),
