@@ -88,8 +88,12 @@ struct SettingsView: View {
                 }
                 Section("Account") {
                     if syncStatusManager.appleUserID != nil {
-                        // Signed-in state
-                        LabeledContent("iCloud Sync", value: "Active")
+                        // Signed-in state.
+                        // WR-14: the sync indicator reflects CloudKit account status (the
+                        // CKAccountChanged-driven state SyncStatusManager tracks), NOT the
+                        // SIWA identity — SwiftData's CloudKit sync is keyed to the device's
+                        // iCloud account and runs (or doesn't) regardless of SIWA state.
+                        LabeledContent("iCloud Sync", value: iCloudSyncStatusLabel)
                             .listRowBackground(theme.colors.surface)
                             .listRowInsets(EdgeInsets(
                                 top: theme.spacing.l,
@@ -99,8 +103,9 @@ struct SettingsView: View {
                             ))
                         Button(role: .destructive) {
                             // Sign out: clear the stored Apple User ID only.
-                            // Data is NOT deleted (D-02). CloudKit sync will
-                            // pause until the user signs back in.
+                            // Data is NOT deleted (D-02). WR-14: CloudKit sync is keyed to
+                            // the device's iCloud account, not SIWA — signing out of SIWA
+                            // does NOT pause sync.
                             syncStatusManager.appleUserID = nil
                         } label: {
                             Text("Sign Out")
@@ -357,6 +362,18 @@ struct SettingsView: View {
                     }
                 }
             }
+        }
+    }
+
+    // MARK: - iCloud Sync Status (WR-14)
+
+    /// Sync row value derived from CloudKit account status — the variable that actually
+    /// governs SwiftData's CloudKit sync — rather than the SIWA identity.
+    private var iCloudSyncStatusLabel: String {
+        switch syncStatusManager.status {
+        case .iCloudUnavailable: "Unavailable"
+        case .notSignedIn: "No iCloud account"
+        case .synced, nil: "Active"
         }
     }
 
