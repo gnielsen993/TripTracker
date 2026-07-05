@@ -212,6 +212,12 @@ final class TrackingViewModel {
             )
         }
 
+        // WR-03: cancellation is cooperative — a task cancelled by scheduleGeoJSONLoad
+        // keeps running through its awaits unless we check. Without these guards a
+        // stale cancelled load could complete AFTER the newer one and overwrite
+        // visitedPolygons with outdated fills.
+        guard !Task.isCancelled else { return }
+
         // Load visited country polygons
         let countryPolygons: [MKPolygon]
         if visitedCountries.isEmpty {
@@ -223,6 +229,8 @@ final class TrackingViewModel {
             )
         }
 
+        // WR-03: final gate — never publish results from a superseded load.
+        guard !Task.isCancelled else { return }
         visitedPolygons = statePolygons + countryPolygons
     }
 
