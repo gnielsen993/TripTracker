@@ -5,15 +5,23 @@
 //  UIViewRepresentable wrapping MKMapView for the Tracking tab globe hero (TRACK-03).
 //
 //  Key contracts:
-//    1. Camera is set ONCE in makeUIView — NEVER in updateUIView (Pitfall 1: resetting the
-//       camera in updateUIView destroys the user's pan/zoom state on every SwiftUI redraw).
+//    1. Camera is set ONCE in makeUIView — NEVER unconditionally in updateUIView (Pitfall 1:
+//       resetting the camera on every redraw destroys the user's pan/zoom state).
 //    2. Uses MKHybridMapConfiguration(elevationStyle: .realistic) — the modern API
 //       (the pre-iOS-16 mapType setter is deprecated and must not be used).
 //    3. updateUIView swaps overlays and swaps annotations based on showAllParks without
-//       touching the camera.
+//       touching the camera — EXCEPT when frameToken increments, which signals an explicit
+//       re-frame request (08-03: re-frame to visited content on Passport tab entry).
 //    4. No SwiftUI declarative Map view — UIKit MKMapView is required for MKMapViewDelegate
 //       polygon renderer callbacks (declarative Map does not expose delegate-level renderers).
 //    5. Gestures: all standard MKMapView gestures remain enabled (D-02).
+//
+//  08-03 globe re-frame:
+//    A `frameToken: Int` input acts as a "re-frame trigger". The coordinator stores the last
+//    seen token; when updateUIView observes a new value, it calls setRegion(_:animated:) with
+//    the `targetRegion`. This pattern fires only when the caller explicitly increments the
+//    token (e.g. on .task appear or tab re-entry), not on every SwiftUI redraw. Respects
+//    Reduce Motion: animated == false when the environment flag is set (the caller passes it).
 //
 //  Accessibility: accessibilityLabel "Adventure tracking map. Visited regions shown in teal."
 //  per UI-SPEC §2.
@@ -26,9 +34,22 @@
 //  The coordinator's accentColor is updated in updateUIView so park pin tints always reflect
 //  the currently selected theme preset without recreating the coordinator.
 //
+//  TRACK-08: Only visited polygon overlays and park annotations are composited on this map.
+//  No place-collection pins. Grep gate: acceptance criteria verify this invariant.
+//
 
 import SwiftUI
 import MapKit
+
+// MARK: - Continental US default region
+
+/// Default bounding region used when the user has no visited content.
+/// Centers on the geographic center of the contiguous USA with a span that
+/// shows the full lower-48 states (~40° lat × 60° lon).
+private let continentalUSRegion = MKCoordinateRegion(
+    center: CLLocationCoordinate2D(latitude: 39, longitude: -98),
+    span: MKCoordinateSpan(latitudeDelta: 40, longitudeDelta: 60)
+)
 
 // MARK: - TrackingMapView
 
@@ -40,6 +61,9 @@ import MapKit
 /// - `allParkAnnotations`: annotations for all cached national parks
 /// - `showAllParks`: when `true`, all parks shown; when `false`, only visited parks
 /// - `accentColor`: current theme accent converted to `UIColor` for visited pin tinting
+/// - `targetRegion`: region to frame when `frameToken` increments (08-03 re-frame)
+/// - `frameToken`: increment to trigger a `setRegion` call in `updateUIView` (08-03)
+/// - `animateReframe`: whether the `setRegion` call should animate (false when Reduce Motion is on)
 ///
 /// Do NOT use the SwiftUI declarative map or its polygon overlay type here —
 /// polygon rendering requires the UIKit `MKMapViewDelegate.rendererFor` callback,
@@ -64,6 +88,18 @@ struct TrackingMapView: UIViewRepresentable {
     /// Passed from the SwiftUI theme environment, converted to UIColor by the caller.
     let accentColor: UIColor
 
+    /// The region to frame when `frameToken` changes.
+    /// Set to a bounding region encompassing visited content, or the continental US default
+    /// when no visited content exists. A `nil` value skips the setRegion call.
+    var targetRegion: MKCoordinateRegion? = nil
+
+    /// Increment to trigger a `setRegion` re-frame in `updateUIView` (08-03 re-frame).
+    /// The coordinator stores the last seen token; only a new value fires `setRegion`.
+    var frameToken: Int = 0
+
+    /// When `true`, the `setRegion` animation is suppressed (Reduce Motion support).
+    var animateReframe: Bool = true
+
     // MARK: - UIViewRepresentable
 
     func makeUIView(context: Context) -> MKMapView {
@@ -75,7 +111,7 @@ struct TrackingMapView: UIViewRepresentable {
         // Assign delegate BEFORE setting camera so delegate callbacks are live from the start
         mapView.delegate = context.coordinator
 
-        // Set initial camera ONCE here — never in updateUIView (Pitfall 1)
+        // Set initial camera ONCE here — never unconditionally in updateUIView (Pitfall 1)
         let camera = MKMapCamera(
             lookingAtCenter: CLLocationCoordinate2D(latitude: 39, longitude: -98),
             fromDistance: 15_000_000,
@@ -94,9 +130,14 @@ struct TrackingMapView: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: MKMapView, context: Context) {
-        // IMPORTANT: Never call setCamera here — this preserves user's pan/zoom (Pitfall 1).
-        // Every call to updateUIView (triggered by any @Observable change) would snap the
-        // camera back to the US view, destroying the user's interaction state (T-03-19).
+        // IMPORTANT: Camera is only updated when frameToken changes — never on every redraw
+        // (Pitfall 1: unconditional setRegion destroys the user's pan/zoom state on each
+        // SwiftUI redraw, e.g. T-03-19). The coordinator stores the last-seen token so only
+        // a new value from the caller fires setRegion (08-03 re-frame on tab entry).
+        if let region = targetRegion, context.coordinator.lastFrameToken != frameToken {
+            context.coordinator.lastFrameToken = frameToken
+            uiView.setRegion(region, animated: animateReframe)
+        }
 
         // Swap overlays: remove all existing, add current visited polygons
         uiView.removeOverlays(uiView.overlays)

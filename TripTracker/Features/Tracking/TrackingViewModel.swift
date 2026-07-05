@@ -99,6 +99,64 @@ final class TrackingViewModel {
     /// Latest computed adventure stats. Updated via recomputeStats(context:).
     var stats: TrackingStats = TrackingStats()
 
+    /// Incremented whenever the globe should re-frame to visited content.
+    ///
+    /// `TrackingMapView` monitors this token in `updateUIView`; when it changes the map
+    /// calls `setRegion(_:animated:)` with `visitedRegion`. Trigger by calling
+    /// `requestGlobeReframe()` from TrackingView on appear or tab re-entry (08-03).
+    var globeFrameToken: Int = 0
+
+    /// The bounding region encompassing all visited content, used to re-frame the globe.
+    ///
+    /// Priority:
+    ///   1. Bounding box of visited state/country polygon overlays (via MKOverlay.boundingMapRect)
+    ///   2. Bounding box of visited park annotations (if no polygons)
+    ///   3. Continental US default (if no visited content at all)
+    ///
+    /// Called lazily when `requestGlobeReframe()` fires — not kept live because polygon
+    /// overlays are updated asynchronously and the token-based trigger guarantees freshness.
+    var visitedRegion: MKCoordinateRegion {
+        // Prefer polygon bounding box (visited states/countries fill)
+        if !visitedPolygons.isEmpty {
+            let rects = visitedPolygons.map { $0.boundingMapRect }
+            if let first = rects.first {
+                let union = rects.dropFirst().reduce(first) { $0.union($1) }
+                // Pad the region so fills aren't flush against the viewport edge
+                let padded = union.insetBy(dx: -union.size.width * 0.15,
+                                           dy: -union.size.height * 0.15)
+                return MKCoordinateRegion(padded)
+            }
+        }
+
+        // Fall back to visited park annotations
+        if !visitedParkAnnotations.isEmpty {
+            let coords = visitedParkAnnotations.map { $0.coordinate }
+            let lats = coords.map { $0.latitude }
+            let lons = coords.map { $0.longitude }
+            let minLat = lats.min()!
+            let maxLat = lats.max()!
+            let minLon = lons.min()!
+            let maxLon = lons.max()!
+            let center = CLLocationCoordinate2D(
+                latitude: (minLat + maxLat) / 2,
+                longitude: (minLon + maxLon) / 2
+            )
+            // Add minimum span so a single park doesn't zoom in to street level
+            let latDelta = max(maxLat - minLat, 5.0) * 1.3
+            let lonDelta = max(maxLon - minLon, 5.0) * 1.3
+            return MKCoordinateRegion(
+                center: center,
+                span: MKCoordinateSpan(latitudeDelta: latDelta, longitudeDelta: lonDelta)
+            )
+        }
+
+        // Default: continental US (39°N 98°W, ~40°×60° span)
+        return MKCoordinateRegion(
+            center: CLLocationCoordinate2D(latitude: 39, longitude: -98),
+            span: MKCoordinateSpan(latitudeDelta: 40, longitudeDelta: 60)
+        )
+    }
+
     // MARK: - NPS Parks Fetch
 
     /// Trigger an NPS API fetch if the local cache is stale (>30 days) or empty.
@@ -217,6 +275,20 @@ final class TrackingViewModel {
         geoJSONTask = Task {
             await loadGeoJSON(visitedRegions: visitedRegions, visitedCountries: visitedCountries)
         }
+    }
+
+    // MARK: - Globe Re-frame (08-03)
+
+    /// Signal `TrackingMapView` to re-frame the globe to visited content.
+    ///
+    /// Increments `globeFrameToken` — `TrackingMapView.updateUIView` detects the new value
+    /// and calls `setRegion(_:animated:)` with the current `visitedRegion`. Safe to call
+    /// multiple times; each call produces exactly one re-frame (not a continuous animation).
+    ///
+    /// Call from `TrackingView.task` after GeoJSON loads and on tab re-entry so the globe
+    /// always shows visited content instead of a stale pan.
+    func requestGlobeReframe() {
+        globeFrameToken += 1
     }
 
     // MARK: - Stats Recompute
