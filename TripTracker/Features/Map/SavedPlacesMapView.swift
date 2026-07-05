@@ -52,6 +52,23 @@ func filterByViewport(
     }
 }
 
+// MARK: - Navigation Target Selection Helper
+
+/// Selects a place as the pending navigation target and returns it.
+///
+/// File-level free function — accessible to MapNavigationTests via @testable import.
+/// The returned value should be assigned to `navigationTarget` (drives
+/// `.navigationDestination(item:)`). Selecting a place for navigation is
+/// intentionally decoupled from clearing the Map's `selectedPlace` binding so
+/// the two state changes happen in separate transactions — preventing the push
+/// from being cancelled by a simultaneous `Map(selection:)` mutation.
+///
+/// - Parameter place: The place the user wants to open in detail.
+/// - Returns: The same place, ready to be stored in `navigationTarget`.
+func selectPlaceForNavigation(_ place: SavedPlace) -> SavedPlace {
+    place
+}
+
 // MARK: - Region Label Helper
 
 /// Returns the majority region name and total visible pin count for the current viewport.
@@ -142,10 +159,14 @@ struct SavedPlacesMapView: View {
                 BottomSheetView(state: $sheetState) {
                     VStack(spacing: 0) {
                         // Selected pin peek card — tap navigates to PlaceDetailView (MAP-06)
+                        // Fix (08-01): set only navigationTarget; do NOT clear selectedPlace
+                        // here. Clearing selectedPlace in the same transaction as setting
+                        // navigationTarget races with Map(selection:) and cancels the push.
+                        // selectedPlace is cleared by .onChange(of: navigationTarget) below
+                        // in a separate transaction.
                         if let place = selectedPlace {
                             Button {
-                                navigationTarget = place
-                                selectedPlace = nil
+                                navigationTarget = selectPlaceForNavigation(place)
                             } label: {
                                 PlaceCardView(place: place)
                                     .padding(.horizontal, theme.spacing.m)
@@ -173,7 +194,10 @@ struct SavedPlacesMapView: View {
                             LazyVStack(spacing: theme.spacing.s) {
                                 MapPlaceListContent(
                                     filterState: filterState,
-                                    visibleRegion: visibleRegion
+                                    visibleRegion: visibleRegion,
+                                    onRowTap: { place in
+                                        navigationTarget = selectPlaceForNavigation(place)
+                                    }
                                 )
                             }
                             .padding(theme.spacing.m)
@@ -210,7 +234,15 @@ struct SavedPlacesMapView: View {
                     }
                 }
             }
-            // Navigate to PlaceDetailView when peek card is tapped (MAP-06)
+            // Decouple peek-card dismissal from navigation push (08-01 fix).
+            // When a navigation target is set, clear the map selection in a separate
+            // transaction so the push is not cancelled by the Map(selection:) mutation.
+            .onChange(of: navigationTarget) { _, newValue in
+                if newValue != nil {
+                    selectedPlace = nil
+                }
+            }
+            // Navigate to PlaceDetailView from peek card or list row tap (MAP-06)
             .navigationDestination(item: $navigationTarget) { place in
                 PlaceDetailView(place: place)
             }
@@ -246,7 +278,7 @@ private struct QuickActionPill: View {
             )
 
             Divider()
-                .frame(width: 1)
+                .frame(width: 1, height: 36)
                 .background(theme.colors.border)
                 .padding(.vertical, theme.spacing.s)
 
@@ -258,7 +290,7 @@ private struct QuickActionPill: View {
             )
 
             Divider()
-                .frame(width: 1)
+                .frame(width: 1, height: 36)
                 .background(theme.colors.border)
                 .padding(.vertical, theme.spacing.s)
 
@@ -269,6 +301,7 @@ private struct QuickActionPill: View {
                 action: onImport
             )
         }
+        .fixedSize(horizontal: false, vertical: true)
         .background(
             Capsule()
                 .fill(theme.colors.surface.opacity(0.92))
@@ -346,12 +379,14 @@ private struct RegionHeaderOverlay: View {
 private struct MapPlaceListContent: View {
     let filterState: FilterState
     let visibleRegion: MKCoordinateRegion?
+    var onRowTap: (SavedPlace) -> Void = { _ in }
 
     @Query private var filteredPlaces: [SavedPlace]
 
-    init(filterState: FilterState, visibleRegion: MKCoordinateRegion?) {
+    init(filterState: FilterState, visibleRegion: MKCoordinateRegion?, onRowTap: @escaping (SavedPlace) -> Void = { _ in }) {
         self.filterState = filterState
         self.visibleRegion = visibleRegion
+        self.onRowTap = onRowTap
 
         // SwiftData #Predicate cannot filter on enum types directly — use raw strings.
         let typeRaws = filterState.selectedTypes.map { $0.rawValue }
@@ -394,7 +429,12 @@ private struct MapPlaceListContent: View {
                     .padding()
             } else {
                 ForEach(displayPlaces) { place in
-                    PlaceCardView(place: place)
+                    Button {
+                        onRowTap(place)
+                    } label: {
+                        PlaceCardView(place: place)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
         }
