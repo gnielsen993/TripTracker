@@ -123,4 +123,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-06-19 — Phase 5 complete (trip-planning: day-trip generator, multi-day builder, per-day feasibility, manual stop editing, Apple/Google Maps export, mark-trip-complete). Verified 6/6 must-haves; 7 runtime-UX items tracked in 05-HUMAN-UAT.md.*
+*Last updated: 2026-07-05 — Phase 8 complete (ux-repair: all 8 hands-on-audit P0/P1 defects fixed — compact quick-action pill, map→detail navigation, canonical stateCode/countryCode region pipeline with Passport re-key, grabbable bottom sheet, sync banner/trip-chooser/Multi-Day/dark-tile chrome fixes; 19 code-review findings fixed). Human walkthrough approved 9/9; core loop verified end-to-end.*
