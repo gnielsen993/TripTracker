@@ -216,7 +216,11 @@ struct AddPlaceConfirmView: View {
             type: selectedType,
             latitude: lat,
             longitude: lon,
+            // WR-08: display fields threaded through so the Region header can key
+            // off place.region for manually captured places.
+            locality: result.locality,
             administrativeArea: result.region,
+            country: result.country,
             // CR-01: pass the ISO alpha-2 code — result.country is the localized
             // display NAME ("United States") and would corrupt SavedPlace.countryCode.
             isoCountryCode: result.isoCountryCode

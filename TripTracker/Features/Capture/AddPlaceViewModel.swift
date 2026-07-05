@@ -180,9 +180,13 @@ final class AddPlaceViewModel {
     ///   - longitude: WGS-84 longitude.
     ///   - sourceURL: Optional source URL (from URL import flow). Defaults to nil.
     ///   - sourceKind: Provenance of the place record. Defaults to `.manual`.
+    ///   - locality: Display city/municipality from the placemark (WR-08 — stored on
+    ///     SavedPlace.locality for display; not used for canonical resolution).
     ///   - administrativeArea: Raw administrativeArea hint from the placemark (e.g. "UT", "Utah", or nil).
     ///     Passed to RegionResolver to derive canonical stateCode without a reverse-geocode
-    ///     round-trip when the placemark already has the value.
+    ///     round-trip when the placemark already has the value. Also stored as the display
+    ///     `region` (WR-08 — regionLabel keys the Map's RegionHeaderOverlay off place.region).
+    ///   - country: Display country NAME from the placemark (WR-08 — display only).
     ///   - isoCountryCode: Raw ISO country code hint from the placemark (e.g. "US" or nil).
     /// - Returns: `true` if the place was successfully inserted; `false` if validation
     ///   failed or the context is unavailable. Callers must check the return value before
@@ -195,7 +199,9 @@ final class AddPlaceViewModel {
         longitude: Double,
         sourceURL: URL? = nil,
         sourceKind: PlaceSourceKind = .manual,
+        locality: String? = nil,
         administrativeArea: String? = nil,
+        country: String? = nil,
         isoCountryCode: String? = nil
     ) async -> Bool {
         guard let context else { return false }
@@ -223,11 +229,17 @@ final class AddPlaceViewModel {
             isoCountryCode: isoCountryCode
         )
 
+        // WR-08: persist the placemark display fields alongside the canonical codes —
+        // regionLabel(for:) keys the Map's RegionHeaderOverlay off place.region, which
+        // was previously never written by any capture path.
         let place = SavedPlace(
             name: trimmedName,
             type: type,
             latitude: latitude,
             longitude: longitude,
+            locality: locality,
+            region: administrativeArea,
+            country: country,
             stateCode: canonical.stateCode,
             countryCode: canonical.countryCode,
             sourceURL: sourceURL,
