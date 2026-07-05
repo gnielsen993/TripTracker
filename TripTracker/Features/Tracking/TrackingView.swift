@@ -253,7 +253,11 @@ struct TrackingView: View {
         }
 
         // MARK: Pitfall 6 — Reactive stats recompute on any mark action (TRACK-07, T-03-21)
-        .onChange(of: visitedPlaces.count) { _, _ in
+        // WR-04: observe the canonical codes (not .count) so membership changes that keep
+        // the count constant — one place unmarked while another is marked, or a visited
+        // place's location edited — still rebuild the GeoJSON fills. Mirrors the parks
+        // observer fix (CR-05), which watches the full array for the same reason.
+        .onChange(of: visitedPlaces.map { "\($0.stateCode ?? "")|\($0.countryCode ?? "")" }) { _, _ in
             viewModel.recomputeStats(context: modelContext)
             // 08-02: same canonical code → GeoJSON feature name translation as in .task above.
             // Single translation point per plan (TrackingView builds the sets before handing off).
