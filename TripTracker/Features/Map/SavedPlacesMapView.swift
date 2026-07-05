@@ -102,9 +102,13 @@ func regionLabel(for places: [SavedPlace], visibleRegion: MKCoordinateRegion?) -
     let regionCounts = Dictionary(grouping: visible.compactMap { $0.region }) { $0 }
         .mapValues { $0.count }
     guard let topRegion = regionCounts.max(by: { $0.value < $1.value })?.key else { return nil }
-    // Majority guard: top region must account for > 50% of visible pins.
+    // Majority guard (WR-05): top region must account for STRICTLY more than 50% of
+    // ALL visible pins (nil-region pins included in the denominator by design — an
+    // area dominated by region-less pins has no confident majority). A strict `>`
+    // is inherently tie-proof: 2 Utah + 2 Arizona can never flip the header based
+    // on dictionary hashing order.
     let topCount = regionCounts[topRegion]!
-    guard topCount * 2 >= visible.count else { return nil }
+    guard topCount * 2 > visible.count else { return nil }
     return (name: topRegion, count: visible.count)
 }
 

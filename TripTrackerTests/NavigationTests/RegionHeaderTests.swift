@@ -75,6 +75,34 @@ struct RegionHeaderTests {
         #expect(result?.count == 4)
     }
 
+    @Test func regionLabelReturnsNilOnExactTie() throws {
+        // WR-05: 2 Utah + 2 Arizona is NOT a majority (2*2 > 4 is false). Before the
+        // strict `>` fix, the >= guard passed and the header displayed whichever
+        // region dictionary hashing happened to favor — nondeterministically.
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let p1 = SavedPlace(name: "Zion", type: .park, latitude: 37.3, longitude: -112.9)
+        p1.region = "Utah"
+        let p2 = SavedPlace(name: "Bryce", type: .park, latitude: 37.6, longitude: -112.2)
+        p2.region = "Utah"
+        let p3 = SavedPlace(name: "Grand Canyon", type: .park, latitude: 36.1, longitude: -112.1)
+        p3.region = "Arizona"
+        let p4 = SavedPlace(name: "Horseshoe Bend", type: .viewpoint, latitude: 36.9, longitude: -111.5)
+        p4.region = "Arizona"
+        context.insert(p1)
+        context.insert(p2)
+        context.insert(p3)
+        context.insert(p4)
+        try context.save()
+        let places = try context.fetch(FetchDescriptor<SavedPlace>())
+        let region = MKCoordinateRegion(
+            center: CLLocationCoordinate2D(latitude: 37.0, longitude: -112.0),
+            span: MKCoordinateSpan(latitudeDelta: 4.0, longitudeDelta: 4.0)
+        )
+        let result = regionLabel(for: places, visibleRegion: region)
+        #expect(result == nil)
+    }
+
     @Test func regionLabelReturnsNilWhenRegionIndeterminate() throws {
         let container = try makeContainer()
         let context = ModelContext(container)
