@@ -222,9 +222,15 @@ struct TrackingView: View {
             let allParks = (try? modelContext.fetch(FetchDescriptor<NationalPark>())) ?? []
             viewModel.buildParkAnnotations(from: allParks)
 
-            // 3. Load GeoJSON fills for visited states and countries
-            let visitedRegions = Set(visitedPlaces.compactMap { $0.region }.filter { !$0.isEmpty })
-            let visitedCountries = Set(visitedPlaces.compactMap { $0.country }.filter { !$0.isEmpty })
+            // 3. Load GeoJSON fills for visited states and countries.
+            // 08-02: build sets from canonical stateCode/countryCode (USPS 2-letter / ISO),
+            // then translate each code to its GeoJSON feature name via RegionCatalog before
+            // passing to loadGeoJSON (GeoJSON features use full names like "Utah", not "UT").
+            // This is the single translation point — TrackingViewModel receives feature names.
+            let visitedStateCodes = Set(visitedPlaces.compactMap { $0.stateCode }.filter { !$0.isEmpty })
+            let visitedCountryCodes = Set(visitedPlaces.compactMap { $0.countryCode }.filter { !$0.isEmpty })
+            let visitedRegions = Set(visitedStateCodes.compactMap { RegionCatalog.geoJSONStateName(forCode: $0) })
+            let visitedCountries = Set(visitedCountryCodes.compactMap { RegionCatalog.geoJSONCountryName(forCode: $0) })
             await viewModel.loadGeoJSON(visitedRegions: visitedRegions, visitedCountries: visitedCountries)
 
             // 4. Compute initial stats
@@ -234,8 +240,12 @@ struct TrackingView: View {
         // MARK: Pitfall 6 — Reactive stats recompute on any mark action (TRACK-07, T-03-21)
         .onChange(of: visitedPlaces.count) { _, _ in
             viewModel.recomputeStats(context: modelContext)
-            let visitedRegions = Set(visitedPlaces.compactMap { $0.region }.filter { !$0.isEmpty })
-            let visitedCountries = Set(visitedPlaces.compactMap { $0.country }.filter { !$0.isEmpty })
+            // 08-02: same canonical code → GeoJSON feature name translation as in .task above.
+            // Single translation point per plan (TrackingView builds the sets before handing off).
+            let visitedStateCodes = Set(visitedPlaces.compactMap { $0.stateCode }.filter { !$0.isEmpty })
+            let visitedCountryCodes = Set(visitedPlaces.compactMap { $0.countryCode }.filter { !$0.isEmpty })
+            let visitedRegions = Set(visitedStateCodes.compactMap { RegionCatalog.geoJSONStateName(forCode: $0) })
+            let visitedCountries = Set(visitedCountryCodes.compactMap { RegionCatalog.geoJSONCountryName(forCode: $0) })
             // Use scheduleGeoJSONLoad to cancel any in-flight task before starting a new
             // one — prevents a visitedPolygons race on rapid mark/unmark actions (WR-06).
             viewModel.scheduleGeoJSONLoad(

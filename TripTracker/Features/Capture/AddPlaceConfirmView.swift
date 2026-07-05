@@ -200,7 +200,17 @@ struct AddPlaceConfirmView: View {
 
         // Guard onSave() on the return value — if save() returns false (nil context or
         // validation failure) the sheet must not dismiss with no data persisted (WR-07).
-        let saved = await viewModel.save(name: name, type: selectedType, latitude: lat, longitude: lon)
+        // 08-02: Thread placemark region/country hints into save() so RegionResolver can
+        // resolve canonical stateCode/countryCode without a reverse-geocode round-trip when
+        // administrativeArea is already available from the MKLocalSearch result.
+        let saved = await viewModel.save(
+            name: name,
+            type: selectedType,
+            latitude: lat,
+            longitude: lon,
+            administrativeArea: result.region,
+            isoCountryCode: result.country
+        )
         if saved { onSave() }
     }
 }

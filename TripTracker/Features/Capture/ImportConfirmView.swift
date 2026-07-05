@@ -407,13 +407,17 @@ struct ImportConfirmView: View {
             }
         }
 
+        // 08-02: No placemark hints available from URL extraction — pass nil so
+        // RegionResolver falls back to reverse-geocode for the saved coordinate.
         let saved = await viewModel.save(
             name: name,
             type: selectedType,
             latitude: coord.latitude,
             longitude: coord.longitude,
             sourceURL: sourceURL,
-            sourceKind: inferSourceKind(from: sourceURL)
+            sourceKind: inferSourceKind(from: sourceURL),
+            administrativeArea: nil,
+            isoCountryCode: nil
         )
         if saved { onDismiss() }
     }

@@ -23,29 +23,33 @@ struct StatsComputationTests {
         return try ModelContainer(for: schema, configurations: [config])
     }
 
-    // TRACK-07: computeStats counts visited places, distinct states, and countries
+    // TRACK-07: computeStats counts visited places, distinct states, and countries.
+    // 08-02: statesVisited now keys off canonical stateCode (USPS 2-letter), not free-text region.
+    //        countriesVisited keys off canonical countryCode (ISO 3166-1 alpha-2).
     @Test func countsVisitedPlacesStatesCountries() async throws {
         let container = try makeContainer()
         let context = ModelContext(container)
 
-        // Insert 3 visited places across 2 distinct regions and 1 country
-        let place1 = SavedPlace(name: "Zion Narrows", region: "Utah", country: "USA", status: .visited)
-        let place2 = SavedPlace(name: "Bryce Canyon", region: "Utah", country: "USA", status: .visited)
-        let place3 = SavedPlace(name: "Arches", region: "Colorado", country: "USA", status: .visited)
+        // Insert 3 visited places across 2 distinct canonical state codes and 1 country code.
+        // region is kept for display (free-text descriptive); stateCode/countryCode drive stats.
+        let place1 = SavedPlace(name: "Zion Narrows", region: "Southern Utah", stateCode: "UT", countryCode: "US", status: .visited)
+        let place2 = SavedPlace(name: "Bryce Canyon", region: "Southern Utah", stateCode: "UT", countryCode: "US", status: .visited)
+        let place3 = SavedPlace(name: "Arches", region: "Eastern Utah", stateCode: "UT", countryCode: "US", status: .visited)
+        let place4 = SavedPlace(name: "Rocky Mountain NP", region: "Colorado", stateCode: "CO", countryCode: "US", status: .visited)
         // 1 unvisited — must NOT be counted
-        let place4 = SavedPlace(name: "Canyonlands", region: "Utah", country: "USA", status: .saved)
+        let place5 = SavedPlace(name: "Canyonlands", region: "Southern Utah", stateCode: "UT", countryCode: "US", status: .saved)
 
         context.insert(place1)
         context.insert(place2)
         context.insert(place3)
         context.insert(place4)
+        context.insert(place5)
         try context.save()
 
-        // computeStats(context:) returns TrackingStats — implemented in Plan 03-04
         let stats = computeStats(context: context)
-        #expect(stats.placesVisited == 3)
-        #expect(stats.statesVisited == 2)
-        #expect(stats.countriesVisited == 1)
+        #expect(stats.placesVisited == 4)
+        #expect(stats.statesVisited == 2)    // "UT" and "CO" — distinct canonical codes
+        #expect(stats.countriesVisited == 1) // "US"
     }
 
     // TRACK-07: Stats update after marking an additional place visited
@@ -53,8 +57,8 @@ struct StatsComputationTests {
         let container = try makeContainer()
         let context = ModelContext(container)
 
-        let place1 = SavedPlace(name: "Zion Narrows", region: "Utah", country: "USA", status: .visited)
-        let place2 = SavedPlace(name: "Moab", region: "Utah", country: "USA", status: .saved)
+        let place1 = SavedPlace(name: "Zion Narrows", stateCode: "UT", countryCode: "US", status: .visited)
+        let place2 = SavedPlace(name: "Moab", stateCode: "UT", countryCode: "US", status: .saved)
         context.insert(place1)
         context.insert(place2)
         try context.save()

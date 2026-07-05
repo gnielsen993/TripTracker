@@ -56,11 +56,14 @@ func computeStats(context: ModelContext) -> TrackingStats {
     // returned in SwiftData; it only controls prefetch eagerness, not object shape (WR-09).
     let placeDescriptor = FetchDescriptor<SavedPlace>(predicate: visitedPredicate)
     if let visited = try? context.fetch(placeDescriptor) {
+        // 08-02: key off canonical stateCode (USPS 2-letter) so "Southern Utah" free-text
+        // is never counted as a state and vocabulary mismatches (UT/Utah/Southern Utah) are
+        // resolved. countriesVisited uses canonical ISO country code (e.g. "US").
         stats.statesVisited = Set(
-            visited.compactMap { $0.region }.filter { !$0.isEmpty }
+            visited.compactMap { $0.stateCode }.filter { !$0.isEmpty }
         ).count
         stats.countriesVisited = Set(
-            visited.compactMap { $0.country }.filter { !$0.isEmpty }
+            visited.compactMap { $0.countryCode }.filter { !$0.isEmpty }
         ).count
     }
 
