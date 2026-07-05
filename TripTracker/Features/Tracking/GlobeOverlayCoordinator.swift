@@ -56,6 +56,27 @@ final class GlobeOverlayCoordinator: NSObject, MKMapViewDelegate, @unchecked Sen
     /// SwiftUI-managed previous-token state.
     var lastFrameToken: Int = -1
 
+    // MARK: - Applied-input identity cache (WR-12)
+
+    /// Object identities of the polygon overlays last applied to the map view.
+    /// `updateUIView` only swaps overlays when the incoming set differs — an
+    /// unconditional remove/re-add on every SwiftUI render (sheet drag, tab
+    /// switch, theme change) dismissed open pin callouts and reset selection.
+    var lastAppliedOverlayIDs: [ObjectIdentifier] = []
+
+    /// Object identities of the annotations last applied to the map view (WR-12).
+    var lastAppliedAnnotationIDs: [ObjectIdentifier] = []
+
+    /// Re-tints existing park pin views in place after a theme change (WR-12) —
+    /// avoids removing/re-adding annotations, which would dismiss open callouts.
+    func refreshPinTints(on mapView: MKMapView) {
+        for annotation in mapView.annotations {
+            guard let park = annotation as? ParkAnnotation,
+                  let view = mapView.view(for: park) as? MKMarkerAnnotationView else { continue }
+            view.markerTintColor = park.isVisited ? accentColor : unvisitedColor
+        }
+    }
+
     // MARK: - Init
 
     /// - Parameter accentColor: The current theme accent color for visited park pins.

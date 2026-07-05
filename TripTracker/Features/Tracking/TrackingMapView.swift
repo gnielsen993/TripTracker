@@ -148,17 +148,34 @@ struct TrackingMapView: UIViewRepresentable {
             uiView.setRegion(region, animated: animateReframe)
         }
 
-        // Swap overlays: remove all existing, add current visited polygons
-        uiView.removeOverlays(uiView.overlays)
-        uiView.addOverlays(visitedPolygons)
+        // WR-12: swap overlays/annotations ONLY when the input identity actually changed.
+        // updateUIView runs on every SwiftUI render (sheet drag, Parks/Trails tab switch,
+        // toggle flips, theme changes); an unconditional remove/re-add dismissed any open
+        // pin callout and reset selection the instant unrelated state changed.
 
-        // Swap annotations: remove all existing, add the correct set based on toggle (D-05)
-        uiView.removeAnnotations(uiView.annotations)
+        // Swap overlays when the visited polygon set changed
+        let overlayIDs = visitedPolygons.map { ObjectIdentifier($0) }
+        if overlayIDs != context.coordinator.lastAppliedOverlayIDs {
+            context.coordinator.lastAppliedOverlayIDs = overlayIDs
+            uiView.removeOverlays(uiView.overlays)
+            uiView.addOverlays(visitedPolygons)
+        }
+
+        // Swap annotations when the pin set changed (covers the showAllParks toggle — D-05)
         let pins: [MKPointAnnotation] = showAllParks ? allParkAnnotations : visitedParkAnnotations
-        uiView.addAnnotations(pins)
+        let pinIDs = pins.map { ObjectIdentifier($0) }
+        if pinIDs != context.coordinator.lastAppliedAnnotationIDs {
+            context.coordinator.lastAppliedAnnotationIDs = pinIDs
+            uiView.removeAnnotations(uiView.annotations)
+            uiView.addAnnotations(pins)
+        }
 
-        // Update accent color in coordinator so newly-added pin views use the current theme
-        context.coordinator.accentColor = accentColor
+        // Theme change: update the coordinator's accent color and re-tint existing pin
+        // views in place — re-adding them (the old refresh path) would kill callouts.
+        if context.coordinator.accentColor != accentColor {
+            context.coordinator.accentColor = accentColor
+            context.coordinator.refreshPinTints(on: uiView)
+        }
     }
 
     func makeCoordinator() -> GlobeOverlayCoordinator {
