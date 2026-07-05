@@ -13,6 +13,7 @@
 
 import Foundation
 import Testing
+import MapKit
 @testable import TripTracker
 
 @MainActor
@@ -70,6 +71,24 @@ struct MultiDaySelectionTests {
     @Test func poiMapping_hotel_returnsLodging() {
         let result = placeType(forPOICategoryRaw: "MKPOICategoryHotel")
         #expect(result == .lodging)
+    }
+
+    @Test func poiMapping_landmark_returnsViewpoint() {
+        // WR-15: .viewpoint was previously unreachable — every arm matched
+        // phantom raw strings that exist in no SDK. .landmark is the real
+        // SDK category and must map to .viewpoint.
+        let result = placeType(forPOICategoryRaw: MKPointOfInterestCategory.landmark.rawValue)
+        #expect(result == .viewpoint)
+    }
+
+    @Test func poiMapping_campground_returnsLodging() {
+        let result = placeType(forPOICategoryRaw: MKPointOfInterestCategory.campground.rawValue)
+        #expect(result == .lodging)
+    }
+
+    @Test func poiMapping_beach_returnsPark() {
+        let result = placeType(forPOICategoryRaw: MKPointOfInterestCategory.beach.rawValue)
+        #expect(result == .park)
     }
 
     @Test func poiMapping_unknown_returnsOther() {

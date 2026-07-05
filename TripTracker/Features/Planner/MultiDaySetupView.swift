@@ -39,59 +39,85 @@ func shouldSearch(query: String, resolvedName: String) -> Bool {
     return query != resolvedName
 }
 
+/// Category → PlaceType lookup built from REAL SDK constants (WR-15).
+///
+/// Keys are `MKPointOfInterestCategory.<member>.rawValue` — referencing the SDK
+/// constants means the compiler rejects phantom categories. The previous hand-typed
+/// raw strings included many values that do not exist in any SDK
+/// ("MKPOICategoryTrail", "MKPOICategoryViewpoint", "MKPOICategoryCoffeeShop", ...),
+/// making several inference arms — including the entire .viewpoint case — unreachable.
+private let poiCategoryPlaceTypes: [String: PlaceType] = [
+    // Parks & nature
+    MKPointOfInterestCategory.nationalPark.rawValue: .park,
+    MKPointOfInterestCategory.nationalMonument.rawValue: .park,
+    MKPointOfInterestCategory.park.rawValue: .park,
+    MKPointOfInterestCategory.beach.rawValue: .park,
+    // Hikes
+    MKPointOfInterestCategory.hiking.rawValue: .hike,
+    // Food & drink
+    MKPointOfInterestCategory.restaurant.rawValue: .restaurant,
+    MKPointOfInterestCategory.foodMarket.rawValue: .restaurant,
+    MKPointOfInterestCategory.cafe.rawValue: .restaurant,
+    MKPointOfInterestCategory.bakery.rawValue: .restaurant,
+    MKPointOfInterestCategory.brewery.rawValue: .restaurant,
+    MKPointOfInterestCategory.winery.rawValue: .restaurant,
+    MKPointOfInterestCategory.distillery.rawValue: .restaurant,
+    MKPointOfInterestCategory.nightlife.rawValue: .restaurant,
+    // Lodging
+    MKPointOfInterestCategory.hotel.rawValue: .lodging,
+    MKPointOfInterestCategory.campground.rawValue: .lodging,
+    MKPointOfInterestCategory.rvPark.rawValue: .lodging,
+    // Viewpoints — .landmark is the SDK's scenic-landmark category; it makes
+    // .viewpoint reachable (previously every viewpoint arm was a phantom string).
+    MKPointOfInterestCategory.landmark.rawValue: .viewpoint,
+    // Activities
+    MKPointOfInterestCategory.amusementPark.rawValue: .activity,
+    MKPointOfInterestCategory.theater.rawValue: .activity,
+    MKPointOfInterestCategory.movieTheater.rawValue: .activity,
+    MKPointOfInterestCategory.museum.rawValue: .activity,
+    MKPointOfInterestCategory.stadium.rawValue: .activity,
+    MKPointOfInterestCategory.aquarium.rawValue: .activity,
+    MKPointOfInterestCategory.zoo.rawValue: .activity,
+    MKPointOfInterestCategory.musicVenue.rawValue: .activity,
+    MKPointOfInterestCategory.planetarium.rawValue: .activity,
+    MKPointOfInterestCategory.fairground.rawValue: .activity,
+    MKPointOfInterestCategory.castle.rawValue: .activity,
+    MKPointOfInterestCategory.fortress.rawValue: .activity,
+    MKPointOfInterestCategory.marina.rawValue: .activity,
+    MKPointOfInterestCategory.kayaking.rawValue: .activity,
+    MKPointOfInterestCategory.surfing.rawValue: .activity,
+    MKPointOfInterestCategory.skiing.rawValue: .activity,
+    MKPointOfInterestCategory.fishing.rawValue: .activity,
+    MKPointOfInterestCategory.golf.rawValue: .activity,
+    MKPointOfInterestCategory.rockClimbing.rawValue: .activity
+]
+
 /// Maps a raw MKPointOfInterestCategory description string to a PlaceType.
 ///
 /// MKMapItem is not Sendable and cannot be stored, so the category is captured
 /// as a raw string at search time and mapped here. The mapping covers common
 /// categories; all others default to .other.
 ///
-/// Raw value format used by MapKit: "MKPOICategoryNationalPark" (prefix + PascalCase name).
-/// The lookup sets below are built from known MKPointOfInterestCategory static property names.
-///
 /// - Parameter raw: The raw string representation of the MKPointOfInterestCategory,
 ///   or nil if the map item had no POI category.
 /// - Returns: The most appropriate PlaceType for that category.
 func placeType(forPOICategoryRaw raw: String?) -> PlaceType {
     guard let raw else { return .other }
-    // Exact match lookup against known MapKit raw value strings.
-    // Format verified: MKPointOfInterestCategory.nationalPark.rawValue == "MKPOICategoryNationalPark"
-    switch raw {
-    case "MKPOICategoryNationalPark", "MKPOICategoryNationalMonument",
-         "MKPOICategoryPark", "MKPOICategoryNature",
-         "MKPOICategoryStateOrProvincialPark", "MKPOICategoryForestOrReserve":
-        return .park
-    case "MKPOICategoryHiking", "MKPOICategoryTrail":
-        return .hike
-    case "MKPOICategoryRestaurant", "MKPOICategoryFoodMarket",
-         "MKPOICategoryCafe", "MKPOICategoryCoffeeShop",
-         "MKPOICategoryBakery", "MKPOICategoryBrewery", "MKPOICategoryWinery",
-         "MKPOICategoryBar", "MKPOICategoryNightlife", "MKPOICategoryFoodAndDrink":
-        return .restaurant
-    case "MKPOICategoryHotel", "MKPOICategoryHostel",
-         "MKPOICategoryCampground", "MKPOICategoryRVPark",
-         "MKPOICategoryLodging", "MKPOICategoryBedAndBreakfast":
-        return .lodging
-    case "MKPOICategoryLookout", "MKPOICategoryScenicPoint",
-         "MKPOICategoryViewpoint", "MKPOICategoryObservatory":
-        return .viewpoint
-    case "MKPOICategoryAmusementPark", "MKPOICategoryTheater",
-         "MKPOICategoryMuseum", "MKPOICategoryStadium",
-         "MKPOICategoryAquarium", "MKPOICategoryZoo",
-         "MKPOICategoryEntertainment", "MKPOICategoryArts":
-        return .activity
-    default:
-        // Substring fallback for unknown variants / future SDK additions.
-        if raw.contains("Park") && !raw.contains("Parking") && !raw.contains("RVPark") {
-            return .park
-        }
-        if raw.contains("Restaurant") || raw.contains("Food") || raw.contains("Cafe") {
-            return .restaurant
-        }
-        if raw.contains("Hotel") || raw.contains("Lodging") || raw.contains("Campground") {
-            return .lodging
-        }
-        return .other
+    // Exact lookup against compiler-verified SDK raw values (WR-15).
+    if let mapped = poiCategoryPlaceTypes[raw] {
+        return mapped
     }
+    // Substring fallback for future SDK additions not yet in the table.
+    if raw.contains("Park") && !raw.contains("Parking") && !raw.contains("RVPark") {
+        return .park
+    }
+    if raw.contains("Restaurant") || raw.contains("Food") || raw.contains("Cafe") {
+        return .restaurant
+    }
+    if raw.contains("Hotel") || raw.contains("Lodging") || raw.contains("Campground") {
+        return .lodging
+    }
+    return .other
 }
 
 /// Filters a list of place names case-insensitively by a query string.
