@@ -82,8 +82,13 @@ struct MapKitReverseGeocoder: ReverseGeocoding {
                 let rawAdmin: String? = placemark.administrativeArea  // e.g. "UT" or "Utah"
                 let rawISO: String? = placemark.isoCountryCode         // e.g. "US"
 
+                // WR-01: only map administrativeArea → USPS state code when the
+                // geocoded country is US (or unknown). Foreign subdivisions collide
+                // with USPS codes ("WA" Western Australia, "MA" Maranhão).
+                let isUS = rawISO == nil || rawISO?.uppercased() == "US"
+
                 let resolvedState: String?
-                if let a = rawAdmin, !a.isEmpty {
+                if isUS, let a = rawAdmin, !a.isEmpty {
                     if a.count == 2, RegionCatalog.isValidStateCode(a) {
                         resolvedState = a.uppercased()
                     } else {
@@ -409,14 +414,20 @@ final class RegionResolver {
             return code.uppercased()
         }()
 
+        // WR-01: only treat administrativeArea as a US state when the country hint is
+        // US or unknown. Foreign subdivisions collide with USPS codes ("WA" Western
+        // Australia, "MA" Maranhão, "SC" Santa Catarina) and with full state names
+        // ("Georgia" the country) — without this gate a Perth save fills Washington.
+        let isUSHint = isoHint == nil || isoHint == "US"
+
         // Step 1: Check if administrativeArea is a known 2-letter state code
-        if let admin = administrativeArea, admin.count == 2,
+        if isUSHint, let admin = administrativeArea, admin.count == 2,
            RegionCatalog.isValidStateCode(admin) {
             return (stateCode: admin.uppercased(), countryCode: isoHint ?? "US")
         }
 
         // Step 2: Check if administrativeArea is a full US state name
-        if let admin = administrativeArea,
+        if isUSHint, let admin = administrativeArea,
            let code = RegionCatalog.stateCode(forName: admin) {
             return (stateCode: code, countryCode: isoHint ?? "US")
         }

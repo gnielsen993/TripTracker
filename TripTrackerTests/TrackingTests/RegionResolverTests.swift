@@ -118,6 +118,42 @@ struct RegionResolverTests {
         #expect(hasAtLeastOneCode)
     }
 
+    // MARK: - Test: foreign admin areas colliding with USPS codes are NOT US states (WR-01)
+
+    @Test func foreignAdminAreaCollidingWithUSPSCodeIsNotAState() async {
+        // Perth: administrativeArea "WA" (Western Australia), isoCountryCode "AU".
+        // Without the country gate this persisted stateCode "WA" (Washington)
+        // and countryCode "AU" — filling Washington teal for an Australian save.
+        let mock = MockReverseGeocoder()  // must not be consulted for the state
+        let resolver = RegionResolver(geocoder: mock)
+
+        let result = await resolver.resolve(
+            latitude: -31.9523,
+            longitude: 115.8613,
+            administrativeArea: "WA",
+            isoCountryCode: "AU"
+        )
+
+        #expect(result.stateCode == nil)
+        #expect(result.countryCode == "AU")
+    }
+
+    @Test func foreignFullNameCollidingWithStateNameIsNotAState() async {
+        // Tbilisi: administrativeArea could read "Georgia" with isoCountryCode "GE".
+        let mock = MockReverseGeocoder.stubbedInternational(lat: 41.7151, lon: 44.8271, countryCode: "GE")
+        let resolver = RegionResolver(geocoder: mock)
+
+        let result = await resolver.resolve(
+            latitude: 41.7151,
+            longitude: 44.8271,
+            administrativeArea: "Georgia",
+            isoCountryCode: "GE"
+        )
+
+        #expect(result.stateCode == nil)
+        #expect(result.countryCode == "GE")
+    }
+
     // MARK: - Test: free-text descriptive region does NOT become stateCode
 
     @Test func freeTextRegionDoesNotBecomesStateCode() async {
