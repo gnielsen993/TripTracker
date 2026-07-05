@@ -62,8 +62,13 @@ struct RootView: View {
         }
         // Drain the App Group import queue when the app becomes active (D-02, Research Pattern 2).
         // Two-parameter form required: Pitfall 5 from RESEARCH.md.
+        // CR-03: only drain when no import sheet is showing. An unconditional dequeue
+        // either dismissed an in-progress ImportConfirmView (empty queue → nil) or
+        // silently replaced its URL (non-empty queue) — losing the captured share when
+        // the user backgrounds the app mid-review. Queued items are drained when the
+        // current sheet dismisses (see .sheet onDismiss below).
         .onChange(of: scenePhase) { _, newPhase in
-            if newPhase == .active {
+            if newPhase == .active && pendingImportURL == nil {
                 pendingImportURL = importQueueManager.dequeueFirst()
             }
         }
@@ -94,8 +99,12 @@ struct RootView: View {
                     }
                 }
             } else {
-                // Web URL path (Plan 02 existing behaviour — unchanged).
-                pendingImportURL = importQueueManager.dequeueFirst()
+                // Web URL path (Plan 02 existing behaviour).
+                // CR-03: same guard as the scenePhase drain — never replace a URL the
+                // user is currently reviewing; the FIFO continues on sheet dismissal.
+                if pendingImportURL == nil {
+                    pendingImportURL = importQueueManager.dequeueFirst()
+                }
             }
         }
         // FIFO import sheet — dismissing one presents the next if queued (D-02).
