@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Phase 7 UI-SPEC approved
-last_updated: "2026-07-04T22:49:45.212Z"
+status: ready_to_plan
+stopped_at: Phase 08 complete (4/4) — ready to discuss Phase 9
+last_updated: 2026-07-05T20:47:03.282Z
 last_activity: 2026-07-04 -- Phase 08 execution started
 progress:
   total_phases: 9
   completed_phases: 7
   total_plans: 38
-  completed_plans: 34
+  completed_plans: 38
   percent: 78
 ---
 
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-23)
 
 **Core value:** When you're planning a trip to a specific region, instantly see only your saved places there — not your entire bucket list mixed together.
-**Current focus:** Phase 08 — ux-repair
+**Current focus:** Phase 9 — region experience & premium polish
 
 ## Current Position
 
-Phase: 08 (ux-repair) — EXECUTING
-Plan: 1 of 4
-Status: Executing Phase 08
-Last activity: 2026-07-04 -- Phase 08 execution started
+Phase: 9
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-07-05
 
 Progress: [████████──] 78%
 
@@ -42,7 +42,7 @@ Progress: [████████──] 78%
 
 **Velocity:**
 
-- Total plans completed: 20
+- Total plans completed: 24
 - Average duration: —
 - Total execution time: —
 
@@ -55,6 +55,7 @@ Progress: [████████──] 78%
 | 03 | 7 | - | - |
 | 04 | 3 | - | - |
 | 05 | 5 | - | - |
+| 08 | 4 | - | - |
 
 **Recent Trend:**
 

@@ -1,7 +1,7 @@
 ---
 phase: 08-ux-repair
 verified: 2026-07-05T18:00:00Z
-status: human_needed
+status: passed
 score: 5/5 must-haves verified (code-level)
 overrides_applied: 0
 human_verification:
@@ -38,7 +38,7 @@ human_verification:
 
 **Phase Goal:** Every defect in the 2026-07-03 hands-on audit (`phases/08-ux-repair/08-UX-AUDIT.md`) rated P0/P1 is fixed and re-verified on-device: the core loop (save → see on map → mark visited → passport lights up) works end-to-end for a real captured place, and no first-screen layout bug remains.
 **Verified:** 2026-07-05T18:00:00Z
-**Status:** human_needed
+**Status:** passed (human verification approved by user 2026-07-05)
 **Re-verification:** No — initial verification
 
 ---
