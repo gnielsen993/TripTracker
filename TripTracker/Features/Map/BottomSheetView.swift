@@ -25,6 +25,16 @@ enum SheetState {
     case full
 }
 
+// MARK: - Shared Peek Fraction
+
+/// Fraction of the container height occupied by the sheet in the `.peek` state.
+///
+/// Single source of truth (WR-02): consumed by `BottomSheetView` for its own layout
+/// AND by callers that must position chrome relative to the sheet's resting peek
+/// height (e.g. the QuickActionPill on the Map tab). Peek height is
+/// `containerHeight * bottomSheetPeekFraction` — it is NOT a fixed point value.
+let bottomSheetPeekFraction: CGFloat = 0.25
+
 // MARK: - Peek-Offset Helper
 
 /// Returns the peek-state `targetOffset` for `BottomSheetView`.
@@ -93,7 +103,7 @@ struct BottomSheetView<Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var dragOffset: CGFloat = 0
 
-    private let peekFraction: CGFloat = 0.25
+    private let peekFraction: CGFloat = bottomSheetPeekFraction
     private let fullFraction: CGFloat = 0.80
 
     var body: some View {

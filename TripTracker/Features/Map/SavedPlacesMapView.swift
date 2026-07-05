@@ -222,14 +222,21 @@ struct SavedPlacesMapView: View {
                         .animation(reduceMotion ? .none : .easeInOut(duration: 0.2), value: visibleRegion?.center.latitude)
                 }
             }
-            // Quick-action pill — replaces FAB (D-06), centered above sheet peek
+            // Quick-action pill — replaces FAB (D-06), centered above sheet peek.
+            // WR-02: bottom padding is derived from the SAME geometry the sheet uses
+            // (peek height = containerHeight * bottomSheetPeekFraction), not a fixed
+            // 216pt constant — the old constant overlapped the sheet on Pro Max
+            // heights and floated too high on small devices.
             .overlay(alignment: .bottom) {
-                QuickActionPill(
-                    onSavePlace: { isAddingPlace = true },
-                    onPlanAdventure: onPlanAdventure,
-                    onImport: { isAddingPlace = true }
-                )
-                .padding(.bottom, 216) // 200pt peek height + 16pt gap
+                GeometryReader { geo in
+                    QuickActionPill(
+                        onSavePlace: { isAddingPlace = true },
+                        onPlanAdventure: onPlanAdventure,
+                        onImport: { isAddingPlace = true }
+                    )
+                    .padding(.bottom, geo.size.height * bottomSheetPeekFraction + theme.spacing.l)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                }
             }
             // Add Place sheet (pill Save + Import entry point — D-06)
             .sheet(isPresented: $isAddingPlace) {
@@ -266,7 +273,8 @@ struct SavedPlacesMapView: View {
 /// Floating three-button pill replacing the lone FAB on the map (D-06).
 ///
 /// Contains: Save place · Plan adventure · Import place
-/// Positioned at .bottom with 216pt bottom padding (200pt sheet peek + 16pt gap).
+/// Positioned at .bottom, padded above the sheet peek height derived from the
+/// shared `bottomSheetPeekFraction` (WR-02 — no fixed-point constant).
 /// "Plan adventure" is a no-op this phase; Plan 03 wires `onPlanAdventure` to Planner tab.
 /// "Import place" routes to AddPlaceView (same as Save) until a dedicated import flow exists.
 private struct QuickActionPill: View {
