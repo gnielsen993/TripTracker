@@ -15,7 +15,8 @@ import Foundation
 /// confirm step of the Add Place flow (populated from MKPlacemark fields).
 /// Phase 8-04 extended: added `poiCategoryRaw` for POI→PlaceType inference
 /// at save time (captured at search time because MKMapItem is not Sendable).
-struct PlaceLookupResult: Sendable {
+/// `Hashable` so SwiftUI `ForEach(_, id: \.self)` can iterate result lists (WR-09).
+struct PlaceLookupResult: Sendable, Hashable {
     /// Display name of the matching place.
     let name: String
     /// WGS-84 latitude, if resolved.

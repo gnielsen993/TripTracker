@@ -119,7 +119,9 @@ final class MultiDaySetupViewModel {
     var resolvedLocationName: String = ""
     var numDays: Int = 3
     var selectedMustIncludeIDs: Set<UUID> = []
-    var searchResults: [MKMapItem] = []
+    /// WR-09: Sendable value-type results — MKMapItem is NOT Sendable and must never
+    /// be stored in observable state (same rule AddPlaceViewModel documents).
+    var searchResults: [PlaceLookupResult] = []
     var isSearching: Bool = false
     var isGenerating: Bool = false
     var showGeneratingOverlay: Bool = false
@@ -128,6 +130,52 @@ final class MultiDaySetupViewModel {
     var showDraft: Bool = false
     /// Filter string for the must-include places list.
     var mustIncludeFilter: String = ""
+
+    /// In-flight location search, cancelled before each new request (WR-09).
+    @ObservationIgnored private var searchTask: Task<Void, Never>? = nil
+
+    /// Debounced-by-cancellation location search (WR-09).
+    ///
+    /// Mirrors the AddPlaceViewModel pattern: cancel the prior task, run MKLocalSearch,
+    /// map MKMapItem → PlaceLookupResult immediately on the main actor (MKMapItem is not
+    /// Sendable), and drop the response if the task was superseded — preventing an
+    /// out-of-order completion from overwriting newer results or `isSearching` state.
+    func scheduleSearch(query: String) {
+        searchTask?.cancel()
+        guard query.count >= 2 else {
+            searchResults = []
+            isSearching = false
+            return
+        }
+        isSearching = true
+        searchTask = Task { [weak self] in
+            let request = MKLocalSearch.Request()
+            request.naturalLanguageQuery = query
+            let mapped: [PlaceLookupResult]
+            do {
+                let response = try await MKLocalSearch(request: request).start()
+                mapped = response.mapItems.prefix(5).map { item in
+                    PlaceLookupResult(
+                        name: item.name ?? item.placemark.name ?? "Unknown",
+                        latitude: item.placemark.coordinate.latitude,
+                        longitude: item.placemark.coordinate.longitude,
+                        locality: item.placemark.locality,
+                        region: item.placemark.administrativeArea,
+                        country: item.placemark.country,
+                        isoCountryCode: item.placemark.isoCountryCode,
+                        poiCategoryRaw: item.pointOfInterestCategory?.rawValue
+                    )
+                }
+            } catch {
+                // Network errors, cancellation, simulator limitations — empty results.
+                mapped = []
+            }
+            // WR-09: a superseded (cancelled) task must not publish stale results.
+            guard let self, !Task.isCancelled else { return }
+            self.searchResults = mapped
+            self.isSearching = false
+        }
+    }
 }
 
 struct MultiDaySetupView: View {
@@ -155,7 +203,9 @@ struct MultiDaySetupView: View {
                             guard shouldSearch(query: newValue, resolvedName: viewModel.resolvedLocationName) else {
                                 return
                             }
-                            searchLocation(query: newValue)
+                            // WR-09: cancellation-aware search on the view model — no
+                            // bare Task spawning per keystroke.
+                            viewModel.scheduleSearch(query: newValue)
                         }
 
                     if !viewModel.searchResults.isEmpty && !viewModel.locationQuery.isEmpty {
@@ -164,11 +214,14 @@ struct MultiDaySetupView: View {
                                 selectLocation(item)
                             } label: {
                                 VStack(alignment: .leading, spacing: theme.spacing.xs) {
-                                    Text(item.name ?? "Unknown")
+                                    Text(item.name)
                                         .font(theme.typography.body)
                                         .foregroundStyle(theme.colors.textPrimary)
-                                    if let address = item.placemark.title {
-                                        Text(address)
+                                    let subtitle = [item.locality, item.region, item.country]
+                                        .compactMap { $0 }
+                                        .joined(separator: ", ")
+                                    if !subtitle.isEmpty {
+                                        Text(subtitle)
                                             .font(theme.typography.caption)
                                             .foregroundStyle(theme.colors.textSecondary)
                                     }
@@ -366,27 +419,13 @@ struct MultiDaySetupView: View {
         viewModel.resolvedOrigin != nil && !allPlaces.isEmpty
     }
 
-    // MARK: - Location Search
+    // MARK: - Location Selection
 
-    private func searchLocation(query: String) {
-        guard query.count >= 2 else {
-            viewModel.searchResults = []
-            return
-        }
-        viewModel.isSearching = true
-        let request = MKLocalSearch.Request()
-        request.naturalLanguageQuery = query
-        let search = MKLocalSearch(request: request)
-        Task {
-            let results = try? await search.start()
-            viewModel.searchResults = results?.mapItems.prefix(5).map { $0 } ?? []
-            viewModel.isSearching = false
-        }
-    }
-
-    private func selectLocation(_ item: MKMapItem) {
-        viewModel.resolvedOrigin = item.placemark.coordinate
-        viewModel.resolvedLocationName = item.name ?? item.placemark.title ?? "Selected Location"
+    /// WR-09: selection consumes a Sendable `PlaceLookupResult` — never an MKMapItem.
+    private func selectLocation(_ result: PlaceLookupResult) {
+        guard let lat = result.latitude, let lon = result.longitude else { return }
+        viewModel.resolvedOrigin = CLLocationCoordinate2D(latitude: lat, longitude: lon)
+        viewModel.resolvedLocationName = result.name
         viewModel.locationQuery = viewModel.resolvedLocationName
         viewModel.searchResults = []
     }
