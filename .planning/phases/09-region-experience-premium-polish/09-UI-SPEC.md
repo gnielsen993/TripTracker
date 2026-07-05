@@ -42,6 +42,7 @@ The live token set from `ThemeSpacing.standard` (verified in `Theme.swift:96`):
 | `theme.spacing.xxl` | 32pt | Major section breaks, top-of-overlay padding |
 
 **Exceptions:**
+- `theme.spacing.m = 12pt` — approved project deviation from the standard 8-point spacing set. Rationale: 12pt = 3×4, grid-aligned; established in `ThemeSpacing.standard` at project inception as a standard iOS intermediate step.
 - Touch targets for interactive chip and filter-pill dismiss buttons: minimum 44×44pt hit area regardless of visual size (apply `.contentShape(Rectangle())` with explicit frame or padding).
 - Chip rail horizontal padding from screen edge: `theme.spacing.l` (16pt) — matches `RegionHeaderOverlay` existing edge inset.
 - Cluster bubble minimum diameter: 36pt (content is a number + ring; below 36pt the count becomes unreadable). Not a theme token — use a private constant `private let clusterBubbleMinSize: CGFloat = 36`.
@@ -52,16 +53,17 @@ The live token set from `ThemeSpacing.standard` (verified in `Theme.swift:96`):
 
 All roles map to `ThemeTypography.standard` tokens from `Theme.swift:78–86`. Pixel sizes are Dynamic Type equivalents at default text size; they scale with the user's system font size setting.
 
+**Phase 9 scope:** Only the five roles below are in active use this phase. The full `ThemeTypography.standard` scale (including `largeTitle`) exists in `Theme.swift` but is not used by any Phase 9 component.
+
 | Role | Token | Approx Size | Weight | Line Height | Usage in Phase 9 |
 |------|-------|------------|--------|-------------|-------------------|
-| Large Title | `theme.typography.largeTitle` | ~34pt | Bold | 1.2 | Not used this phase |
 | Title | `theme.typography.title` | ~22pt | Semibold | 1.2 | Region section headers (e.g. "Southern Utah (34)"), celebration overlay headline, cluster tooltip (if any) |
 | Headline | `theme.typography.headline` | ~17pt | Semibold | 1.2 | Places list navigation title, filter pill region label (if prominent treatment) |
 | Body | `theme.typography.body` | ~17pt | Regular | 1.5 | Place row primary text, celebration message body, import tip card body copy |
 | Callout | `theme.typography.callout` | ~16pt | Regular | 1.5 | Search field prompt text, secondary place row metadata |
 | Caption | `theme.typography.caption` | ~12pt | Regular | 1.4 | Filter pill label + xmark, chip rail labels, cluster count inside bubble, region count header suffix "(34)", import tip card supporting copy |
 
-**Weight discipline:** Only two weights are in use — Regular (400) for body/callout/caption roles, and Semibold/Bold for title/headline/largeTitle roles. Do not introduce Medium or Light weights.
+**Weight discipline:** Only two weights are in use — Regular (400) for body/callout/caption roles, and Semibold/Bold for title/headline roles. Do not introduce Medium or Light weights.
 
 **Token gaps to resolve (open question from RESEARCH.md):**
 
@@ -109,6 +111,22 @@ Use `theme.colors.textPrimary.opacity(0.35)` — NOT `Color.black.opacity(0.35)`
 
 **Shadow convention:**
 Drop-shadow on floating elements (chip rail, filter pill, celebration card): `Color.black.opacity(0.15)` with radius 8, y-offset 2. This follows the existing `SavedPlacesMapView.swift:339` shadow pattern, which RESEARCH.md documents as acceptable for shadows (not a semantic UI color). Consistent across all floating overlays this phase.
+
+---
+
+## Visual Hierarchy — Primary Map Screen
+
+When the map loads, the primary visual anchor is the **saved-place pin content on the map canvas** (`Marker` and `Annotation` views). The map fills the full screen and its pins are the reason the user is here.
+
+Layering order (bottom to top):
+
+1. **Map canvas + pins** — primary focal point; the user's saved places rendered as `Marker`/`Annotation` at full bleed. Cluster bubbles appear here at low zoom.
+2. **`RegionChipRail`** — secondary affordance; floats over the map at the top, below `RegionHeaderOverlay`. Its translucent pill background lets the map breathe beneath it. The chip rail is a navigation aid, not a content destination.
+3. **`RegionHeaderOverlay` region label** — tertiary; appears above the chip rail to confirm the active region. Lowest visual weight of the three layers; uses `textSecondary` color to stay subordinate to pin content.
+
+When a `CelebrationOverlay` fires, it occupies a fourth, topmost layer with a scrim that temporarily dims all three layers below. The overlay is transient (2.5 s auto-dismiss) and must not feel like a permanent screen change.
+
+**Z-order implementation:** Use SwiftUI `.overlay` stacking on the `Map` view. Chip rail and region header are `.overlay(alignment: .top)`; celebration overlay is `.overlay` at the root view level (above navigation chrome).
 
 ---
 
@@ -315,3 +333,4 @@ Expected: zero output (or only lines with approved comments).
 
 *Phase: 9-region-experience-premium-polish*
 *UI-SPEC created: 2026-07-05*
+*UI-SPEC revised: 2026-07-05 — checker revision pass*
