@@ -4,8 +4,8 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: Phase 7 UI-SPEC approved
-last_updated: "2026-07-04T22:48:26.378Z"
-last_activity: 2026-07-04 -- Phase 08 planning complete
+last_updated: "2026-07-04T22:49:45.212Z"
+last_activity: 2026-07-04 -- Phase 08 execution started
 progress:
   total_phases: 9
   completed_phases: 7
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-05-23)
 
 **Core value:** When you're planning a trip to a specific region, instantly see only your saved places there — not your entire bucket list mixed together.
-**Current focus:** Phase 08 — ux-repair (audit complete, not yet planned)
+**Current focus:** Phase 08 — ux-repair
 
 ## Current Position
 
-Phase: 08 (ux-repair) — NEEDS PLANNING
-Plan: 0 of ?
-Status: Ready to execute
-Last activity: 2026-07-04 -- Phase 08 planning complete
+Phase: 08 (ux-repair) — EXECUTING
+Plan: 1 of 4
+Status: Executing Phase 08
+Last activity: 2026-07-04 -- Phase 08 execution started
 
 Progress: [████████──] 78%
 

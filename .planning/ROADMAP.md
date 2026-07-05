@@ -269,13 +269,13 @@ Plans:
   4. Tapping a selected pin's peek card pushes PlaceDetailView; rows in the map sheet list navigate to detail.
   5. Sync banner no longer overlays navigation chrome on any tab (safeAreaInset or in-flow), is themed for dark mode, and is dismissible; trip-type chooser presents as a bottom action sheet; Multi-Day region selection works and suggestions do not reappear after selecting (guard the `locationQuery` onChange loop); manual Dark mode renders dark map tiles.
 **UI hint:** yes
-**Plans:** 4 plans
+**Plans:** 2/4 plans executed
 
 Plans:
 
 **Wave 1** *(parallel — no file overlap)*
-- [ ] 08-01-PLAN.md — Map first-screen: compact QuickActionPill + peek-card/list-row navigation (AUDIT-01, AUDIT-04)
-- [ ] 08-02-PLAN.md — Region pipeline: canonical stateCode/countryCode + reverse-geocode fallback + Passport stats/fill (AUDIT-02)
+- [x] 08-01-PLAN.md — Map first-screen: compact QuickActionPill + peek-card/list-row navigation (AUDIT-01, AUDIT-04)
+- [x] 08-02-PLAN.md — Region pipeline: canonical stateCode/countryCode + reverse-geocode fallback + Passport stats/fill (AUDIT-02)
 
 **Wave 2** *(08-03 after 08-02; 08-04 after 08-01+08-02 — shared files)*
 - [ ] 08-03-PLAN.md — Passport bottom sheet: grabbable header drag, dragOffset-aware snap, unclipped peek, globe re-frame (AUDIT-03)
@@ -309,5 +309,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 5. Trip Planning | 5/5 | Complete   | 2026-06-19 |
 | 6. Pre-Launch Polish | 4/4 | Complete   | 2026-06-20 |
 | 7. Navigation & IA Overhaul | 4/4 | Complete   | 2026-07-02 |
-| 8. UX Repair | 0/? | Not started | — |
+| 8. UX Repair | 2/4 | In Progress|  |
 | 9. Region Experience & Premium Polish | 0/? | Not started | — |
