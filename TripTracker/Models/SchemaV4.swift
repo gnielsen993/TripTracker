@@ -52,6 +52,12 @@ extension SchemaV4 {
         var locality: String?
         var region: String?
         var country: String?
+        /// USPS 2-letter state code (e.g. "UT"). Additive optional field — plan 08-02.
+        /// SchemaV4 is plan-less; NO migrationPlan: — property-level default (FitnessTracker playbook).
+        var stateCode: String?
+        /// ISO 3166-1 alpha-2 country code (e.g. "US"). Additive optional field — plan 08-02.
+        /// SchemaV4 is plan-less; NO migrationPlan: — property-level default (FitnessTracker playbook).
+        var countryCode: String?
         var sourceURL: URL?
         var sourceKindRaw: String = "manual"
         var notes: String = ""
@@ -71,6 +77,8 @@ extension SchemaV4 {
             locality: String? = nil,
             region: String? = nil,
             country: String? = nil,
+            stateCode: String? = nil,
+            countryCode: String? = nil,
             sourceURL: URL? = nil,
             sourceKind: PlaceSourceKind = .manual,
             notes: String = "",
@@ -89,6 +97,8 @@ extension SchemaV4 {
             self.locality = locality
             self.region = region
             self.country = country
+            self.stateCode = stateCode
+            self.countryCode = countryCode
             self.sourceURL = sourceURL
             self.sourceKindRaw = sourceKind.rawValue
             self.notes = notes

@@ -50,16 +50,31 @@ final class AddPlaceViewModel {
 
     private var context: ModelContext?
 
+    /// RegionResolver injected for save-time canonical state/country resolution.
+    /// Default production resolver uses MapKitReverseGeocoder; tests inject a mock.
+    /// Optional so the nonisolated no-arg init (DuplicateDetectionTests) doesn't need
+    /// to call a @MainActor initializer — resolver is created lazily on first save() call.
+    var regionResolver: RegionResolver?
+
     // MARK: - Initializers
 
     /// No-arg init for pure-logic unit tests (DuplicateDetectionTests).
     /// `save()` is a no-op when context is nil.
     /// `nonisolated` so tests can construct without a MainActor hop.
-    nonisolated init() {}
+    nonisolated init() {
+        // regionResolver stays nil; will be created lazily on first save() (main actor context).
+    }
 
     /// Production init. Provide the SwiftData `ModelContext` from the view.
     init(context: ModelContext) {
         self.context = context
+        self.regionResolver = RegionResolver()
+    }
+
+    /// Testable init with an injected RegionResolver (allows MockReverseGeocoder injection).
+    init(context: ModelContext? = nil, regionResolver: RegionResolver) {
+        self.context = context
+        self.regionResolver = regionResolver
     }
 
     // MARK: - Duplicate Detection
@@ -156,6 +171,10 @@ final class AddPlaceViewModel {
     ///   - longitude: WGS-84 longitude.
     ///   - sourceURL: Optional source URL (from URL import flow). Defaults to nil.
     ///   - sourceKind: Provenance of the place record. Defaults to `.manual`.
+    ///   - administrativeArea: Raw administrativeArea hint from the placemark (e.g. "UT", "Utah", or nil).
+    ///     Passed to RegionResolver to derive canonical stateCode without a reverse-geocode
+    ///     round-trip when the placemark already has the value.
+    ///   - isoCountryCode: Raw ISO country code hint from the placemark (e.g. "US" or nil).
     /// - Returns: `true` if the place was successfully inserted; `false` if validation
     ///   failed or the context is unavailable. Callers must check the return value before
     ///   dismissing the sheet — a `false` return means nothing was persisted (WR-07).
@@ -166,7 +185,9 @@ final class AddPlaceViewModel {
         latitude: Double,
         longitude: Double,
         sourceURL: URL? = nil,
-        sourceKind: PlaceSourceKind = .manual
+        sourceKind: PlaceSourceKind = .manual,
+        administrativeArea: String? = nil,
+        isoCountryCode: String? = nil
     ) async -> Bool {
         guard let context else { return false }
         // T-02-02-01: Reject empty or oversized names (ASVS L1 V5 input validation).
@@ -178,11 +199,28 @@ final class AddPlaceViewModel {
         isSaving = true
         defer { isSaving = false }
 
+        // 08-02: Resolve canonical state/country identity at save time.
+        // T-08-02-03: Absorbs failures — if resolver returns nil codes the place still saves.
+        // Lazily create resolver if not injected (nonisolated test init path).
+        let resolver = regionResolver ?? {
+            let r = RegionResolver()
+            regionResolver = r
+            return r
+        }()
+        let canonical = await resolver.resolve(
+            latitude: latitude,
+            longitude: longitude,
+            administrativeArea: administrativeArea,
+            isoCountryCode: isoCountryCode
+        )
+
         let place = SavedPlace(
             name: trimmedName,
             type: type,
             latitude: latitude,
             longitude: longitude,
+            stateCode: canonical.stateCode,
+            countryCode: canonical.countryCode,
             sourceURL: sourceURL,
             sourceKind: sourceKind
         )
