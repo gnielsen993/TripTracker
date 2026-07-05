@@ -137,18 +137,24 @@ final class AddPlaceViewModel {
             let response = try await MKLocalSearch(request: request).start()
             // Map MKMapItem → PlaceLookupResult immediately in @MainActor scope.
             // MKMapItem is NOT Sendable — never store or return it.
+            // 08-04: Capture pointOfInterestCategory raw description here (on @MainActor)
+            // so it can be used for PlaceType inference at confirm time without re-fetching.
             searchResults = response.mapItems.compactMap { item in
                 guard let lat = item.placemark.coordinate.latitude as Double?,
                       let lon = item.placemark.coordinate.longitude as Double? else {
                     return nil
                 }
+                // Capture POI category as a raw string before the MKMapItem is released.
+                // MKPointOfInterestCategory.rawValue is a stable string (e.g. "MKPOICategoryNationalPark").
+                let poiRaw: String? = item.pointOfInterestCategory?.rawValue
                 return PlaceLookupResult(
                     name: item.name ?? item.placemark.name ?? "",
                     latitude: lat,
                     longitude: lon,
                     locality: item.placemark.locality,
                     region: item.placemark.administrativeArea,
-                    country: item.placemark.country
+                    country: item.placemark.country,
+                    poiCategoryRaw: poiRaw
                 )
             }
         } catch {

@@ -115,6 +115,10 @@ struct SavedPlacesMapView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var modelContext
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// colorScheme reflects the preferredColorScheme set at the WindowGroup level, so a manual
+    /// Dark/Dusk override from ThemeManager propagates here. Used to drive the Map's color scheme
+    /// so the standard map style renders dark tiles when the app is in dark mode (08-04, item 8).
+    @Environment(\.colorScheme) private var colorScheme
     @Query private var allPlaces: [SavedPlace]
 
     var onPlanAdventure: () -> Void = {}
@@ -150,6 +154,11 @@ struct SavedPlacesMapView: View {
                         .tint(tint)
                     }
                 }
+                // 08-04: Drive Map tiles from the resolved colorScheme so that a manual
+                // Dark/Dusk override (ThemeManager → preferredColorScheme on WindowGroup)
+                // causes the standard map style to render dark tiles, not light.
+                // colorScheme is already the post-override value supplied by SwiftUI.
+                .preferredColorScheme(colorScheme)
                 .ignoresSafeArea(.all)
                 .onMapCameraChange(frequency: .onEnd) { context in
                     visibleRegion = context.region

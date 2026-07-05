@@ -21,6 +21,96 @@ import MapKit
 import SwiftData
 import CoreLocation
 
+// MARK: - Pure Helper Functions (file-level, testable via @testable import)
+
+/// Returns true when the user is actively typing (query differs from the just-resolved
+/// location name), meaning search should fire. Returns false after selectLocation
+/// writes back `locationQuery = resolvedLocationName`, preventing the re-search loop.
+///
+/// - Parameters:
+///   - query: Current value of the location text field.
+///   - resolvedName: The name that was last selected and written back to the field.
+/// - Returns: true if MKLocalSearch should be triggered; false to suppress the re-search.
+func shouldSearch(query: String, resolvedName: String) -> Bool {
+    // An empty query never needs a search.
+    guard !query.isEmpty else { return false }
+    // If the query exactly equals the resolved name, this onChange fired because
+    // selectLocation just wrote the name back — suppress the re-search.
+    return query != resolvedName
+}
+
+/// Maps a raw MKPointOfInterestCategory description string to a PlaceType.
+///
+/// MKMapItem is not Sendable and cannot be stored, so the category is captured
+/// as a raw string at search time and mapped here. The mapping covers common
+/// categories; all others default to .other.
+///
+/// Raw value format used by MapKit: "MKPOICategoryNationalPark" (prefix + PascalCase name).
+/// The lookup sets below are built from known MKPointOfInterestCategory static property names.
+///
+/// - Parameter raw: The raw string representation of the MKPointOfInterestCategory,
+///   or nil if the map item had no POI category.
+/// - Returns: The most appropriate PlaceType for that category.
+func placeType(forPOICategoryRaw raw: String?) -> PlaceType {
+    guard let raw else { return .other }
+    // Exact match lookup against known MapKit raw value strings.
+    // Format verified: MKPointOfInterestCategory.nationalPark.rawValue == "MKPOICategoryNationalPark"
+    switch raw {
+    case "MKPOICategoryNationalPark", "MKPOICategoryNationalMonument",
+         "MKPOICategoryPark", "MKPOICategoryNature",
+         "MKPOICategoryStateOrProvincialPark", "MKPOICategoryForestOrReserve":
+        return .park
+    case "MKPOICategoryHiking", "MKPOICategoryTrail":
+        return .hike
+    case "MKPOICategoryRestaurant", "MKPOICategoryFoodMarket",
+         "MKPOICategoryCafe", "MKPOICategoryCoffeeShop",
+         "MKPOICategoryBakery", "MKPOICategoryBrewery", "MKPOICategoryWinery",
+         "MKPOICategoryBar", "MKPOICategoryNightlife", "MKPOICategoryFoodAndDrink":
+        return .restaurant
+    case "MKPOICategoryHotel", "MKPOICategoryHostel",
+         "MKPOICategoryCampground", "MKPOICategoryRVPark",
+         "MKPOICategoryLodging", "MKPOICategoryBedAndBreakfast":
+        return .lodging
+    case "MKPOICategoryLookout", "MKPOICategoryScenicPoint",
+         "MKPOICategoryViewpoint", "MKPOICategoryObservatory":
+        return .viewpoint
+    case "MKPOICategoryAmusementPark", "MKPOICategoryTheater",
+         "MKPOICategoryMuseum", "MKPOICategoryStadium",
+         "MKPOICategoryAquarium", "MKPOICategoryZoo",
+         "MKPOICategoryEntertainment", "MKPOICategoryArts":
+        return .activity
+    default:
+        // Substring fallback for unknown variants / future SDK additions.
+        if raw.contains("Park") && !raw.contains("Parking") && !raw.contains("RVPark") {
+            return .park
+        }
+        if raw.contains("Restaurant") || raw.contains("Food") || raw.contains("Cafe") {
+            return .restaurant
+        }
+        if raw.contains("Hotel") || raw.contains("Lodging") || raw.contains("Campground") {
+            return .lodging
+        }
+        return .other
+    }
+}
+
+/// Filters a list of place names case-insensitively by a query string.
+/// An empty query returns all names unchanged.
+///
+/// File-level free function so MultiDaySelectionTests can import and call it directly.
+///
+/// - Parameters:
+///   - names: Array of place names to filter.
+///   - query: The filter string (case-insensitive substring match).
+/// - Returns: Names whose lowercased form contains the lowercased query.
+func filterMustInclude(names: [String], query: String) -> [String] {
+    guard !query.isEmpty else { return names }
+    let lowerQuery = query.lowercased()
+    return names.filter { $0.lowercased().contains(lowerQuery) }
+}
+
+// MARK: - ViewModel
+
 @MainActor
 @Observable
 final class MultiDaySetupViewModel {
@@ -36,6 +126,8 @@ final class MultiDaySetupViewModel {
     var errorMessage: String? = nil
     var draft: DraftItinerary? = nil
     var showDraft: Bool = false
+    /// Filter string for the must-include places list.
+    var mustIncludeFilter: String = ""
 }
 
 struct MultiDaySetupView: View {
@@ -57,6 +149,12 @@ struct MultiDaySetupView: View {
                     TextField("Search for a region or location", text: $viewModel.locationQuery)
                         .autocorrectionDisabled()
                         .onChange(of: viewModel.locationQuery) { _, newValue in
+                            // Guard: skip search when the onChange fired because
+                            // selectLocation just wrote resolvedLocationName back to
+                            // locationQuery (prevents suggestion list re-opening after selection).
+                            guard shouldSearch(query: newValue, resolvedName: viewModel.resolvedLocationName) else {
+                                return
+                            }
                             searchLocation(query: newValue)
                         }
 
@@ -120,12 +218,33 @@ struct MultiDaySetupView: View {
 
                 // MARK: Must-Include Places
                 Section {
+                    // Filter field — narrows the list by name (case-insensitive).
+                    // filterMustInclude is a pure free function (testable).
+                    if !allPlaces.isEmpty {
+                        TextField("Filter places", text: $viewModel.mustIncludeFilter)
+                            .autocorrectionDisabled()
+                            .font(theme.typography.body)
+                            .foregroundStyle(theme.colors.textPrimary)
+                    }
+
+                    let displayPlaces: [SavedPlace] = {
+                        // Apply filter, then sort alphabetically by name.
+                        let filtered = allPlaces.filter { place in
+                            filterMustInclude(names: [place.name], query: viewModel.mustIncludeFilter).isEmpty == false
+                        }
+                        return filtered.sorted { $0.name.localizedCompare($1.name) == .orderedAscending }
+                    }()
+
                     if allPlaces.isEmpty {
                         Text("No saved places yet")
                             .font(theme.typography.body)
                             .foregroundStyle(theme.colors.textTertiary)
+                    } else if displayPlaces.isEmpty {
+                        Text("No places match \"\(viewModel.mustIncludeFilter)\"")
+                            .font(theme.typography.body)
+                            .foregroundStyle(theme.colors.textTertiary)
                     } else {
-                        ForEach(allPlaces) { place in
+                        ForEach(displayPlaces) { place in
                             let isSelected = viewModel.selectedMustIncludeIDs.contains(place.id)
                             Button {
                                 if isSelected {

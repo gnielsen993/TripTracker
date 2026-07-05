@@ -16,6 +16,7 @@ import AuthenticationServices
 struct SyncStatusBanner: View {
     @Environment(SyncStatusManager.self) private var syncStatusManager
     @Environment(\.theme) private var theme
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         Group {
@@ -55,8 +56,9 @@ struct SyncStatusBanner: View {
             }
             .frame(width: 130, height: 36)
             .cornerRadius(theme.radii.sm)
+            dismissButton
         }
-        .bannerStyle(theme: theme)
+        .bannerStyle(theme: theme, colorScheme: colorScheme)
     }
 
     private var iCloudUnavailableRow: some View {
@@ -67,8 +69,9 @@ struct SyncStatusBanner: View {
                 .font(.subheadline)
                 .foregroundStyle(theme.colors.textPrimary)
             Spacer(minLength: 0)
+            dismissButton
         }
-        .bannerStyle(theme: theme)
+        .bannerStyle(theme: theme, colorScheme: colorScheme)
     }
 
     private var syncedRow: some View {
@@ -80,20 +83,55 @@ struct SyncStatusBanner: View {
                 .foregroundStyle(theme.colors.textPrimary)
             Spacer(minLength: 0)
         }
-        .bannerStyle(theme: theme)
+        .bannerStyle(theme: theme, colorScheme: colorScheme)
+    }
+
+    // MARK: - Dismiss Control
+
+    /// "x" dismiss button. Tapping suppresses the banner for the session.
+    /// `.synced` auto-dismisses via SyncStatusManager; this control is visible
+    /// only on persistent states (.notSignedIn, .iCloudUnavailable).
+    private var dismissButton: some View {
+        Button {
+            syncStatusManager.dismissBannerForSession()
+        } label: {
+            Image(systemName: "xmark")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(theme.colors.textTertiary)
+                .frame(width: 28, height: 28)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Dismiss sync notification")
     }
 }
 
 // MARK: - View Modifier
 
 private extension View {
-    func bannerStyle(theme: Theme) -> some View {
+    /// Banner background uses `surfaceElevated` which resolves correctly in both
+    /// light and dark schemes (no hard-coded white). The `.ultraThinMaterial`
+    /// overlay gives a frosted-glass feel while respecting the active color scheme.
+    func bannerStyle(theme: Theme, colorScheme: ColorScheme) -> some View {
         self
             .padding(.horizontal, theme.spacing.l)
             .padding(.vertical, theme.spacing.s)
-            .background(theme.colors.surface.opacity(0.95))
+            .background(
+                // surfaceElevated token resolves dark in dark mode (not hard-coded white).
+                theme.colors.surfaceElevated
+                    .overlay(
+                        colorScheme == .dark
+                            ? Color.black.opacity(0.15)
+                            : Color.clear
+                    )
+            )
             .cornerRadius(theme.radii.md)
-            .shadow(color: .black.opacity(0.12), radius: 4, x: 0, y: 2)
+            .shadow(
+                color: colorScheme == .dark
+                    ? Color.black.opacity(0.4)
+                    : Color.black.opacity(0.12),
+                radius: 4, x: 0, y: 2
+            )
             .padding(.horizontal, theme.spacing.l)
             .padding(.top, 8)
     }

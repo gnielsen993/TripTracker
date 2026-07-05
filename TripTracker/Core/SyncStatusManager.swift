@@ -51,6 +51,20 @@ final class SyncStatusManager {
         }
     }
 
+    // MARK: - Dismiss / Cooldown
+
+    /// Set to true by the user tapping "x" dismiss on .notSignedIn / .iCloudUnavailable.
+    /// Suppresses re-showing the banner for the session (cleared on next app launch via
+    /// the in-memory property). `.synced` is auto-dismissed separately by checkAccountStatus.
+    private(set) var isDismissedForSession: Bool = false
+
+    /// Dismiss the banner for the current session. The status value is preserved so
+    /// SyncStatusManager retains the true account state for other consumers; only the
+    /// banner presentation is suppressed.
+    func dismissBannerForSession() {
+        isDismissedForSession = true
+    }
+
     // MARK: - Lifecycle
 
     /// Handle for the background notification-observation task.

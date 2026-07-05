@@ -53,6 +53,12 @@ struct SettingsView: View {
     @State private var isShowingRestoreSheet: Bool = false
     @State private var restoreErrorMessage: String? = nil
 
+    #if DEBUG
+    // Seed feedback state (08-04) — compiled out of Release with the DEBUG section.
+    @State private var isSeedRunning: Bool = false
+    @State private var seedResultMessage: String? = nil
+    #endif
+
     var body: some View {
         NavigationStack {
             List {
@@ -251,15 +257,41 @@ struct SettingsView: View {
                 // DEBUG-only performance profiling aid (D-12). Compiled out of Release.
                 Section("Developer") {
                     Button {
+                        guard !isSeedRunning else { return }
+                        isSeedRunning = true
+                        seedResultMessage = nil
                         Task {
                             let seeder = SeedGenerator(modelContainer: modelContext.container)
                             try? await seeder.seed500Places()
+                            // Fetch current count so the message reflects total (not just 500 inserted).
+                            let descriptor = FetchDescriptor<SavedPlace>()
+                            let count = (try? modelContext.fetchCount(descriptor)) ?? 500
+                            seedResultMessage = "Seeded 500 places (\(count) total)"
+                            isSeedRunning = false
                         }
                     } label: {
-                        Label("Seed 500 Test Places", systemImage: "hammer")
-                            .font(theme.typography.body)
-                            .foregroundStyle(theme.colors.accent)
+                        HStack(spacing: theme.spacing.m) {
+                            if isSeedRunning {
+                                ProgressView()
+                                    .progressViewStyle(.circular)
+                                    .tint(theme.colors.accent)
+                            } else {
+                                Image(systemName: "hammer")
+                                    .foregroundStyle(theme.colors.accent)
+                            }
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(isSeedRunning ? "Seeding…" : "Seed 500 Test Places")
+                                    .font(theme.typography.body)
+                                    .foregroundStyle(theme.colors.accent)
+                                if let msg = seedResultMessage {
+                                    Text(msg)
+                                        .font(theme.typography.caption)
+                                        .foregroundStyle(theme.colors.textSecondary)
+                                }
+                            }
+                        }
                     }
+                    .disabled(isSeedRunning)
                     .listRowBackground(theme.colors.surface)
                     .listRowInsets(EdgeInsets(
                         top: theme.spacing.l,

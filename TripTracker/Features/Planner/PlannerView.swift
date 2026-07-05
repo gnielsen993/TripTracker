@@ -39,23 +39,26 @@ struct PlannerView: View {
                     .accessibilityLabel("Plan a new trip")
                 }
             }
-            .confirmationDialog("Plan a Trip", isPresented: $showTripTypeDialog) {
-                Button("Day Trip") {
-                    showDayTripSetup = true
-                }
-                Button("Multi-Day") {
-                    showMultiDaySetup = true
-                }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("What kind of trip do you want to plan?")
-            }
             .sheet(isPresented: $showDayTripSetup) {
                 DayTripSetupView()
             }
             .sheet(isPresented: $showMultiDaySetup) {
                 MultiDaySetupView()
             }
+        }
+        // confirmationDialog attached at NavigationStack level (outside) so it presents
+        // as a standard bottom action sheet on iPhone regardless of which child triggered it.
+        // Attaching inside to a toolbar item can cause popover anchoring on some iOS versions.
+        .confirmationDialog("Plan a Trip", isPresented: $showTripTypeDialog, titleVisibility: .visible) {
+            Button("Day Trip") {
+                showDayTripSetup = true
+            }
+            Button("Multi-Day") {
+                showMultiDaySetup = true
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("What kind of trip do you want to plan?")
         }
     }
 

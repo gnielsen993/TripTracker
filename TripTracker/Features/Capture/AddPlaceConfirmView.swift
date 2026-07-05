@@ -12,6 +12,7 @@
 import SwiftUI
 import SwiftData
 import CoreLocation
+import MapKit
 
 struct AddPlaceConfirmView: View {
     let result: PlaceLookupResult
@@ -22,7 +23,10 @@ struct AddPlaceConfirmView: View {
     @Environment(\.theme) private var theme
     @Query private var allPlaces: [SavedPlace]
     @State private var placeName: String
-    @State private var selectedType: PlaceType = .other
+    /// selectedType defaults to the POI-inferred type (placeType(forPOICategoryRaw:))
+    /// so Zion pre-selects .park, a restaurant pre-selects .restaurant, etc.
+    /// The user can still override by tapping a chip.
+    @State private var selectedType: PlaceType
     @State private var showDuplicateWarning: Bool = false
     @State private var nearbyDuplicate: SavedPlace? = nil
 
@@ -39,6 +43,10 @@ struct AddPlaceConfirmView: View {
         self.onBack = onBack
         self.onViewExisting = onViewExisting
         _placeName = State(initialValue: result.name)
+        // 08-04: Infer default type from POI category captured at search time.
+        // placeType(forPOICategoryRaw:) is a pure mapping in MultiDaySetupView.swift.
+        let inferredType = placeType(forPOICategoryRaw: result.poiCategoryRaw)
+        _selectedType = State(initialValue: inferredType)
     }
 
     var body: some View {

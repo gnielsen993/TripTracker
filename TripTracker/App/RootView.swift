@@ -53,8 +53,10 @@ struct RootView: View {
             // .task runs once when RootView appears; the manager owns the observation lifetime.
             await syncStatusManager.start()
         }
-        .overlay(alignment: .top) {
-            if syncStatusManager.status != nil {
+        // Banner: safeAreaInset pushes content down instead of floating over navigation chrome.
+        // Only shown when status != nil AND the user has not dismissed it for this session.
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if syncStatusManager.status != nil && !syncStatusManager.isDismissedForSession {
                 SyncStatusBanner()
             }
         }
