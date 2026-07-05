@@ -39,6 +39,13 @@ struct ImportConfirmView: View {
     @State private var showDuplicateWarning: Bool = false
     @State private var nearbyDuplicate: SavedPlace? = nil
     @State private var showReSearch: Bool = false
+    // WR-16: placemark hints retained from a re-search result so save() can resolve
+    // canonical codes without a reverse-geocode round trip, and the display fields
+    // persist (mirrors AddPlaceConfirmView). nil until the user re-searches.
+    @State private var resolvedLocality: String? = nil
+    @State private var resolvedRegion: String? = nil
+    @State private var resolvedCountry: String? = nil
+    @State private var resolvedISOCountryCode: String? = nil
 
     // MARK: - Init
 
@@ -110,7 +117,22 @@ struct ImportConfirmView: View {
                         placeName = result.name
                         if let lat = result.latitude, let lon = result.longitude {
                             selectedCoordinate = CLLocationCoordinate2D(latitude: lat, longitude: lon)
+                            // WR-16: the coordinate changed — a duplicate warning for the
+                            // OLD location is stale and must not remain on screen.
+                            nearbyDuplicate = nil
+                            showDuplicateWarning = false
                         }
+                        // WR-16: apply the same POI → PlaceType inference as
+                        // AddPlaceConfirmView so picking "Zion National Park" pre-selects
+                        // .park instead of staying at the .activity default.
+                        selectedType = placeType(forPOICategoryRaw: result.poiCategoryRaw)
+                        // WR-16: retain placemark hints for save() — previously discarded,
+                        // forcing a reverse-geocode network round trip for data the
+                        // selected result already carried.
+                        resolvedLocality = result.locality
+                        resolvedRegion = result.region
+                        resolvedCountry = result.country
+                        resolvedISOCountryCode = result.isoCountryCode
                         showReSearch = false
                     }
                     .navigationTitle("Search for a Place")
@@ -407,8 +429,9 @@ struct ImportConfirmView: View {
             }
         }
 
-        // 08-02: No placemark hints available from URL extraction — pass nil so
-        // RegionResolver falls back to reverse-geocode for the saved coordinate.
+        // 08-02 / WR-16: URL extraction itself yields no placemark hints, but a
+        // re-search does — pass the retained hints (nil when the user never
+        // re-searched, in which case RegionResolver falls back to reverse-geocode).
         let saved = await viewModel.save(
             name: name,
             type: selectedType,
@@ -416,8 +439,10 @@ struct ImportConfirmView: View {
             longitude: coord.longitude,
             sourceURL: sourceURL,
             sourceKind: inferSourceKind(from: sourceURL),
-            administrativeArea: nil,
-            isoCountryCode: nil
+            locality: resolvedLocality,
+            administrativeArea: resolvedRegion,
+            country: resolvedCountry,
+            isoCountryCode: resolvedISOCountryCode
         )
         if saved { onDismiss() }
     }
