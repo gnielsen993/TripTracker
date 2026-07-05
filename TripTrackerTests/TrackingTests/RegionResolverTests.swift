@@ -22,11 +22,10 @@ struct RegionResolverTests {
     // MARK: - Test: 2-letter code passes through without calling geocoder
 
     @Test func resolveWith2LetterAdminAreaSkipsGeocoder() async {
-        // Given a PlaceLookupResult whose administrativeArea is already "UT"
-        var callCount = 0
-        var countingMock = MockReverseGeocoder()
-        // We'll detect geocoder calls via the call-count approach:
-        // MockReverseGeocoder.callCount tracks invocations
+        // Given a hint whose administrativeArea is already "UT", the resolver must
+        // return the code directly without a reverse-geocode round trip (WR-13:
+        // this test previously never asserted the call count it promised).
+        let countingMock = MockReverseGeocoder()
         let resolver = RegionResolver(geocoder: countingMock)
 
         let result = await resolver.resolve(
@@ -38,6 +37,7 @@ struct RegionResolverTests {
 
         #expect(result.stateCode == "UT")
         #expect(result.countryCode == "US")
+        #expect(countingMock.callCount == 0, "2-letter USPS hint must skip the geocoder")
     }
 
     // MARK: - Test: nil administrativeArea → reverse-geocode fallback fires
@@ -76,6 +76,7 @@ struct RegionResolverTests {
 
         #expect(result.stateCode == "UT")
         #expect(result.countryCode == "US")
+        #expect(mock.callCount == 0, "Full US state name hint must skip the geocoder")
     }
 
     // MARK: - Test: coordinate outside US → countryCode returned, stateCode nil

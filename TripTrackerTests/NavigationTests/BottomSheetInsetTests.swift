@@ -1,61 +1,23 @@
-// Self-contained arithmetic contract for the D-08 bottomInset fix. Plan 02's production
-// BottomSheetView peek-offset formula MUST match bottomSheetTargetOffset() — Plan 02's
-// acceptance criteria proves the production formula equals 616/699 for these inputs.
 //
-// This file compiles and passes GREEN in Wave 0 with no production dependency.
-// The pure helper is defined locally below — no import of TripTracker module required.
+//  BottomSheetInsetTests.swift
+//  TripTrackerTests
 //
-// 08-03 addition: BottomSheetSnapTests cover the dragOffset-aware snap logic extracted into
-// bottomSheetSnapState(). The production helper and these tests share one contract.
+//  Pins the PRODUCTION bottom-sheet arithmetic (WR-13): bottomSheetTargetOffset and
+//  bottomSheetSnapState are the file-level free functions in BottomSheetView.swift,
+//  imported via @testable. The previous version of this file defined private local
+//  copies of both helpers and tested those — the production functions could regress
+//  arbitrarily while every test stayed green (a known false-green trap in this
+//  codebase per project MEMORY).
+//
+//  08-03: BottomSheetSnapTests cover the dragOffset-aware snap logic extracted into
+//  bottomSheetSnapState(). Production and tests now share literally one implementation.
+//
+
 import Testing
 import CoreGraphics
+@testable import TripTracker
 
-// MARK: - Local helpers (mirror production signatures; no TripTracker module import needed)
-
-private enum SheetState: Equatable {
-    case peek
-    case full
-}
-
-/// Mirrors the peek-state `targetOffset` arithmetic inside `BottomSheetView.body`.
-private func bottomSheetTargetOffset(
-    screenHeight: CGFloat,
-    peekFraction: CGFloat,
-    dragOffset: CGFloat,
-    bottomInset: CGFloat
-) -> CGFloat {
-    screenHeight - screenHeight * peekFraction + dragOffset - bottomInset
-}
-
-/// Mirrors the snap-decision logic extracted in 08-03.
-///
-/// Offset sign convention (identical to the existing targetOffset arithmetic):
-///   dragging UP  = negative translation = negative dragOffset
-///   effectiveHeight = currentHeight - dragOffset
-///   → upward drag increases effectiveHeight toward fullHeight (correct: sheet grows up)
-///
-/// Decision rules:
-///   1. |velocity| > 300 → snap by velocity sign (positive = downward = peek)
-///   2. otherwise → compare effectiveHeight to midpoint (larger = full)
-private func bottomSheetSnapState(
-    state: SheetState,
-    peekHeight: CGFloat,
-    fullHeight: CGFloat,
-    dragOffset: CGFloat,
-    velocity: CGFloat
-) -> SheetState {
-    let currentHeight: CGFloat = state == .peek ? peekHeight : fullHeight
-    // effectiveHeight accounts for in-flight drag: dragging up (negative offset) raises it.
-    let effectiveHeight = currentHeight - dragOffset
-    let midpoint = (peekHeight + fullHeight) / 2
-    if abs(velocity) > 300 {
-        return velocity > 0 ? .peek : .full
-    } else {
-        return effectiveHeight < midpoint ? .peek : .full
-    }
-}
-
-// MARK: - Existing offset contract
+// MARK: - Offset contract (D-08 bottomInset fix)
 
 @MainActor
 struct BottomSheetInsetTests {
@@ -77,9 +39,14 @@ struct BottomSheetInsetTests {
         let result = bottomSheetTargetOffset(screenHeight: 932, peekFraction: 0.25, dragOffset: 0, bottomInset: 0)
         #expect(result == 699)
     }
+
+    /// The shared peek fraction constant (WR-02) matches the value these contracts assume.
+    @Test func sharedPeekFractionIsQuarterHeight() {
+        #expect(bottomSheetPeekFraction == 0.25)
+    }
 }
 
-// MARK: - 08-03: Snap decision contract
+// MARK: - 08-03: Snap decision contract (production bottomSheetSnapState)
 
 @MainActor
 struct BottomSheetSnapTests {
