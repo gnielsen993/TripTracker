@@ -127,7 +127,12 @@ struct TrackingView: View {
                                 }
                             }
                             .padding(.horizontal, theme.spacing.xl)
-                            .padding(.vertical, theme.spacing.m)
+                            .padding(.top, theme.spacing.m)
+                            // 08-03: add explicit bottom padding so stat-chip labels clear the
+                            // rounded sheet corner and the iOS 26 floating tab bar. The tab bar
+                            // sits above the sheet's visible area (handled by bottomInset at the
+                            // call site), but the chip labels need room above the corner radius.
+                            .padding(.bottom, theme.spacing.l)
 
                             // Swipe-up hint (NAV-03 / UI-SPEC §3): visible in peek, hidden in full.
                             HStack(spacing: theme.spacing.xs) {
