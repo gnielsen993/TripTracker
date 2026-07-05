@@ -21,7 +21,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 5: Trip Planning** - Day trip generator, multi-day builder, feasibility engine, map export (5/5 plans executed incl. gap-closure 05-05; verification 6/6 must-haves verified, 7 human-UAT items pending) (completed 2026-06-19)
 - [x] **Phase 6: Pre-Launch Polish** - JSON backup, CloudKit production promotion gate, 2-device sync, performance (completed 2026-06-20)
 - [x] **Phase 7: Navigation & IA Overhaul** - Map-first home, remove dead Home tab, relocate quick actions, rename Tracking→Passport, fix unreachable tracking sheet (start of v1.1 UX work) (completed 2026-07-02)
-- [ ] **Phase 8: UX Repair** - Fix hands-on-audit P0/P1 defects: giant quick-action pill, region→passport pipeline, Passport sheet drag, map→detail navigation, banner overlay (source: `phases/08-ux-repair/08-UX-AUDIT.md`)
+- [x] **Phase 8: UX Repair** - Fix hands-on-audit P0/P1 defects: giant quick-action pill, region→passport pipeline, Passport sheet drag, map→detail navigation, banner overlay (source: `phases/08-ux-repair/08-UX-AUDIT.md`) (completed 2026-07-05)
 - [ ] **Phase 9: Region Experience & Premium Polish** - Region browser/jump-to-region, cluster/density signal, Places search, visited celebration moment, theme-token cleanup, import onboarding
 
 ## Phase Details
@@ -269,7 +269,7 @@ Plans:
   4. Tapping a selected pin's peek card pushes PlaceDetailView; rows in the map sheet list navigate to detail.
   5. Sync banner no longer overlays navigation chrome on any tab (safeAreaInset or in-flow), is themed for dark mode, and is dismissible; trip-type chooser presents as a bottom action sheet; Multi-Day region selection works and suggestions do not reappear after selecting (guard the `locationQuery` onChange loop); manual Dark mode renders dark map tiles.
 **UI hint:** yes
-**Plans:** 2/4 plans executed
+**Plans:** 4/4 plans complete
 
 Plans:
 
@@ -278,8 +278,8 @@ Plans:
 - [x] 08-02-PLAN.md — Region pipeline: canonical stateCode/countryCode + reverse-geocode fallback + Passport stats/fill (AUDIT-02)
 
 **Wave 2** *(08-03 after 08-02; 08-04 after 08-01+08-02 — shared files)*
-- [ ] 08-03-PLAN.md — Passport bottom sheet: grabbable header drag, dragOffset-aware snap, unclipped peek, globe re-frame (AUDIT-03)
-- [ ] 08-04-PLAN.md — Chrome + dialogs: banner relocation/theme/dismiss, trip-type bottom sheet, Multi-Day selection guard, POI type inference, seed feedback, dark map tiles (AUDIT-05, AUDIT-06, AUDIT-07, AUDIT-08)
+- [x] 08-03-PLAN.md — Passport bottom sheet: grabbable header drag, dragOffset-aware snap, unclipped peek, globe re-frame (AUDIT-03)
+- [x] 08-04-PLAN.md — Chrome + dialogs: banner relocation/theme/dismiss, trip-type bottom sheet, Multi-Day selection guard, POI type inference, seed feedback, dark map tiles (AUDIT-05, AUDIT-06, AUDIT-07, AUDIT-08)
 
 ### Phase 9: Region Experience & Premium Polish
 **Goal:** The core promise — "planning a trip to a region, instantly see only your pins there" — has an explicit UI, and the app's visual layer reads premium: no stock-chrome seams, a celebration payoff for marking places visited, and discoverable import onboarding.
@@ -309,5 +309,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 5. Trip Planning | 5/5 | Complete   | 2026-06-19 |
 | 6. Pre-Launch Polish | 4/4 | Complete   | 2026-06-20 |
 | 7. Navigation & IA Overhaul | 4/4 | Complete   | 2026-07-02 |
-| 8. UX Repair | 2/4 | In Progress|  |
+| 8. UX Repair | 4/4 | Complete   | 2026-07-05 |
 | 9. Region Experience & Premium Polish | 0/? | Not started | — |
