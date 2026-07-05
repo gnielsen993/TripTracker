@@ -142,14 +142,19 @@ struct BottomSheetView<Content: View>: View {
                                 dragOffset: dragOffset,
                                 velocity: velocity
                             )
+                            // WR-11: reset dragOffset INSIDE the same transaction as the
+                            // state change — targetOffset depends on both, so resetting the
+                            // offset in a separate unanimated transaction produced a visible
+                            // jump-then-settle on release.
                             if reduceMotion {
                                 state = newState
+                                dragOffset = 0
                             } else {
                                 withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
                                     state = newState
+                                    dragOffset = 0
                                 }
                             }
-                            dragOffset = 0
                         }
                 )
                 .onTapGesture {
