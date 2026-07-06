@@ -92,8 +92,12 @@ struct ThemeSpacing: Sendable {
     let l: CGFloat
     let xl: CGFloat
     let xxl: CGFloat
+    /// Icon size token for small icons (e.g., chip badges, compact rows). Value: 20 pt.
+    let iconSmall: CGFloat
+    /// Icon size token for large icons (e.g., cluster bubbles, section headers). Value: 48 pt.
+    let iconLarge: CGFloat
 
-    static let standard = ThemeSpacing(xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32)
+    static let standard = ThemeSpacing(xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32, iconSmall: 20, iconLarge: 48)
 }
 
 struct ThemeRadii: Sendable {
