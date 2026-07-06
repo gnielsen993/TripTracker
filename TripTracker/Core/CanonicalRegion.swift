@@ -5,7 +5,7 @@
 //  Value type representing a canonical geographic region chip (state or country).
 //  Downstream plans 09-02 through 09-05 consume the types defined here.
 //
-//  deriveChips: RED stub — implemented in 09-02.
+//  deriveChips: GREEN — implemented in 09-02.
 //  placeMatchesSearch: RED stub — implemented in 09-04.
 //  groupSectionTitle: RED stub — implemented in 09-04.
 //  isMilestoneNewState: RED stub — implemented in 09-05.
@@ -39,7 +39,7 @@ struct CanonicalRegion: Equatable, Sendable {
 /// - Two places with the same canonical code produce ONE chip.
 /// - Result is sorted by displayName ascending.
 ///
-/// RED stub — returns [] until Plan 09-02 implements the real algorithm.
+/// GREEN — real algorithm implemented in Plan 09-02.
 ///
 /// - Parameter places: The SavedPlaces to derive chips from.
 /// - Returns: Sorted, de-duplicated CanonicalRegion chips.
