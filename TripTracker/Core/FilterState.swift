@@ -36,13 +36,25 @@ final class FilterState {
     /// When false, unvisited (saved-only) places are hidden from the list/map.
     var showUnvisited: Bool = true
 
+    // MARK: - Region & Search (Phase 9)
+
+    /// Active region chip selection. Session-scoped: resets to nil every launch.
+    /// Written by RegionChipRail; read by SavedPlacesMapView and PlacesView.
+    var regionFilter: CanonicalRegion? = nil
+
+    /// Live search text from PlacesView .searchable modifier.
+    /// Session-scoped. Empty string means "no search active".
+    var searchText: String = ""
+
     // MARK: - Derived State
 
     /// True when any filter deviates from its default value.
     ///
     /// Views can use this to show a "Clear Filters" badge or button.
     var hasActiveFilters: Bool {
-        !selectedTypes.isEmpty || !selectedPriorities.isEmpty || !showVisited || !showUnvisited
+        !selectedTypes.isEmpty || !selectedPriorities.isEmpty
+            || !showVisited || !showUnvisited
+            || regionFilter != nil || !searchText.isEmpty
     }
 
     // MARK: - Actions
@@ -53,5 +65,7 @@ final class FilterState {
         selectedPriorities = []
         showVisited = true
         showUnvisited = true
+        regionFilter = nil
+        searchText = ""
     }
 }

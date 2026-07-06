@@ -5,7 +5,7 @@
 //  Value type representing a canonical geographic region chip (state or country).
 //  Downstream plans 09-02 through 09-05 consume the types defined here.
 //
-//  deriveChips: RED stub — implemented in 09-02.
+//  deriveChips: GREEN — implemented in 09-02.
 //  placeMatchesSearch: RED stub — implemented in 09-04.
 //  groupSectionTitle: RED stub — implemented in 09-04.
 //  isMilestoneNewState: RED stub — implemented in 09-05.
@@ -39,13 +39,30 @@ struct CanonicalRegion: Equatable, Sendable {
 /// - Two places with the same canonical code produce ONE chip.
 /// - Result is sorted by displayName ascending.
 ///
-/// RED stub — returns [] until Plan 09-02 implements the real algorithm.
+/// GREEN — real algorithm implemented in Plan 09-02.
 ///
 /// - Parameter places: The SavedPlaces to derive chips from.
 /// - Returns: Sorted, de-duplicated CanonicalRegion chips.
 func deriveChips(from places: [SavedPlace]) -> [CanonicalRegion] {
-    // RED stub — implemented in 09-02
-    return []
+    var seen = Set<String>()
+    var chips: [CanonicalRegion] = []
+    for place in places {
+        if let code = place.stateCode, !code.isEmpty,
+           let name = RegionCatalog.geoJSONStateName(forCode: code) {
+            // US state chip — keyed by state code
+            if seen.insert("state:\(code)").inserted {
+                chips.append(CanonicalRegion(displayName: name, stateCode: code, countryCode: "US"))
+            }
+        } else if let code = place.countryCode, !code.isEmpty, code != "US",
+                  let name = RegionCatalog.geoJSONCountryName(forCode: code) {
+            // Non-US country chip — keyed by country code
+            if seen.insert("country:\(code)").inserted {
+                chips.append(CanonicalRegion(displayName: name, stateCode: nil, countryCode: code))
+            }
+        }
+        // Places with nil/empty codes on both produce NO chip (D-02)
+    }
+    return chips.sorted { $0.displayName < $1.displayName }
 }
 
 // MARK: - placeMatchesSearch
