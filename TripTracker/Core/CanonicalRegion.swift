@@ -44,8 +44,25 @@ struct CanonicalRegion: Equatable, Sendable {
 /// - Parameter places: The SavedPlaces to derive chips from.
 /// - Returns: Sorted, de-duplicated CanonicalRegion chips.
 func deriveChips(from places: [SavedPlace]) -> [CanonicalRegion] {
-    // RED stub — implemented in 09-02
-    return []
+    var seen = Set<String>()
+    var chips: [CanonicalRegion] = []
+    for place in places {
+        if let code = place.stateCode, !code.isEmpty,
+           let name = RegionCatalog.geoJSONStateName(forCode: code) {
+            // US state chip — keyed by state code
+            if seen.insert("state:\(code)").inserted {
+                chips.append(CanonicalRegion(displayName: name, stateCode: code, countryCode: "US"))
+            }
+        } else if let code = place.countryCode, !code.isEmpty, code != "US",
+                  let name = RegionCatalog.geoJSONCountryName(forCode: code) {
+            // Non-US country chip — keyed by country code
+            if seen.insert("country:\(code)").inserted {
+                chips.append(CanonicalRegion(displayName: name, stateCode: nil, countryCode: code))
+            }
+        }
+        // Places with nil/empty codes on both produce NO chip (D-02)
+    }
+    return chips.sorted { $0.displayName < $1.displayName }
 }
 
 // MARK: - placeMatchesSearch
