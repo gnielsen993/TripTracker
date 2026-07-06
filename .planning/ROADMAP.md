@@ -293,7 +293,36 @@ Plans:
   4. Marking a place/park visited produces a celebration moment (stamp animation + haptic, Reduce Motion-aware) and updates parks/state fill in the same gesture.
   5. Zero hard-coded colors/fonts outside `Theme/` in Features/ (audit found ~11 color + ~12 font violations); Form-based Planner screens restyled with theme tokens; first-launch onboarding surfaces the share-sheet import path.
 **UI hint:** yes
-**Plans:** TBD (run /gsd-plan-phase)
+**Plans:** 6 plans
+
+Plans:
+
+**Wave 1 — TDD RED + shared contracts** *(unblocked)*
+- [ ] 09-01-PLAN.md — Shared contracts (CanonicalRegion, PlaceCluster) + iconSmall/iconLarge tokens + four failing test suites (RegionBrowser, ClusterBubble, PlacesSearch, Celebration)
+
+**Wave 2 — Region browser** *(blocked on 09-01)*
+- [ ] 09-02-PLAN.md — P2-1 region browser: GREEN deriveChips + FilterState region/search + RegionChipRail + dismissible pill + camera jump in SavedPlacesMapView
+
+**Wave 3 — Density + Search/Onboarding** *(blocked on 09-02; 09-03 ∥ 09-04, no file overlap)*
+- [ ] 09-03-PLAN.md — P2-2 density signal: GREEN computeClusters grid engine + ClusterAnnotationView + zoom-threshold Marker/cluster branch (D-05 scoped exception)
+- [ ] 09-04-PLAN.md — P2-3 Places search + region grouping + P2-5 first-launch ImportTipCard (GREEN placeMatchesSearch/groupSectionTitle)
+
+**Wave 4 — Celebration** *(blocked on 09-04 — shares CanonicalRegion.swift)*
+- [ ] 09-05-PLAN.md — P2-4 celebration + milestone: GREEN isMilestoneNewState + CelebrationOverlay (haptic + Reduce Motion) wired into all four mark-visited surfaces
+
+**Wave 5 — Token sweep** *(blocked on 09-03, 09-05 — shares SavedPlacesMapView/PlaceDetailView)*
+- [ ] 09-06-PLAN.md — P2-6 theme-token cleanup + Planner Form restyle: eliminate all color/font violations, adopt iconLarge/iconSmall, full-suite-green verify gate
+
+**Cross-cutting constraints:**
+- Theme tokens only for all new/changed UI (no hard-coded colors/spacing/fonts) — `Theme/` module, per CLAUDE.md; 09-06 is the enforcement sweep
+- SchemaV4 stays FROZEN — pure UI/feature-addition phase, no schema change, no migrationPlan:
+- `Marker`-only for pins; the D-05 scoped exception permits `Annotation` for cluster bubbles ONLY (low zoom, ~≤20 on screen) — exactly one `Annotation(` in SavedPlacesMapView
+- `FilterState` stays session-only — no @AppStorage/UserDefaults backing for regionFilter/searchText; the only new @AppStorage is the `hasSeenImportTip` first-launch flag
+- `#Predicate` search: capture FilterState values as local `let` before the macro (Pitfall 3); `localizedStandardContains` on `String?` uses guarded force-unwrap, never optional chaining (Pitfall 1)
+- Cluster recompute debounced off the existing `onMapCameraChange(frequency: .onEnd)` — no per-frame bucketing (D-07); memoize in @State (Pitfall 5)
+- Milestone "before" set snapshot captured BEFORE `markVisited` mutation (Pitfall 4)
+- Celebration is the first haptic in the app — `.sensoryFeedback(.success)`, centralized in CelebrationOverlay; Reduce Motion → crossfade + haptic only (D-15)
+- No new third-party packages (RESEARCH Package Legitimacy Audit empty)
 
 ## Progress
 
@@ -310,4 +339,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 6. Pre-Launch Polish | 4/4 | Complete   | 2026-06-20 |
 | 7. Navigation & IA Overhaul | 4/4 | Complete   | 2026-07-02 |
 | 8. UX Repair | 4/4 | Complete   | 2026-07-05 |
-| 9. Region Experience & Premium Polish | 0/? | Not started | — |
+| 9. Region Experience & Premium Polish | 0/6 | Not started | — |
+</content>
