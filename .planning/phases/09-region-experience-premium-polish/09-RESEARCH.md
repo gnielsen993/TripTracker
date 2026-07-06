@@ -664,19 +664,22 @@ if let active = filterState.regionFilter {
 
 ---
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **`ThemeSpacing.iconLarge` token**
+   - RESOLVED: Add `iconLarge: CGFloat = 48` and `iconSmall: CGFloat = 20` to `ThemeSpacing.standard` in Wave 1. Plan 09-01 adds both tokens to `Theme.swift`; plan 09-06 adopts them across empty-state icons (PlacesView, TrailsListView, ParksListView → `iconLarge`) and the SavedPlacesMapView pill icon (→ `iconSmall`). Keeps the "no hard-coded sizes" rule clean and makes future icon size changes a one-line edit.
    - What we know: 5+ empty states use `.font(.system(size: 48))` for SF Symbol icons; no theme token exists at that size.
    - What's unclear: Should the planner add a new token (e.g., `ThemeSpacing.iconLarge: CGFloat = 48`) or mark these as intentional icon sizes with a comment?
    - Recommendation: Add `iconLarge: CGFloat = 48` and `iconSmall: CGFloat = 20` to `ThemeSpacing.standard`. Keeps the "no hard-coded sizes" rule clean and makes future icon size changes a one-line edit.
 
 2. **`PlannerView` large icon size 52**
+   - RESOLVED: 52pt is intentional visual differentiation for the Planner hero icon and is kept as-is. Plan 09-06 Task 1 leaves `PlannerView.swift:70` at size 52 and adds an `// intentional: hero icon, deliberately larger than iconLarge` comment (acceptance criterion greps for `// intentional` in PlannerView). It is deliberately one step above the 48pt `iconLarge` empty-state standard, so it is not rounded down.
    - What we know: `PlannerView.swift:70` uses `.font(.system(size: 52))` — slightly larger than the 48pt empty-state standard.
    - What's unclear: Is 52pt intentional visual differentiation for the Planner hero icon?
    - Recommendation: Audit the visual context. If the icon is the hero of an empty-state screen, 52pt is defensible; mark it with a comment. Otherwise round to 48 and use `iconLarge`.
 
 3. **Cluster zoom threshold verification**
+   - RESOLVED: Ship `span.latitudeDelta > 10.0` as the starting threshold, defined as `private let clusterZoomThreshold: CLLocationDegrees = 10.0` in `SavedPlacesMapView` (plan 09-02, not an inline magic number). The value is not locked — the phase's human UAT step must include visual QA on the simulator with ~500 test places across Utah/PNW/Iceland and adjusting the constant if bubbles appear at too fine or too coarse a zoom. Tracked as a manual verification in VALIDATION.md.
    - What we know: `span.latitudeDelta > 10.0` is a reasonable starting point for country/state-level zoom.
    - What's unclear: Exact threshold needs visual QA on simulator with 500 test places across Utah/PNW/Iceland.
    - Recommendation: Define as `private let clusterZoomThreshold: CLLocationDegrees = 10.0` in `SavedPlacesMapView`. Not a locked value — human UAT should include adjusting it.
