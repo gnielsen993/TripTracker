@@ -138,6 +138,46 @@ struct SavedPlacesMapView: View {
         "\(allPlaces.count) place\(allPlaces.count == 1 ? "" : "s")"
     }
 
+    /// Computes a padded bounding-box MKCoordinateRegion from a list of places.
+    ///
+    /// Filters places to those matching filterState.regionFilter (stateCode or countryCode).
+    /// Returns nil when the matched places have no valid coordinates.
+    /// Applies ~20% padding with a 0.5° floor to the span (RESEARCH "Region Camera Jump").
+    private func cameraRegion(for places: [SavedPlace]) -> MKCoordinateRegion? {
+        let matched: [SavedPlace]
+        if let filter = filterState.regionFilter {
+            matched = places.filter { place in
+                if let sc = filter.stateCode {
+                    return place.stateCode == sc
+                }
+                if let cc = filter.countryCode {
+                    return place.countryCode == cc
+                }
+                return false
+            }
+        } else {
+            matched = places
+        }
+        let coords = matched.compactMap { place -> CLLocationCoordinate2D? in
+            guard let lat = place.latitude, let lon = place.longitude else { return nil }
+            return CLLocationCoordinate2D(latitude: lat, longitude: lon)
+        }
+        guard !coords.isEmpty else { return nil }
+        let minLat = coords.map(\.latitude).min()!
+        let maxLat = coords.map(\.latitude).max()!
+        let minLon = coords.map(\.longitude).min()!
+        let maxLon = coords.map(\.longitude).max()!
+        let centerLat = (minLat + maxLat) / 2
+        let centerLon = (minLon + maxLon) / 2
+        // 20% padding, floor at 0.5°
+        let latDelta = max((maxLat - minLat) * 1.2, 0.5)
+        let lonDelta = max((maxLon - minLon) * 1.2, 0.5)
+        return MKCoordinateRegion(
+            center: CLLocationCoordinate2D(latitude: centerLat, longitude: centerLon),
+            span: MKCoordinateSpan(latitudeDelta: latDelta, longitudeDelta: lonDelta)
+        )
+    }
+
     var body: some View {
         NavigationStack {
             ZStack(alignment: .bottom) {
@@ -223,13 +263,22 @@ struct SavedPlacesMapView: View {
                     }
                 }
             }
-            // Region header overlay — top of map, shows majority region name for visible pins (D-05)
+            // Top overlay: region header, chip rail, and active filter pill (D-03, D-05)
             .overlay(alignment: .top) {
-                if let label = regionLabel(for: allPlaces, visibleRegion: visibleRegion) {
-                    RegionHeaderOverlay(name: label.name, count: label.count)
-                        .padding(.top, theme.spacing.l)
-                        .animation(reduceMotion ? .none : .easeInOut(duration: 0.2), value: visibleRegion?.center.latitude)
+                VStack(spacing: theme.spacing.s) {
+                    // Region header — shows majority region name for visible viewport pins (D-05)
+                    if let label = regionLabel(for: allPlaces, visibleRegion: visibleRegion) {
+                        RegionHeaderOverlay(name: label.name, count: label.count)
+                            .animation(reduceMotion ? .none : .easeInOut(duration: 0.2), value: visibleRegion?.center.latitude)
+                    }
+                    // Canonical region chip rail (D-01, D-02) — hidden when no places
+                    if !allPlaces.isEmpty {
+                        RegionChipRail()
+                    }
+                    // Dismissible filter pill — shown when a region filter is active (D-03)
+                    RegionFilterPill()
                 }
+                .padding(.top, theme.spacing.l)
             }
             // Quick-action pill — replaces FAB (D-06), centered above sheet peek.
             // WR-02: bottom padding is derived from the SAME geometry the sheet uses
@@ -265,6 +314,16 @@ struct SavedPlacesMapView: View {
             .onChange(of: navigationTarget) { _, newValue in
                 if newValue != nil {
                     selectedPlace = nil
+                }
+            }
+            // Region filter camera jump (D-03): when a chip is tapped and sets regionFilter,
+            // animate the camera to the bounding box of matching places.
+            // When regionFilter is cleared (chip tapped again or pill dismissed), do NOT
+            // force a camera reframe — let the user's current viewport persist.
+            .onChange(of: filterState.regionFilter) { _, newValue in
+                guard newValue != nil, let region = cameraRegion(for: allPlaces) else { return }
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35)) {
+                    cameraPosition = .region(region)
                 }
             }
             // Navigate to PlaceDetailView from peek card or list row tap (MAP-06)
