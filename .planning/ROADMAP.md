@@ -293,7 +293,7 @@ Plans:
   4. Marking a place/park visited produces a celebration moment (stamp animation + haptic, Reduce Motion-aware) and updates parks/state fill in the same gesture.
   5. Zero hard-coded colors/fonts outside `Theme/` in Features/ (audit found ~11 color + ~12 font violations); Form-based Planner screens restyled with theme tokens; first-launch onboarding surfaces the share-sheet import path.
 **UI hint:** yes
-**Plans:** 1/6 plans executed
+**Plans:** 2/6 plans executed
 
 Plans:
 
@@ -301,7 +301,7 @@ Plans:
 - [x] 09-01-PLAN.md — Shared contracts (CanonicalRegion, PlaceCluster) + iconSmall/iconLarge tokens + four failing test suites (RegionBrowser, ClusterBubble, PlacesSearch, Celebration)
 
 **Wave 2 — Region browser** *(blocked on 09-01)*
-- [ ] 09-02-PLAN.md — P2-1 region browser: GREEN deriveChips + FilterState region/search + RegionChipRail + dismissible pill + camera jump in SavedPlacesMapView
+- [x] 09-02-PLAN.md — P2-1 region browser: GREEN deriveChips + FilterState region/search + RegionChipRail + dismissible pill + camera jump in SavedPlacesMapView
 
 **Wave 3 — Density + Search/Onboarding** *(blocked on 09-02; 09-03 ∥ 09-04, no file overlap)*
 - [ ] 09-03-PLAN.md — P2-2 density signal: GREEN computeClusters grid engine + ClusterAnnotationView + zoom-threshold Marker/cluster branch (D-05 scoped exception)
@@ -339,5 +339,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 6. Pre-Launch Polish | 4/4 | Complete   | 2026-06-20 |
 | 7. Navigation & IA Overhaul | 4/4 | Complete   | 2026-07-02 |
 | 8. UX Repair | 4/4 | Complete   | 2026-07-05 |
-| 9. Region Experience & Premium Polish | 1/6 | In Progress|  |
+| 9. Region Experience & Premium Polish | 2/6 | In Progress|  |
 </content>
