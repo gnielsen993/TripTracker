@@ -30,6 +30,11 @@ private struct CelebrationOverlayModifier: ViewModifier {
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    // One-shot haptic counter — incremented only when overlay presents (not on dismiss).
+    // sensoryFeedback observes this int so it never fires on the false→true→false cycle
+    // that would otherwise trigger a spurious success haptic on auto-dismiss. (WR-05)
+    @State private var hapticTrigger: Int = 0
+
     func body(content: Content) -> some View {
         content
             .overlay {
@@ -38,12 +43,17 @@ private struct CelebrationOverlayModifier: ViewModifier {
                         isPresented: $isPresented,
                         message: message
                     )
-                    .transition(reduceMotion ? .opacity : .identity)
-                    .animation(reduceMotion ? .easeInOut(duration: 0.3) : nil, value: isPresented)
+                    // D-15: Motion OFF → crossfade (.opacity); Motion ON → spring scale + opacity.
+                    // Corrected from the original: transition was inverted (CR-01).
+                    .transition(reduceMotion ? .opacity : .scale.combined(with: .opacity))
+                    .animation(reduceMotion ? nil : .spring(response: 0.45, dampingFraction: 0.6), value: isPresented)
                 }
             }
-            // First haptic in the project — fires on presentation (A1: verified label via autocomplete)
-            .sensoryFeedback(.success, trigger: isPresented)
+            // D-13 / D-15: haptic fires on present only; never on auto-dismiss. (WR-05 fix)
+            .onChange(of: isPresented) { _, newValue in
+                if newValue { hapticTrigger += 1 }
+            }
+            .sensoryFeedback(.success, trigger: hapticTrigger)
     }
 }
 
