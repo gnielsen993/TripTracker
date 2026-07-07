@@ -27,6 +27,8 @@ struct ParkDetailSheet: View {
     // Celebration state — parks are always milestone-tier (D-13)
     @State private var showCelebration: Bool = false
     @State private var celebrationMessage: String = ""
+    // CR-02: guard against double-tap / VoiceOver double-tap before SwiftData autosave commits.
+    @State private var isMarkingVisited: Bool = false
 
     var body: some View {
         NavigationStack {
@@ -61,6 +63,9 @@ struct ParkDetailSheet: View {
                     if !park.isVisited {
                         // D-11: Prominent full-width "Mark as Visited" button
                         Button {
+                            // CR-02: guard against double-tap / VoiceOver double-tap.
+                            guard !isMarkingVisited else { return }
+                            isMarkingVisited = true
                             // D-13: inline spring + haptic; parks are always milestone-tier (D-13)
                             withAnimation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.6)) {
                                 park.isVisited = true
@@ -77,12 +82,17 @@ struct ParkDetailSheet: View {
                                 .frame(minHeight: 50)
                         }
                         .buttonStyle(.plain)
+                        .disabled(isMarkingVisited)
                         .background(
                             RoundedRectangle(cornerRadius: theme.radii.md, style: .continuous)
                                 .fill(theme.colors.accentMuted)
                         )
                         // D-13: haptic fires on park visited state change
                         .sensoryFeedback(.success, trigger: park.isVisited)
+                        // CR-02: reset guard once SwiftData confirms the state change.
+                        .onChange(of: park.isVisited) { _, newValue in
+                            if newValue { isMarkingVisited = false }
+                        }
                     } else {
                         // Visited state: date display
                         VStack(alignment: .leading, spacing: theme.spacing.xs) {

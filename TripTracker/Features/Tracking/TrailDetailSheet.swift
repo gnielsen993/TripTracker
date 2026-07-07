@@ -25,6 +25,9 @@ struct TrailDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    // CR-02: guard against double-tap / VoiceOver double-tap before SwiftData autosave commits.
+    @State private var isMarkingCompleted: Bool = false
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -59,6 +62,9 @@ struct TrailDetailSheet: View {
                         // D-11: Prominent full-width "Mark as Completed" button
                         // D-13: Trails get inline spring + haptic ONLY — no full overlay (tiered)
                         Button {
+                            // CR-02: guard against double-tap / VoiceOver double-tap.
+                            guard !isMarkingCompleted else { return }
+                            isMarkingCompleted = true
                             withAnimation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.6)) {
                                 trail.isCompleted = true
                                 trail.completedAt = .now
@@ -71,12 +77,17 @@ struct TrailDetailSheet: View {
                                 .frame(minHeight: 50)
                         }
                         .buttonStyle(.plain)
+                        .disabled(isMarkingCompleted)
                         .background(
                             RoundedRectangle(cornerRadius: theme.radii.md, style: .continuous)
                                 .fill(theme.colors.accentMuted)
                         )
                         // D-13: haptic on trail completion
                         .sensoryFeedback(.success, trigger: trail.isCompleted)
+                        // CR-02: reset guard once SwiftData confirms the state change.
+                        .onChange(of: trail.isCompleted) { _, newValue in
+                            if newValue { isMarkingCompleted = false }
+                        }
                     } else {
                         // Completed state: date display
                         VStack(alignment: .leading, spacing: theme.spacing.xs) {

@@ -34,6 +34,10 @@ struct PlaceDetailView: View {
     @State private var celebrationMessage: String = ""
     // Visited indicator scale for inline spring animation (D-13)
     @State private var visitedIndicatorScale: CGFloat = 1.0
+    // CR-02: guard against double-tap / VoiceOver double-tap before SwiftData autosave commits.
+    // The button is hidden once place.status == .visited, but autosave is async — this flag
+    // prevents a second markVisited() call in the same RunLoop cycle.
+    @State private var isMarkingVisited: Bool = false
 
     // @Query for visited places — needed to snapshot codesBefore BEFORE calling markVisited
     // (RESEARCH.md Pitfall 4: capture BEFORE mutation, else new code is already in the set)
@@ -151,6 +155,13 @@ struct PlaceDetailView: View {
                 } else {
                     // Unvisited state: prominent full-width "Mark as Visited" button (D-11)
                     Button {
+                        // CR-02: guard against double-tap / VoiceOver double-tap.
+                        // SwiftData autosave is async — place.status won't be .visited
+                        // until the next RunLoop cycle, so a rapid second tap can fire
+                        // markVisited() again before the button hides. isMarkingVisited
+                        // closes that window immediately on the first tap.
+                        guard !isMarkingVisited else { return }
+                        isMarkingVisited = true
                         // RESEARCH.md Pitfall 4: snapshot codesBefore BEFORE calling markVisited
                         let codesBefore = Set(visitedPlaces.compactMap(\.stateCode).filter { !$0.isEmpty })
                         markVisited(place)
@@ -174,6 +185,7 @@ struct PlaceDetailView: View {
                             .frame(maxWidth: .infinity)
                     }
                     .frame(minHeight: 50)
+                    .disabled(isMarkingVisited)
                     .listRowBackground(theme.colors.surface)
                     .listRowInsets(EdgeInsets(
                         top: theme.spacing.l,
@@ -183,6 +195,12 @@ struct PlaceDetailView: View {
                     ))
                     // D-13: haptic on mark-visited (trigger on place.status change)
                     .sensoryFeedback(.success, trigger: place.status == .visited)
+                    // CR-02: reset guard once SwiftData confirms the status change.
+                    // This also handles the edge case where markVisited() fails silently —
+                    // the user can retry after the RunLoop cycle completes.
+                    .onChange(of: place.status) { _, newStatus in
+                        if newStatus == .visited { isMarkingVisited = false }
+                    }
                 }
             }
 
