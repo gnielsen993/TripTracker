@@ -293,7 +293,7 @@ Plans:
   4. Marking a place/park visited produces a celebration moment (stamp animation + haptic, Reduce Motion-aware) and updates parks/state fill in the same gesture.
   5. Zero hard-coded colors/fonts outside `Theme/` in Features/ (audit found ~11 color + ~12 font violations); Form-based Planner screens restyled with theme tokens; first-launch onboarding surfaces the share-sheet import path.
 **UI hint:** yes
-**Plans:** 4/6 plans executed
+**Plans:** 5/6 plans executed
 
 Plans:
 
@@ -308,7 +308,7 @@ Plans:
 - [x] 09-04-PLAN.md — P2-3 Places search + region grouping + P2-5 first-launch ImportTipCard (GREEN placeMatchesSearch/groupSectionTitle)
 
 **Wave 4 — Celebration** *(blocked on 09-04 — shares CanonicalRegion.swift)*
-- [ ] 09-05-PLAN.md — P2-4 celebration + milestone: GREEN isMilestoneNewState + CelebrationOverlay (haptic + Reduce Motion) wired into all four mark-visited surfaces
+- [x] 09-05-PLAN.md — P2-4 celebration + milestone: GREEN isMilestoneNewState + CelebrationOverlay (haptic + Reduce Motion) wired into all four mark-visited surfaces
 
 **Wave 5 — Token sweep** *(blocked on 09-03, 09-05 — shares SavedPlacesMapView/PlaceDetailView)*
 - [ ] 09-06-PLAN.md — P2-6 theme-token cleanup + Planner Form restyle: eliminate all color/font violations, adopt iconLarge/iconSmall, full-suite-green verify gate
@@ -339,5 +339,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 6. Pre-Launch Polish | 4/4 | Complete   | 2026-06-20 |
 | 7. Navigation & IA Overhaul | 4/4 | Complete   | 2026-07-02 |
 | 8. UX Repair | 4/4 | Complete   | 2026-07-05 |
-| 9. Region Experience & Premium Polish | 4/6 | In Progress|  |
+| 9. Region Experience & Premium Polish | 5/6 | In Progress|  |
 </content>
