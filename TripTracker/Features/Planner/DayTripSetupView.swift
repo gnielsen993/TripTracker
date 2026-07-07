@@ -38,9 +38,13 @@ struct DayTripSetupView: View {
     @State private var showDraft: Bool = false
     @State private var errorMessage: String? = nil
 
-    // MKLocalSearch state
-    @State private var searchResults: [MKMapItem] = []
+    // MKLocalSearch state — WR-01: use PlaceLookupResult (Sendable) not MKMapItem.
+    // MKMapItem is not Sendable and must never be stored in observable/State;
+    // mirror the MultiDaySetupViewModel.scheduleSearch pattern.
+    // IN-03: store the active search Task so each new query cancels the prior one.
+    @State private var searchResults: [PlaceLookupResult] = []
     @State private var isSearching: Bool = false
+    @State private var searchTask: Task<Void, Never>? = nil
 
     private let routing = DefaultRoutingService()
 
@@ -56,15 +60,19 @@ struct DayTripSetupView: View {
                         }
 
                     if !searchResults.isEmpty && !locationQuery.isEmpty {
-                        ForEach(searchResults, id: \.self) { item in
+                        // WR-01: ForEach over PlaceLookupResult (Sendable, Hashable)
+                        ForEach(searchResults, id: \.self) { result in
                             Button {
-                                selectLocation(item)
+                                selectLocation(result)
                             } label: {
                                 VStack(alignment: .leading, spacing: theme.spacing.xs) {
-                                    Text(item.name ?? "Unknown")
+                                    Text(result.name)
                                         .font(theme.typography.body)
                                         .foregroundStyle(theme.colors.textPrimary)
-                                    if let address = item.placemark.title {
+                                    // Build an address-like string from locality + region
+                                    let address = [result.locality, result.region, result.country]
+                                        .compactMap { $0 }.joined(separator: ", ")
+                                    if !address.isEmpty {
                                         Text(address)
                                             .font(theme.typography.caption)
                                             .foregroundStyle(theme.colors.textSecondary)
@@ -166,27 +174,49 @@ struct DayTripSetupView: View {
 
     // MARK: - Location Search
 
+    // WR-01 + IN-03: mirror MultiDaySetupViewModel.scheduleSearch —
+    //   • Convert MKMapItem → PlaceLookupResult immediately inside the Task (MKMapItem is NOT Sendable).
+    //   • Cancel the prior Task before launching a new one (prevents stale results racing to win).
+    //   • Guard Task.isCancelled before assigning results (superseded tasks drop silently).
     private func searchLocation(query: String) {
+        searchTask?.cancel()
         guard query.count >= 2 else {
             searchResults = []
+            isSearching = false
             return
         }
         isSearching = true
-        let request = MKLocalSearch.Request()
-        request.naturalLanguageQuery = query
-        let search = MKLocalSearch(request: request)
-        Task {
-            let results = try? await search.start()
-            await MainActor.run {
-                searchResults = results?.mapItems.prefix(5).map { $0 } ?? []
-                isSearching = false
+        searchTask = Task {
+            let request = MKLocalSearch.Request()
+            request.naturalLanguageQuery = query
+            let mapped: [PlaceLookupResult]
+            do {
+                let response = try await MKLocalSearch(request: request).start()
+                mapped = response.mapItems.prefix(5).map { item in
+                    PlaceLookupResult(
+                        name: item.name ?? item.placemark.name ?? "Unknown",
+                        latitude: item.placemark.coordinate.latitude,
+                        longitude: item.placemark.coordinate.longitude,
+                        locality: item.placemark.locality,
+                        region: item.placemark.administrativeArea,
+                        country: item.placemark.country,
+                        isoCountryCode: item.placemark.isoCountryCode
+                    )
+                }
+            } catch {
+                mapped = []
             }
+            guard !Task.isCancelled else { return }
+            searchResults = mapped
+            isSearching = false
         }
     }
 
-    private func selectLocation(_ item: MKMapItem) {
-        resolvedOrigin = item.placemark.coordinate
-        resolvedLocationName = item.name ?? item.placemark.title ?? "Selected Location"
+    private func selectLocation(_ result: PlaceLookupResult) {
+        // WR-01: consume Sendable PlaceLookupResult — never an MKMapItem.
+        guard let lat = result.latitude, let lon = result.longitude else { return }
+        resolvedOrigin = CLLocationCoordinate2D(latitude: lat, longitude: lon)
+        resolvedLocationName = result.name
         locationQuery = resolvedLocationName
         searchResults = []
     }
