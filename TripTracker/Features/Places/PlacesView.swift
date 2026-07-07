@@ -74,14 +74,14 @@ struct PlacesView: View {
                 } else {
                     // Region filter pill (dismissible) + filter chips + filtered grouped list
                     VStack(spacing: 0) {
-                        // Dismissible region filter pill — shown when a region chip is active (D-11)
-                        if filterState.regionFilter != nil {
-                            HStack {
-                                RegionFilterPill()
-                                    .padding(.horizontal, theme.spacing.l)
-                                    .padding(.top, theme.spacing.xs)
-                                Spacer()
-                            }
+                        // WR-07: remove the outer nil-check; RegionFilterPill already guards
+                        // on `if let active = filterState.regionFilter` internally. The outer
+                        // `!= nil` created two layers of the same guard that had to stay in sync.
+                        HStack {
+                            RegionFilterPill()
+                                .padding(.horizontal, theme.spacing.l)
+                                .padding(.top, theme.spacing.xs)
+                            Spacer()
                         }
                         FilterChipRow()
                             .padding(.top, theme.spacing.s)
