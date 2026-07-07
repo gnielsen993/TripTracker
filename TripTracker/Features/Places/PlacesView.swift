@@ -37,7 +37,7 @@ struct PlacesView: View {
                     ScrollView {
                         VStack(spacing: theme.spacing.l) {
                             Image(systemName: "mappin.and.ellipse")
-                                .font(.system(size: 48))
+                                .font(.system(size: theme.spacing.iconLarge))
                                 .foregroundStyle(theme.colors.textTertiary)
                             Text("No places saved yet")
                                 .font(theme.typography.headline)
@@ -245,7 +245,7 @@ private struct EmptyFilterState: View {
     var body: some View {
         VStack(spacing: theme.spacing.l) {
             Image(systemName: "line.3.horizontal.decrease")
-                .font(.system(size: 48))
+                .font(.system(size: theme.spacing.iconLarge))
                 .foregroundStyle(theme.colors.textTertiary)
             Text("No places match")
                 .font(theme.typography.headline)
@@ -274,7 +274,7 @@ private struct EmptySearchState: View {
     var body: some View {
         VStack(spacing: theme.spacing.l) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 48))
+                .font(.system(size: theme.spacing.iconLarge))
                 .foregroundStyle(theme.colors.textTertiary)
             Text("No matches")
                 .font(theme.typography.headline)

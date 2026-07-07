@@ -168,7 +168,7 @@ struct ImportConfirmView: View {
             HStack(spacing: theme.spacing.s) {
                 Image(systemName: "link")
                     .foregroundStyle(theme.colors.textSecondary)
-                    .font(.system(size: 13))
+                    .font(theme.typography.caption)
                 Text(sourceURL.host ?? sourceURL.absoluteString)
                     .font(theme.typography.caption)
                     .foregroundStyle(theme.colors.textSecondary)
@@ -210,7 +210,7 @@ struct ImportConfirmView: View {
                 } label: {
                     HStack(spacing: theme.spacing.xs) {
                         Image(systemName: "magnifyingglass")
-                            .font(.system(size: 12))
+                            .font(theme.typography.caption)
                         Text("Search for a different place")
                             .font(theme.typography.caption)
                     }
@@ -460,7 +460,7 @@ private struct ImportTypeChip: View {
         Button(action: onTap) {
             HStack(spacing: theme.spacing.xs) {
                 Image(systemName: type.symbolName)
-                    .font(.system(size: 14, weight: .regular))
+                    .font(theme.typography.caption)
                     .foregroundStyle(isSelected ? theme.colors.accent : theme.colors.textTertiary)
                 Text(type.displayName)
                     .font(theme.typography.caption)

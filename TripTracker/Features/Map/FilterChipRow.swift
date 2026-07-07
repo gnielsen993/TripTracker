@@ -44,7 +44,7 @@ struct FilterChipRow: View {
                     } label: {
                         HStack(spacing: theme.spacing.xs) {
                             Image(systemName: "line.3.horizontal.decrease")
-                                .font(.system(size: 14))
+                                .font(theme.typography.caption)
                                 .foregroundStyle(showFilters ? theme.colors.accent : theme.colors.textTertiary)
                             Text("Filters")
                                 .font(theme.typography.caption)
@@ -178,7 +178,7 @@ private struct TypeChip: View {
         Button(action: onTap) {
             HStack(spacing: theme.spacing.xs) {
                 Image(systemName: type.symbolName)
-                    .font(.system(size: 14, weight: .regular))
+                    .font(theme.typography.caption)
                     .foregroundStyle(isSelected ? theme.colors.accent : theme.colors.textTertiary)
                 Text(type.displayName)
                     .font(theme.typography.caption)
