@@ -29,7 +29,7 @@ struct TripCardView: View {
         HStack(spacing: theme.spacing.m) {
             // Trip icon
             Image(systemName: trip.isCompleted ? "suitcase" : "map")
-                .font(.system(size: 20))
+                .font(theme.typography.title)
                 .foregroundStyle(theme.colors.textSecondary)
 
             VStack(alignment: .leading, spacing: theme.spacing.xs) {

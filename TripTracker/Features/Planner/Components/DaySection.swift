@@ -91,7 +91,7 @@ struct DaySection: View {
                 }
             } label: {
                 Image(systemName: isEditingLabel ? "checkmark" : "pencil")
-                    .font(.system(size: 14))
+                    .font(theme.typography.caption)
                     .foregroundStyle(theme.colors.textTertiary)
             }
             .accessibilityLabel(isEditingLabel ? "Done editing day label" : "Edit day label")

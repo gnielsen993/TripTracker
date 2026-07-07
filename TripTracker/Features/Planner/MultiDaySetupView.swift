@@ -336,10 +336,10 @@ struct MultiDaySetupView: View {
                                     // Selection indicator
                                     Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                                         .foregroundStyle(isSelected ? theme.colors.accent : theme.colors.textTertiary)
-                                        .font(.system(size: 20))
+                                        .font(theme.typography.title)
 
                                     Image(systemName: place.type.symbolName)
-                                        .font(.system(size: 16))
+                                        .font(theme.typography.body)
                                         .foregroundStyle(theme.colors.textSecondary)
                                         .frame(width: 20)
 
@@ -386,11 +386,11 @@ struct MultiDaySetupView: View {
                             if viewModel.isGenerating {
                                 ProgressView()
                                     .progressViewStyle(.circular)
-                                    .tint(.white)
+                                    .tint(theme.colors.background)
                             } else {
                                 Text("Build Multi-Day Trip")
                                     .font(.system(.body, design: .rounded, weight: .semibold))
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(theme.colors.background)
                             }
                         }
                         .frame(maxWidth: .infinity)
@@ -416,7 +416,7 @@ struct MultiDaySetupView: View {
             .overlay {
                 if viewModel.showGeneratingOverlay {
                     ZStack {
-                        Color.black.opacity(0.3)
+                        theme.colors.textPrimary.opacity(0.3)
                             .ignoresSafeArea()
                         VStack(spacing: theme.spacing.m) {
                             ProgressView()

@@ -141,7 +141,7 @@ struct DayTripSetupView: View {
             .overlay {
                 if showGeneratingOverlay {
                     ZStack {
-                        Color.black.opacity(0.3)
+                        theme.colors.textPrimary.opacity(0.3)
                             .ignoresSafeArea()
                         VStack(spacing: theme.spacing.m) {
                             ProgressView()

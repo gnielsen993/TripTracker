@@ -295,11 +295,11 @@ struct ItineraryDraftView: View {
                         if viewModel.isSaving {
                             ProgressView()
                                 .progressViewStyle(.circular)
-                                .tint(.white)
+                                .tint(theme.colors.background)
                         } else {
                             Text("Save Trip")
                                 .font(.system(.body, design: .rounded, weight: .semibold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(theme.colors.background)
                         }
                     }
                     .frame(maxWidth: .infinity)
