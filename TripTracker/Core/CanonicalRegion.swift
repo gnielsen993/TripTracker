@@ -67,32 +67,50 @@ func deriveChips(from places: [SavedPlace]) -> [CanonicalRegion] {
 
 // MARK: - placeMatchesSearch
 
-/// Returns true if the place's name or region matches the query (case-insensitive substring match).
+/// Returns true if the place's name, region, or locality matches the query
+/// (case-insensitive substring match via localizedStandardContains).
 ///
-/// RED stub — implemented in 09-04.
+/// This is the testable pure-Swift mirror of the #Predicate used in FilteredPlaceListContent.
+/// The optional-chaining form is allowed here (outside #Predicate); force-unwrap is only
+/// required inside #Predicate (see Pitfall 1 in RESEARCH.md).
+///
+/// GREEN (09-04)
 ///
 /// - Parameters:
 ///   - place: The SavedPlace to test.
 ///   - query: The search string.
-/// - Returns: Always false in this stub.
+/// - Returns: true when query is empty (short-circuit) or any field matches.
 func placeMatchesSearch(_ place: SavedPlace, query: String) -> Bool {
-    // RED stub — implemented in 09-04
-    return false
+    // GREEN (09-04)
+    let q = query.trimmingCharacters(in: .whitespaces)
+    guard !q.isEmpty else { return true }
+    return place.name.localizedStandardContains(q)
+        || (place.region.map { $0.localizedStandardContains(q) } ?? false)
+        || (place.locality.map { $0.localizedStandardContains(q) } ?? false)
 }
 
 // MARK: - groupSectionTitle
 
 /// Returns the section title for a place in a grouped list view.
 ///
-/// For a place with a known stateCode, returns the state name. For nil-both places,
-/// returns "Unsorted".
+/// Fallback chain (D-10):
+///   1. Non-empty `place.region` — the descriptive region vocabulary (e.g. "Southern Utah").
+///   2. State name from RegionCatalog for a non-empty `stateCode` (e.g. "UT" → "Utah").
+///   3. "Unsorted" for places with nil/empty codes on both dimensions.
 ///
-/// RED stub — implemented in 09-04.
+/// GREEN (09-04)
 ///
 /// - Parameter place: The SavedPlace to title.
-/// - Returns: Always "Unsorted" in this stub.
+/// - Returns: A human-readable section title for grouped list display.
 func groupSectionTitle(for place: SavedPlace) -> String {
-    // RED stub — implemented in 09-04
+    // GREEN (09-04)
+    if let region = place.region, !region.isEmpty {
+        return region
+    }
+    if let code = place.stateCode, !code.isEmpty,
+       let name = RegionCatalog.geoJSONStateName(forCode: code) {
+        return name
+    }
     return "Unsorted"
 }
 
