@@ -47,8 +47,12 @@ struct ClusterAnnotationView: View {
     }
 
     /// Bubble diameter: min 36pt, grows by 4pt per additional 10 places above 9.
+    ///
+    /// WR-04: original used integer division — max(0, count-9) / 10 — which truncates
+    /// to 0 for counts 10–18, so the bubble stayed at 36pt until count reached 19.
+    /// Dividing by 10.0 uses floating-point division and preserves sub-step growth.
     private var diameter: CGFloat {
-        let extra = CGFloat(max(0, count - 9) / 10) * 4
+        let extra = CGFloat(max(0, count - 9)) / 10.0 * 4.0
         return minDiameter + extra
     }
 }
