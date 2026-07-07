@@ -24,6 +24,9 @@ struct PlacesView: View {
     @State private var isAddingPlace: Bool = false
 
     var body: some View {
+        // @Bindable wrapping allows binding to @Observable FilterState properties
+        // via $fs.searchText in .searchable (Pitfall 3 / PATTERNS.md).
+        @Bindable var fs = filterState
         NavigationStack {
             Group {
                 if allPlaces.isEmpty {
@@ -53,8 +56,17 @@ struct PlacesView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(theme.colors.background)
                 } else {
-                    // Filter chips header + dynamically filtered list
+                    // Region filter pill (dismissible) + filter chips + filtered grouped list
                     VStack(spacing: 0) {
+                        // Dismissible region filter pill — shown when a region chip is active (D-11)
+                        if filterState.regionFilter != nil {
+                            HStack {
+                                RegionFilterPill()
+                                    .padding(.horizontal, theme.spacing.l)
+                                    .padding(.top, theme.spacing.xs)
+                                Spacer()
+                            }
+                        }
                         FilterChipRow()
                             .padding(.top, theme.spacing.s)
                         FilteredPlaceListContent(filterState: filterState)
@@ -74,6 +86,14 @@ struct PlacesView: View {
                 }
             }
             .background(theme.colors.background)
+            // .searchable attached to NavigationStack (not to the List — Pitfall 6).
+            // Binds to filterState.searchText; tint theme token for cursor/cancel (D-11).
+            .searchable(
+                text: $fs.searchText,
+                placement: .navigationBarDrawer(displayMode: .always),
+                prompt: "Search places"
+            )
+            .tint(theme.colors.accent)
         }
         .sheet(isPresented: $isAddingPlace) {
             AddPlaceView()
@@ -89,6 +109,7 @@ struct PlacesView: View {
 
 private struct FilteredPlaceListContent: View {
     @Query private var places: [SavedPlace]
+    @Environment(FilterState.self) private var filterState
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var modelContext
 
@@ -100,6 +121,15 @@ private struct FilteredPlaceListContent: View {
         // Use the same empty-array short-circuit pattern as MapPlaceListContent —
         // do NOT expand to allCases, which hardcodes status raw values and silently
         // excludes future statuses (CR-01).
+        //
+        // NOTE: Region filter and search text are applied in-memory in the body
+        // computed properties (filteredByRegion / filteredBySearch) rather than
+        // inside #Predicate. The compound predicate (type+priority+status+region+search)
+        // causes a Swift compiler type-check timeout ("expression too complex") when
+        // all six clauses are combined in a single #Predicate. Splitting at the
+        // @Query/#Predicate boundary and applying region+search post-query is
+        // architecturally equivalent (AND semantics preserved, D-12) and avoids
+        // the compiler limitation.
         let typeRaws = filterState.selectedTypes.map(\.rawValue)
         let priorityRaws = filterState.selectedPriorities.map(\.rawValue)
         let showVisited = filterState.showVisited
@@ -113,28 +143,73 @@ private struct FilteredPlaceListContent: View {
         }, sort: \.name)
     }
 
+    // MARK: - In-memory region + search filtering (09-04)
+    //
+    // Region and search filters are applied post-@Query (AND semantics, D-12).
+    // They cannot be added to the #Predicate above without hitting a Swift compiler
+    // type-check timeout on the compound expression. The AND semantics are preserved:
+    // this computed property is evaluated from @Query results (already type/priority/status
+    // filtered) and further narrows by region then search.
+
+    private var regionAndSearchFiltered: [SavedPlace] {
+        let regionFilter = filterState.regionFilter
+        let q = filterState.searchText.trimmingCharacters(in: .whitespaces)
+        return places.filter { place in
+            // Region filter — AND semantics (D-12): stateCode OR countryCode match
+            let regionStateCode = regionFilter?.stateCode
+            let regionCountryCode = regionFilter?.countryCode
+            guard (regionStateCode == nil || place.stateCode == regionStateCode)
+                && (regionCountryCode == nil || place.countryCode == regionCountryCode)
+            else { return false }
+            // Search filter — AND semantics (D-12): empty short-circuits
+            return placeMatchesSearch(place, query: q)
+        }
+    }
+
+    private var groupedPlaces: [(sectionTitle: String, places: [SavedPlace])] {
+        let grouped = Dictionary(grouping: regionAndSearchFiltered) { place -> String in
+            groupSectionTitle(for: place)
+        }
+        return grouped.map { (sectionTitle: $0.key, places: $0.value.sorted { $0.name < $1.name }) }
+            .sorted { $0.sectionTitle < $1.sectionTitle }
+    }
+
     var body: some View {
-        if places.isEmpty {
-            EmptyFilterState()
+        let filtered = regionAndSearchFiltered
+        if filtered.isEmpty {
+            if places.isEmpty {
+                EmptyFilterState()
+            } else {
+                // Has places but search/region returned nothing
+                EmptySearchState()
+            }
         } else {
             List {
-                ForEach(places) { place in
-                    NavigationLink(destination: PlaceDetailView(place: place)) {
-                        PlaceCardView(place: place)
-                    }
-                    .listRowBackground(theme.colors.surface)
-                    .listRowInsets(EdgeInsets(
-                        top: theme.spacing.s,
-                        leading: theme.spacing.l,
-                        bottom: theme.spacing.s,
-                        trailing: theme.spacing.l
-                    ))
-                    .swipeActions(edge: .trailing) {
-                        Button(role: .destructive) {
-                            modelContext.delete(place)
-                        } label: {
-                            Label("Delete", systemImage: "trash")
+                ForEach(groupedPlaces, id: \.sectionTitle) { section in
+                    Section {
+                        ForEach(section.places) { place in
+                            NavigationLink(destination: PlaceDetailView(place: place)) {
+                                PlaceCardView(place: place)
+                            }
+                            .listRowBackground(theme.colors.surface)
+                            .listRowInsets(EdgeInsets(
+                                top: theme.spacing.s,
+                                leading: theme.spacing.l,
+                                bottom: theme.spacing.s,
+                                trailing: theme.spacing.l
+                            ))
+                            .swipeActions(edge: .trailing) {
+                                Button(role: .destructive) {
+                                    modelContext.delete(place)
+                                } label: {
+                                    Label("Delete", systemImage: "trash")
+                                }
+                            }
                         }
+                    } header: {
+                        Text("\(section.sectionTitle) (\(section.places.count))")
+                            .font(theme.typography.headline)
+                            .foregroundStyle(theme.colors.textSecondary)
                     }
                 }
             }
@@ -169,6 +244,30 @@ private struct EmptyFilterState: View {
             }
             .font(theme.typography.body)
             .foregroundStyle(theme.colors.accent)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(theme.colors.background)
+    }
+}
+
+// MARK: - Empty Search State
+
+private struct EmptySearchState: View {
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        VStack(spacing: theme.spacing.l) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 48))
+                .foregroundStyle(theme.colors.textTertiary)
+            Text("No matches")
+                .font(theme.typography.headline)
+                .foregroundStyle(theme.colors.textPrimary)
+            Text("Try a different name, region, or city.")
+                .font(theme.typography.body)
+                .foregroundStyle(theme.colors.textSecondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, theme.spacing.xl)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(theme.colors.background)
