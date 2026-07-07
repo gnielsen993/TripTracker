@@ -171,12 +171,25 @@ private struct FilteredPlaceListContent: View {
         let regionFilter = filterState.regionFilter
         let q = filterState.searchText.trimmingCharacters(in: .whitespaces)
         return places.filter { place in
-            // Region filter — AND semantics (D-12): stateCode OR countryCode match
-            let regionStateCode = regionFilter?.stateCode
-            let regionCountryCode = regionFilter?.countryCode
-            guard (regionStateCode == nil || place.stateCode == regionStateCode)
-                && (regionCountryCode == nil || place.countryCode == regionCountryCode)
-            else { return false }
+            // Region filter — CR-03 fix: use stateCode-first OR countryCode-only logic,
+            // mirroring the chip derivation in RegionChip.placeCount and cameraRegion.
+            //
+            // The prior AND approach (`stateCode match AND countryCode match`) silently
+            // hides US-state places whose countryCode is nil (legacy saves captured before
+            // RegionResolver ran), because nil != "US" fails the AND. D-02 requires nothing
+            // be silently hidden, so we match the chip vocabulary exactly:
+            //   • US state chip → match stateCode only (countryCode may be nil for legacy saves)
+            //   • Non-US country chip → match countryCode only
+            //   • No filter → all places pass
+            let passesRegion: Bool
+            if let sc = regionFilter?.stateCode {
+                passesRegion = place.stateCode == sc
+            } else if let cc = regionFilter?.countryCode {
+                passesRegion = place.countryCode == cc
+            } else {
+                passesRegion = true
+            }
+            guard passesRegion else { return false }
             // Search filter — AND semantics (D-12): empty short-circuits
             return placeMatchesSearch(place, query: q)
         }
