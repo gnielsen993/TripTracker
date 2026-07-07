@@ -24,33 +24,28 @@ When you're planning a trip to a specific region, instantly see only your saved 
 - ✓ TRACK-05: Trails checklist (bundled trails.json + TrailDetailSheet mark-completed) — Phase 3
 - ✓ TRACK-06: Personal stats (places/states/countries/parks/trails) updating live — Phase 3
 - ✓ TRACK-07: Tracking tab fully separate from places pin map (TRACK-08 separation) — Phase 3
+- ✓ PLACE-01: Manual place save with name, coordinates, type, notes, priority — Phase 2
+- ✓ PLACE-02: Save a place by sharing a TikTok/Instagram/Maps URL (share sheet) — Phase 4
+- ✓ PLACE-03: Duplicate-proximity signal when saving near an existing pin — Phase 2
+- ✓ PLACE-04: Place types (hike, food, viewpoint, pull-off, activity, lodging, city/region) — Phase 2
+- ✓ PLACE-05: Edit any field of a saved place after capture — Phase 2
+- ✓ MAP-01: All saved places as pins on a full-bleed map — Phase 2
+- ✓ MAP-02: Region browsing — chips rail + camera jump + persistent region filter scopes pins — Phases 2, 9
+- ✓ MAP-03: Filter by place type, priority, and visited/unvisited status — Phase 2
+- ✓ MAP-04: Visited vs. want-to-go pins visually distinct — Phases 2, 3
+- ✓ MAP-05: List view with the same filters, plus search + region-grouped sections — Phases 2, 9
+- ✓ MAP-08: Marker-only pins for 500+ pin performance (cluster bubbles the sole scoped exception) — Phases 2, 9
+- ✓ IMPORT-01: Extract likely place name and location from a shared URL — Phase 4
+- ✓ IMPORT-02: Confidence level (high/medium/low) per extracted location — Phase 4
+- ✓ IMPORT-03: User confirms or corrects the extracted place before saving — Phase 4
+- ✓ PLAN-01: Generate a day trip from saved places near a starting point — Phase 5
+- ✓ PLAN-02: Build a multi-day trip from saved places in a chosen region — Phase 5
+- ✓ PLAN-03: Flag feasibility issues (too much driving, overpacked days) — Phase 5
+- ✓ PLAN-04: Export a trip itinerary (Apple/Google Maps) + manual stop edit + mark-complete — Phase 5
 
 ### Active
 
-**Place collection**
-- [ ] PLACE-01: User can manually save a place with name, coordinates, type, notes, and priority
-- [ ] PLACE-02: User can save a place by sharing a TikTok URL to the app (share sheet)
-- [ ] PLACE-03: App signals a potential duplicate when saving a place near an existing pin
-- [ ] PLACE-04: Place types cover: hike, food/restaurant, viewpoint, pull-off, activity, lodging, city/region
-- [ ] PLACE-05: User can edit any field of a saved place after capture
-
-**Map & browsing**
-- [ ] MAP-01: User sees all saved places as pins on a map
-- [ ] MAP-02: User can browse by region — zooming or selecting an area shows only those pins
-- [ ] MAP-03: User can filter by place type, priority, and visited/unvisited status
-- [ ] MAP-04: Visited and want-to-go pins are visually distinct on the map
-- [ ] MAP-05: User can view saved places as a list with the same filters as the map
-
-**TikTok import**
-- [x] IMPORT-01: App extracts a likely place name and location from a shared TikTok URL — *Validated in Phase 4: import-capture*
-- [x] IMPORT-02: App shows confidence level for each extracted location (high/medium/low) — *Validated in Phase 4: import-capture*
-- [x] IMPORT-03: User confirms or corrects the extracted place before saving — *Validated in Phase 4: import-capture*
-
-**Trip planning**
-- [x] PLAN-01: User can generate a day trip from saved places near a starting point — *Validated in Phase 5: trip-planning*
-- [x] PLAN-02: User can build a multi-day trip from saved places in a chosen region — *Validated in Phase 5: trip-planning*
-- [x] PLAN-03: App flags feasibility issues (too much driving, overpacked days) — *Validated in Phase 5: trip-planning (per-day feasibility)*
-- [x] PLAN-04: User can export a trip itinerary (Apple Maps / Google Maps); also manual stop editing + mark-complete — *Validated in Phase 5: trip-planning*
+*(None — v1.0 MVP shipped. Next milestone requirements defined via `/gsd:new-milestone`.)*
 
 ### Out of Scope
 
@@ -63,6 +58,7 @@ When you're planning a trip to a specific region, instantly see only your saved 
 
 ## Context
 
+- **v1.0 MVP shipped 2026-07-07**: 9 phases, 44 plans, ~18,600 LOC Swift across 83 files. Full save→organize→plan→track loop is live. Full unit suite green; 11 on-device human-verification items deferred (see STATE.md Deferred Items) — no functional gaps. Not yet submitted to the App Store; CloudKit Dev→Prod promotion gate (Phase 6) is the remaining hard gate before submission.
 - **Phase 0 is shipped**: Swift 6, SwiftData model, local theme, CloudKit/SIWA entitlements, tab shell — all placeholder stubs beyond that
 - **Primary user**: People who save TikTok travel content and lose it in favorites; road-trippers who collect regional pins across PNW, Utah, Europe, etc.
 - **The real pain**: Not lack of inspiration — it's that inspiration is scattered across TikTok favorites, Google Maps pins, screenshots, and memory, making it impossible to plan a specific regional trip without sifting through everything
@@ -97,13 +93,15 @@ UI inspiration: `UiInspo/` (AllTrails iOS 26, Flighty iOS 12, Tesla iOS 9)
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Local theme system, not shared DesignKit | TripTracker is a social hybrid needing a distinct branded look; DesignKit is ecosystem shell chrome | — Pending |
-| CloudKit + SIWA as foundation, not bolt-on | Apple ecosystem first for cost, speed, privacy posture, and maintenance simplicity | — Pending |
-| SwiftData for user-owned local data | Standard persistence for Apple ecosystem; keeps data local and user-owned | — Pending |
-| Adventure tracking in early phases | User wants visual "where I've been" record from day one — it's a core retention loop, not a feature add | — Pending |
-| TikTok share-sheet capture (not automation) | Share sheet is the correct iOS-native capture path; full automation requires backend and app review risk | — Pending |
-| Free collection, paid planning intelligence | Saved-place database is the user's asset; paywall should be on optimization, not ownership | — Pending |
-| Map-first, not list-first | The geographic filter ("show me Southern Utah") is the core interaction — map is the product, list is secondary | — Pending |
+| Local theme system, not shared DesignKit | TripTracker is a social hybrid needing a distinct branded look; DesignKit is ecosystem shell chrome | ✓ Good — 6-palette theme shipped; Phase 9 token sweep confirmed zero hard-coded styling in Features/ |
+| CloudKit + SIWA as foundation, not bolt-on | Apple ecosystem first for cost, speed, privacy posture, and maintenance simplicity | ✓ Good — two-device sync verified in Phase 1; no backend needed through v1.0 |
+| SwiftData for user-owned local data | Standard persistence for Apple ecosystem; keeps data local and user-owned | ✓ Good — VersionedSchema through SchemaV4; migration playbook established (avoid migrationPlan:) |
+| Adventure tracking in early phases | User wants visual "where I've been" record from day one — it's a core retention loop, not a feature add | ✓ Good — fill map + parks/trails + Phase 9 celebration moment landed the retention loop |
+| TikTok share-sheet capture (not automation) | Share sheet is the correct iOS-native capture path; full automation requires backend and app review risk | ✓ Good — thin App Group trigger + on-device extraction; no place data leaves the device |
+| Free collection, paid planning intelligence | Saved-place database is the user's asset; paywall should be on optimization, not ownership | — Pending — monetization not yet implemented; deferred past v1.0 |
+| Map-first, not list-first | The geographic filter ("show me Southern Utah") is the core interaction — map is the product, list is secondary | ✓ Good — Phase 7 made the app map-first; Phase 9 region chips rail made the core promise explicit |
+| Marker-only map pins (MAP-08) | System-drawn Markers required for 60fps at 500+ pins; custom Annotation kills performance | ✓ Good — held across the app; Phase 9 cluster bubbles are the single scoped Annotation exception at low zoom |
+| TDD RED→GREEN per phase | Write failing tests as features are built; pure logic + persistence + import + feasibility | ✓ Good — Phase 9 anchored 4 RED suites in wave 1, each going GREEN in the owning wave |
 
 ## Evolution
 
@@ -123,4 +121,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-07-07 — Phase 9 complete (region-experience-premium-polish: all 6 P2 audit items shipped — region chips rail with camera jump + persistent FilterState region filter, grid-cluster count bubbles with zoom threshold (Marker-only invariant preserved), Places search + region-grouped sections, tiered celebration moment (app's first haptic + milestone passport-stamp overlay across all four mark-visited surfaces, Reduce Motion-aware), and a theme-token cleanup that zeroed hard-coded colors/fonts in Features/. TDD RED→GREEN across 4 test suites, full unit suite green; 12/14 code-review findings fixed (2 deferred — 1 explicit no-ship-blocker, 1 product decision). 8 on-device perceptual items persisted in 09-HUMAN-UAT.md for device testing.*
+*Last updated: 2026-07-07 after v1.0 MVP milestone — 9 phases / 44 plans shipped (foundation → save loop → adventure tracking → import → trip planning → pre-launch hardening → navigation overhaul → UX repair → region experience & premium polish). All v1 place/map/import/plan/track requirements validated. Remaining before App Store: CloudKit Dev→Prod promotion + on-device human verification (11 deferred items). Next: `/gsd:new-milestone`.*

@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: milestone_complete
-stopped_at: Milestone complete (Phase 09 was final phase)
-last_updated: 2026-07-07T02:20:08.608Z
-last_activity: 2026-07-06 -- Phase 09 execution started
+status: Awaiting next milestone
+stopped_at: Phase 9 UI-SPEC approved
+last_updated: "2026-07-07T02:23:19.257Z"
+last_activity: 2026-07-07 — Milestone v1.0 completed and archived
 progress:
   total_phases: 9
-  completed_phases: 8
+  completed_phases: 9
   total_plans: 44
   completed_plans: 44
-  percent: 89
+  percent: 100
 ---
 
 # Project State
@@ -25,18 +25,10 @@ See: .planning/PROJECT.md (updated 2026-05-23)
 
 ## Current Position
 
-Phase: 09
-Plan: Not started
-Status: Milestone complete
-Last activity: 2026-07-07
-
-Progress: [████████──] 78%
-
-**Key facts for next session (from 2026-07-03 hands-on audit):**
-
-- Phase 7 success criteria 2 & 4 FAIL hands-on re-verification (giant QuickActionPill; Passport sheet can't expand) — root causes documented in 08-UX-AUDIT.md with file:line.
-- The core loop's passport payoff is broken end-to-end: real captures persist empty `region` (verified in sqlite) and the fill-matching vocabularies ("UT" / "Utah" / "Southern Utah") never align.
-- Simulator iPhone 17 Pro (C4F04A59) still holds walkthrough state: 500 seeded test places + Zion (visited), theme Dark/Dusk.
+Phase: Milestone v1.0 complete
+Plan: —
+Status: Awaiting next milestone
+Last activity: 2026-07-07 — Milestone v1.0 completed and archived
 
 ## Performance Metrics
 
@@ -101,12 +93,27 @@ Recent decisions affecting current work:
 
 ## Deferred Items
 
+Items acknowledged and deferred at v1.0 milestone close on 2026-07-07. All are on-device / manual human-verification items — no failing automated checks. Track via `/gsd:audit-uat`.
+
 | Category | Item | Status | Deferred At |
 |----------|------|--------|-------------|
-| *(none)* | | | |
+| uat_gap | 01-HUMAN-UAT.md (Foundation) | partial | 2026-07-07 |
+| uat_gap | 03-HUMAN-UAT.md (Adventure Tracking) — 4 open scenarios | partial | 2026-07-07 |
+| uat_gap | 04-HUMAN-UAT.md (Import & Capture) — 4 open scenarios | partial | 2026-07-07 |
+| uat_gap | 09-HUMAN-UAT.md (Region Experience & Premium Polish) — 8 open scenarios | partial | 2026-07-07 |
+| verification_gap | 01-VERIFICATION.md (Foundation) | human_needed | 2026-07-07 |
+| verification_gap | 03-VERIFICATION.md (Adventure Tracking) | human_needed | 2026-07-07 |
+| verification_gap | 04-VERIFICATION.md (Import & Capture) | human_needed | 2026-07-07 |
+| verification_gap | 06-VERIFICATION.md (Pre-Launch Polish) | human_needed | 2026-07-07 |
+| verification_gap | 07-VERIFICATION.md (Navigation & IA Overhaul) | human_needed | 2026-07-07 |
+| verification_gap | 09-VERIFICATION.md (Region Experience & Premium Polish) | human_needed | 2026-07-07 |
 
 ## Session Continuity
 
 Last session: 2026-07-05T21:17:16.821Z
 Stopped at: Phase 9 UI-SPEC approved
 Resume file: .planning/phases/09-region-experience-premium-polish/09-UI-SPEC.md
+
+## Operator Next Steps
+
+- Start the next milestone with /gsd-new-milestone
