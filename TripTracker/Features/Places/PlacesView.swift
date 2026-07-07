@@ -22,6 +22,9 @@ struct PlacesView: View {
     // The actual filtered list lives in FilteredPlaceListContent.
     @Query private var allPlaces: [SavedPlace]
     @State private var isAddingPlace: Bool = false
+    // First-launch onboarding tip card flag (P2-5). Key defined in AppStorageKeys
+    // to prevent key-collision bugs (Pitfall 7 / RESEARCH.md Pattern 7).
+    @AppStorage(AppStorageKeys.hasSeenImportTip) private var hasSeenImportTip: Bool = false
 
     var body: some View {
         // @Bindable wrapping allows binding to @Observable FilterState properties
@@ -31,29 +34,42 @@ struct PlacesView: View {
             Group {
                 if allPlaces.isEmpty {
                     // Empty state: user has no saved places yet
-                    VStack(spacing: theme.spacing.l) {
-                        Image(systemName: "mappin.and.ellipse")
-                            .font(.system(size: 48))
-                            .foregroundStyle(theme.colors.textTertiary)
-                        Text("No places saved yet")
-                            .font(theme.typography.headline)
-                            .foregroundStyle(theme.colors.textPrimary)
-                        Text("Save your first place to start building your adventure map.")
-                            .font(theme.typography.body)
-                            .foregroundStyle(theme.colors.textSecondary)
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, theme.spacing.xl)
-                        Button("Add Your First Place") { isAddingPlace = true }
-                            .font(theme.typography.headline)
-                            .foregroundStyle(theme.colors.background)
-                            .padding(.vertical, theme.spacing.l)
-                            .padding(.horizontal, theme.spacing.xl)
-                            .background(
-                                RoundedRectangle(cornerRadius: theme.radii.md)
-                                    .fill(theme.colors.accent)
-                            )
+                    ScrollView {
+                        VStack(spacing: theme.spacing.l) {
+                            Image(systemName: "mappin.and.ellipse")
+                                .font(.system(size: 48))
+                                .foregroundStyle(theme.colors.textTertiary)
+                            Text("No places saved yet")
+                                .font(theme.typography.headline)
+                                .foregroundStyle(theme.colors.textPrimary)
+                            Text("Save your first place to start building your adventure map.")
+                                .font(theme.typography.body)
+                                .foregroundStyle(theme.colors.textSecondary)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, theme.spacing.xl)
+                            // First-launch import tip card (P2-5).
+                            // Shown only on first launch (hasSeenImportTip == false).
+                            // Dismissing sets the @AppStorage flag and the card never reappears.
+                            if !hasSeenImportTip {
+                                ImportTipCard {
+                                    withAnimation {
+                                        hasSeenImportTip = true
+                                    }
+                                }
+                            }
+                            Button("Add Your First Place") { isAddingPlace = true }
+                                .font(theme.typography.headline)
+                                .foregroundStyle(theme.colors.background)
+                                .padding(.vertical, theme.spacing.l)
+                                .padding(.horizontal, theme.spacing.xl)
+                                .background(
+                                    RoundedRectangle(cornerRadius: theme.radii.md)
+                                        .fill(theme.colors.accent)
+                                )
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, theme.spacing.xl)
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(theme.colors.background)
                 } else {
                     // Region filter pill (dismissible) + filter chips + filtered grouped list
