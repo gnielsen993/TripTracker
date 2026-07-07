@@ -311,7 +311,7 @@ private struct PassportEmptyState: View {
     var body: some View {
         VStack(spacing: theme.spacing.m) {
             Image(systemName: "globe.americas")
-                .font(.system(size: 40))
+                .font(.system(size: 40)) // intentional: passport globe icon, between iconSmall and iconLarge for visual balance
                 .foregroundStyle(theme.colors.accentMuted)
 
             Text("Your Passport is empty")

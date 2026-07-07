@@ -443,7 +443,7 @@ private struct QuickActionPill: View {
         Button(action: action) {
             VStack(spacing: theme.spacing.xs) {
                 Image(systemName: icon)
-                    .font(.system(size: 20, weight: .medium))
+                    .font(.system(size: theme.spacing.iconSmall, weight: .medium))
                 Text(label)
                     .font(theme.typography.caption)
             }

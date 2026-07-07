@@ -51,7 +51,7 @@ private struct TrailsListContent: View {
                 // No trails seeded or loaded yet
                 VStack(spacing: theme.spacing.l) {
                     Image(systemName: "figure.hiking")
-                        .font(.system(size: 48))
+                        .font(.system(size: theme.spacing.iconLarge))
                         .foregroundStyle(theme.colors.textTertiary)
                     Text("No trails completed yet")
                         .font(theme.typography.headline)
@@ -95,7 +95,7 @@ private struct TrailRowView: View {
         HStack(spacing: theme.spacing.m) {
             // Icon — accent tint if completed, textTertiary if not
             Image(systemName: "figure.hiking")
-                .font(.system(size: 18, weight: .regular))
+                .font(theme.typography.headline)
                 .foregroundStyle(trail.isCompleted ? theme.colors.accent : theme.colors.textTertiary)
                 .frame(width: 28)
 

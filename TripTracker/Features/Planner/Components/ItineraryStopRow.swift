@@ -43,7 +43,7 @@ struct ItineraryStopRow: View {
             // Drag handle — only visible in edit mode.
             if isEditing {
                 Image(systemName: "line.3.horizontal")
-                    .font(.system(size: 16))
+                    .font(theme.typography.body)
                     .foregroundStyle(theme.colors.textTertiary)
                     .accessibilityLabel("Reorder \(stop.name)")
                     .accessibilityHint("Double-tap and hold, then drag to reorder")

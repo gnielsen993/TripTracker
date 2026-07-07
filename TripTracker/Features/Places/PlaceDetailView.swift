@@ -278,7 +278,7 @@ private struct TypeDetailChip: View {
         Button(action: onTap) {
             HStack(spacing: theme.spacing.xs) {
                 Image(systemName: type.symbolName)
-                    .font(.system(size: 14))
+                    .font(theme.typography.caption)
                     .foregroundStyle(isSelected ? theme.colors.accent : theme.colors.textTertiary)
                 Text(type.displayName)
                     .font(theme.typography.caption)

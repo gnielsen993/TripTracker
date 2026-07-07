@@ -159,11 +159,11 @@ struct TripDetailView: View {
                                 if isMarkingComplete {
                                     ProgressView()
                                         .progressViewStyle(.circular)
-                                        .tint(.white)
+                                        .tint(theme.colors.background)
                                 } else {
                                     Text("Mark Trip Complete")
                                         .font(.system(.body, design: .rounded, weight: .semibold))
-                                        .foregroundStyle(.white)
+                                        .foregroundStyle(theme.colors.background)
                                 }
                             }
                             .frame(maxWidth: .infinity)
@@ -346,7 +346,7 @@ private struct SavedTripStopRow: View {
                     .frame(width: 32, height: 32)
                 if isVisited {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 12, weight: .bold))
+                        .font(theme.typography.caption)
                         .foregroundStyle(theme.colors.success)
                 } else {
                     Text("\(stopNumber)")

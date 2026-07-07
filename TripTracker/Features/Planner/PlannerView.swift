@@ -67,7 +67,7 @@ struct PlannerView: View {
     private var emptyState: some View {
         VStack(spacing: theme.spacing.l) {
             Image(systemName: "map")
-                .font(.system(size: 52))
+                .font(.system(size: 52)) // intentional: hero icon, deliberately larger than iconLarge
                 .foregroundStyle(theme.colors.textTertiary)
 
             VStack(spacing: theme.spacing.s) {
@@ -87,7 +87,7 @@ struct PlannerView: View {
             } label: {
                 Text("Plan a Trip")
                     .font(.system(.body, design: .rounded, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(theme.colors.background)
                     .frame(minWidth: 180)
                     .padding(.vertical, theme.spacing.m)
                     .padding(.horizontal, theme.spacing.xl)

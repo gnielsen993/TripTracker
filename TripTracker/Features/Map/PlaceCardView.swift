@@ -15,7 +15,7 @@ struct PlaceCardView: View {
     var body: some View {
         HStack(spacing: theme.spacing.m) {
             Image(systemName: place.type.symbolName)
-                .font(.system(size: 20))
+                .font(theme.typography.title)
                 .foregroundStyle(theme.colors.textSecondary)
 
             Text(place.name)
