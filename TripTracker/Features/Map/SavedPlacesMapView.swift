@@ -133,9 +133,23 @@ struct SavedPlacesMapView: View {
     @State private var visibleRegion: MKCoordinateRegion? = nil
     @State private var sheetState: SheetState = .peek
     @State private var isAddingPlace: Bool = false
+    @State private var clusters: [PlaceCluster] = []
+
+    /// Zoom threshold (D-04/D-05): at latitudeDelta > this value, cluster bubbles replace
+    /// individual Marker pins. At or below this value, real Marker pins reappear.
+    private let clusterZoomThreshold: CLLocationDegrees = 10.0
 
     private var placeCountLabel: String {
         "\(allPlaces.count) place\(allPlaces.count == 1 ? "" : "s")"
+    }
+
+    /// Animates the camera into a cluster's bounding region on tap (D-06).
+    ///
+    /// Animation is guarded by reduceMotion — crossfades when motion is reduced per UI-SPEC a11y.
+    private func zoomIntoCluster(_ cluster: PlaceCluster) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+            cameraPosition = .region(cluster.boundingRegion)
+        }
     }
 
     /// Computes a padded bounding-box MKCoordinateRegion from a list of places.
@@ -183,19 +197,33 @@ struct SavedPlacesMapView: View {
             ZStack(alignment: .bottom) {
                 // Layer 1: Full-bleed Map
                 Map(position: $cameraPosition, selection: $selectedPlace) {
-                    ForEach(allPlaces.filter { $0.latitude != nil && $0.longitude != nil }) { place in
-                        let tint: Color = place.status == .visited
-                            ? theme.colors.success
-                            : theme.colors.accent
-                        Marker(
-                            place.name,
-                            coordinate: CLLocationCoordinate2D(
-                                latitude: place.latitude ?? 0,
-                                longitude: place.longitude ?? 0
+                    // D-04/D-05: mutually exclusive branch — never render both Marker pins
+                    // and cluster Annotations at the same time (Pitfall 2).
+                    if (visibleRegion?.span.latitudeDelta ?? 0) > clusterZoomThreshold && !clusters.isEmpty {
+                        // Low zoom: render cluster count bubbles (Annotation — D-05 scoped exception)
+                        ForEach(clusters) { cluster in
+                            Annotation("", coordinate: cluster.center) {
+                                ClusterAnnotationView(count: cluster.count) {
+                                    zoomIntoCluster(cluster)
+                                }
+                            }
+                        }
+                    } else {
+                        // Close zoom: render individual Marker pins (Marker-only invariant)
+                        ForEach(allPlaces.filter { $0.latitude != nil && $0.longitude != nil }) { place in
+                            let tint: Color = place.status == .visited
+                                ? theme.colors.success
+                                : theme.colors.accent
+                            Marker(
+                                place.name,
+                                coordinate: CLLocationCoordinate2D(
+                                    latitude: place.latitude ?? 0,
+                                    longitude: place.longitude ?? 0
+                                )
                             )
-                        )
-                        .tag(place)
-                        .tint(tint)
+                            .tag(place)
+                            .tint(tint)
+                        }
                     }
                 }
                 // 08-04 / WR-06: preferredColorScheme is an upward-flowing preference that
@@ -211,6 +239,13 @@ struct SavedPlacesMapView: View {
                 .ignoresSafeArea(.all)
                 .onMapCameraChange(frequency: .onEnd) { context in
                     visibleRegion = context.region
+                    // D-07: cluster recompute fires ONLY here (onEnd throttle), never per-frame.
+                    if context.region.span.latitudeDelta > clusterZoomThreshold {
+                        clusters = computeClusters(allPlaces, in: context.region)
+                    } else {
+                        // Below threshold: clear stale clusters so fine-zoom renders Markers
+                        clusters = []
+                    }
                 }
 
                 // Layer 2: Custom two-state bottom sheet (D-14)
