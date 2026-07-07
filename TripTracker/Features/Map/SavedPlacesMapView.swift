@@ -501,6 +501,7 @@ private struct MapPlaceListContent: View {
     let visibleRegion: MKCoordinateRegion?
     var onRowTap: (SavedPlace) -> Void = { _ in }
 
+    @Environment(\.theme) private var theme
     @Query private var filteredPlaces: [SavedPlace]
 
     init(filterState: FilterState, visibleRegion: MKCoordinateRegion?, onRowTap: @escaping (SavedPlace) -> Void = { _ in }) {
@@ -543,9 +544,10 @@ private struct MapPlaceListContent: View {
 
         return Group {
             if displayPlaces.isEmpty {
+                // IN-02: use theme tokens — project rule prohibits hard-coded system fonts/colors.
                 Text("No places in this area")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(theme.typography.caption)
+                    .foregroundStyle(theme.colors.textSecondary)
                     .padding()
             } else {
                 ForEach(displayPlaces) { place in
