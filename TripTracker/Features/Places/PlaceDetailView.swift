@@ -136,7 +136,10 @@ struct PlaceDetailView: View {
 
             Section("Status") {
                 if place.status == .visited {
-                    // Visited state: show date text + always-visible compact DatePicker
+                    // Visited state: show date text + always-visible compact DatePicker.
+                    // WR-08 part 1: apply scaleEffect so the spring animation in the button
+                    // action is actually visible. The scale starts at 1.2 (set by markVisited
+                    // tap) and returns to 1.0 after a short delay via the Task in onAppear.
                     VStack(alignment: .leading, spacing: theme.spacing.xs) {
                         Text("Visited \(place.visitedAt?.formatted(date: .long, time: .omitted) ?? "")")
                             .font(theme.typography.body)
@@ -150,6 +153,17 @@ struct PlaceDetailView: View {
                             displayedComponents: .date
                         )
                         .datePickerStyle(.compact)
+                    }
+                    .scaleEffect(visitedIndicatorScale)
+                    // WR-08 part 2: animate back to 1.0 after the overshoot settles.
+                    .onAppear {
+                        guard !reduceMotion, visitedIndicatorScale > 1.0 else { return }
+                        Task {
+                            try? await Task.sleep(for: .milliseconds(300))
+                            withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) {
+                                visitedIndicatorScale = 1.0
+                            }
+                        }
                     }
                     .listRowBackground(theme.colors.surface)
                 } else {
