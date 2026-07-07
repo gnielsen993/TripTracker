@@ -116,15 +116,21 @@ func groupSectionTitle(for place: SavedPlace) -> String {
 
 // MARK: - isMilestoneNewState
 
-/// Returns true when the place's stateCode is not in the before-set (new state milestone).
+/// Returns true when the place's stateCode represents a new state milestone.
 ///
-/// RED stub — implemented in 09-05.
+/// GREEN (09-05)
+///
+/// A milestone fires when:
+///   - The place has a non-nil, non-empty stateCode, AND
+///   - That code was NOT already in codesBefore (the user's visited state codes
+///     captured BEFORE calling markVisited — see RESEARCH.md Pitfall 4).
 ///
 /// - Parameters:
 ///   - place: The SavedPlace whose stateCode is tested.
-///   - codesBefore: The set of state codes already seen before this save.
-/// - Returns: Always false in this stub.
+///   - codesBefore: Set of state codes already visited before this mark action.
+/// - Returns: true when this mark-visited lights a new state on the passport.
 func isMilestoneNewState(place: SavedPlace, codesBefore: Set<String>) -> Bool {
-    // RED stub — implemented in 09-05
-    return false
+    // GREEN (09-05)
+    guard let code = place.stateCode, !code.isEmpty else { return false }
+    return !codesBefore.contains(code)
 }

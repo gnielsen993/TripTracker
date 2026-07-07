@@ -23,11 +23,22 @@ struct PlaceDetailView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showDeleteConfirmation: Bool = false
     @State private var sourceURLText: String
     // Local name buffer — mirrors the sourceURLText pattern. Validated on submit so
     // an empty name cannot be autosaved to the model (WR-08).
     @State private var nameText: String
+    // Celebration state (D-13 / D-14 / 09-05)
+    @State private var showCelebration: Bool = false
+    @State private var celebrationMessage: String = ""
+    // Visited indicator scale for inline spring animation (D-13)
+    @State private var visitedIndicatorScale: CGFloat = 1.0
+
+    // @Query for visited places — needed to snapshot codesBefore BEFORE calling markVisited
+    // (RESEARCH.md Pitfall 4: capture BEFORE mutation, else new code is already in the set)
+    @Query(filter: #Predicate<SavedPlace> { $0.statusRaw == "visited" })
+    private var visitedPlaces: [SavedPlace]
 
     init(place: SavedPlace) {
         self.place = place
@@ -140,7 +151,22 @@ struct PlaceDetailView: View {
                 } else {
                     // Unvisited state: prominent full-width "Mark as Visited" button (D-11)
                     Button {
+                        // RESEARCH.md Pitfall 4: snapshot codesBefore BEFORE calling markVisited
+                        let codesBefore = Set(visitedPlaces.compactMap(\.stateCode).filter { !$0.isEmpty })
                         markVisited(place)
+                        // D-13: inline spring animation on the visited indicator
+                        withAnimation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.6)) {
+                            visitedIndicatorScale = 1.2
+                        }
+                        // D-14: check for new-state milestone and set overlay message
+                        let isNewState = isMilestoneNewState(place: place, codesBefore: codesBefore)
+                        if isNewState {
+                            let stateName = place.stateCode.flatMap { RegionCatalog.geoJSONStateName(forCode: $0) }
+                                ?? place.region
+                                ?? "New place"
+                            celebrationMessage = "\(stateName) added to your Passport."
+                            showCelebration = true
+                        }
                     } label: {
                         Text("Mark as Visited")
                             .font(theme.typography.body)
@@ -155,6 +181,8 @@ struct PlaceDetailView: View {
                         bottom: theme.spacing.l,
                         trailing: theme.spacing.l
                     ))
+                    // D-13: haptic on mark-visited (trigger on place.status change)
+                    .sensoryFeedback(.success, trigger: place.status == .visited)
                 }
             }
 
@@ -233,6 +261,8 @@ struct PlaceDetailView: View {
         } message: {
             Text("This cannot be undone.")
         }
+        // D-13/D-14: milestone stamp overlay (new-state milestones only — D-13 tiered)
+        .celebrationOverlay(isPresented: $showCelebration, message: celebrationMessage)
     }
 }
 
