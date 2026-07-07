@@ -293,7 +293,7 @@ Plans:
   4. Marking a place/park visited produces a celebration moment (stamp animation + haptic, Reduce Motion-aware) and updates parks/state fill in the same gesture.
   5. Zero hard-coded colors/fonts outside `Theme/` in Features/ (audit found ~11 color + ~12 font violations); Form-based Planner screens restyled with theme tokens; first-launch onboarding surfaces the share-sheet import path.
 **UI hint:** yes
-**Plans:** 2/6 plans executed
+**Plans:** 4/6 plans executed
 
 Plans:
 
@@ -304,8 +304,8 @@ Plans:
 - [x] 09-02-PLAN.md — P2-1 region browser: GREEN deriveChips + FilterState region/search + RegionChipRail + dismissible pill + camera jump in SavedPlacesMapView
 
 **Wave 3 — Density + Search/Onboarding** *(blocked on 09-02; 09-03 ∥ 09-04, no file overlap)*
-- [ ] 09-03-PLAN.md — P2-2 density signal: GREEN computeClusters grid engine + ClusterAnnotationView + zoom-threshold Marker/cluster branch (D-05 scoped exception)
-- [ ] 09-04-PLAN.md — P2-3 Places search + region grouping + P2-5 first-launch ImportTipCard (GREEN placeMatchesSearch/groupSectionTitle)
+- [x] 09-03-PLAN.md — P2-2 density signal: GREEN computeClusters grid engine + ClusterAnnotationView + zoom-threshold Marker/cluster branch (D-05 scoped exception)
+- [x] 09-04-PLAN.md — P2-3 Places search + region grouping + P2-5 first-launch ImportTipCard (GREEN placeMatchesSearch/groupSectionTitle)
 
 **Wave 4 — Celebration** *(blocked on 09-04 — shares CanonicalRegion.swift)*
 - [ ] 09-05-PLAN.md — P2-4 celebration + milestone: GREEN isMilestoneNewState + CelebrationOverlay (haptic + Reduce Motion) wired into all four mark-visited surfaces
@@ -339,5 +339,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 →
 | 6. Pre-Launch Polish | 4/4 | Complete   | 2026-06-20 |
 | 7. Navigation & IA Overhaul | 4/4 | Complete   | 2026-07-02 |
 | 8. UX Repair | 4/4 | Complete   | 2026-07-05 |
-| 9. Region Experience & Premium Polish | 2/6 | In Progress|  |
+| 9. Region Experience & Premium Polish | 4/6 | In Progress|  |
 </content>
