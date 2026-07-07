@@ -93,8 +93,12 @@ func computeClusters(
         guard lat >= minLat && lat <= maxLat else { continue }
         guard lon >= minLon && lon <= maxLon else { continue }
 
-        let row = Int(floor((lat - minLat) / cellLat))
-        let col = Int(floor((lon - minLon) / cellLon))
+        // WR-03: clamp to [0, gridSize-1]. A place exactly on the maxLat/maxLon
+        // boundary produces row/col == gridSize (an off-by-one ghost cell) without
+        // this clamp, preventing it from clustering with its nearest neighbour in
+        // the last real cell.
+        let row = min(Int(floor((lat - minLat) / cellLat)), gridSize - 1)
+        let col = min(Int(floor((lon - minLon) / cellLon)), gridSize - 1)
         let key = CellKey(row: row, col: col)
         cellMembers[key, default: []].append(coord)
     }
@@ -120,6 +124,13 @@ func computeClusters(
 /// Computes the centroid (mean lat/lon) and a bounding region spanning all members,
 /// with a minimum span floor of 0.02° so a nearly-collocated cluster is still zoomable.
 private func clusterFromMembers(_ members: [CLLocationCoordinate2D]) -> PlaceCluster {
+    // WR-02: callers guarantee count > 1 (computeClusters guard), but the function
+    // signature does not encode that invariant. Guard defensively so a future refactor
+    // or test passing an empty array returns a zero-count cluster instead of crashing
+    // on the force-unwrapped min()/max() below.
+    guard !members.isEmpty else {
+        return PlaceCluster(center: .init(), count: 0, boundingRegion: .init())
+    }
     let count = members.count
 
     // Centroid: mean latitude and longitude
@@ -127,7 +138,7 @@ private func clusterFromMembers(_ members: [CLLocationCoordinate2D]) -> PlaceClu
     let avgLon = members.map(\.longitude).reduce(0, +) / Double(count)
     let center = CLLocationCoordinate2D(latitude: avgLat, longitude: avgLon)
 
-    // Bounding box with a minimum span floor
+    // Bounding box with a minimum span floor — safe because guard above ensures non-empty.
     let minLat = members.map(\.latitude).min()!
     let maxLat = members.map(\.latitude).max()!
     let minLon = members.map(\.longitude).min()!
