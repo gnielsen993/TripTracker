@@ -46,7 +46,7 @@ struct ParksListView: View {
                     // NPS fetch error — refreshable error state (T-03-24)
                     VStack(spacing: theme.spacing.m) {
                         Image(systemName: "exclamationmark.triangle")
-                            .font(.system(size: 36))
+                            .font(.system(size: 36)) // intentional: medium icon
                             .foregroundStyle(theme.colors.textTertiary)
                         Text("Couldn't load parks")
                             .font(theme.typography.headline)
@@ -95,7 +95,7 @@ private struct ParksListContent: View {
                 // Parks loaded but empty — shown while cache is being primed
                 VStack(spacing: theme.spacing.l) {
                     Image(systemName: "building.columns.fill")
-                        .font(.system(size: 48))
+                        .font(.system(size: theme.spacing.iconLarge))
                         .foregroundStyle(theme.colors.textTertiary)
                     Text("No parks visited yet")
                         .font(theme.typography.headline)
@@ -139,7 +139,7 @@ private struct ParkRowView: View {
         HStack(spacing: theme.spacing.m) {
             // Icon — accent tint if visited, textTertiary if not
             Image(systemName: "building.columns.fill")
-                .font(.system(size: 18, weight: .regular))
+                .font(theme.typography.headline)
                 .foregroundStyle(park.isVisited ? theme.colors.accent : theme.colors.textTertiary)
                 .frame(width: 28)
 
