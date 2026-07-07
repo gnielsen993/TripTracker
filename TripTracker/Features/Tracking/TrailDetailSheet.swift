@@ -23,6 +23,7 @@ struct TrailDetailSheet: View {
 
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         NavigationStack {
@@ -56,9 +57,12 @@ struct TrailDetailSheet: View {
                     // Mark Completed / Completed state (D-11 / D-12)
                     if !trail.isCompleted {
                         // D-11: Prominent full-width "Mark as Completed" button
+                        // D-13: Trails get inline spring + haptic ONLY — no full overlay (tiered)
                         Button {
-                            trail.isCompleted = true
-                            trail.completedAt = .now
+                            withAnimation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.6)) {
+                                trail.isCompleted = true
+                                trail.completedAt = .now
+                            }
                         } label: {
                             Text("Mark as Completed")
                                 .font(theme.typography.body)
@@ -71,6 +75,8 @@ struct TrailDetailSheet: View {
                             RoundedRectangle(cornerRadius: theme.radii.md, style: .continuous)
                                 .fill(theme.colors.accentMuted)
                         )
+                        // D-13: haptic on trail completion
+                        .sensoryFeedback(.success, trigger: trail.isCompleted)
                     } else {
                         // Completed state: date display
                         VStack(alignment: .leading, spacing: theme.spacing.xs) {

@@ -374,10 +374,16 @@ struct ItineraryDraftView: View {
         } message: {
             Text("You have unsaved changes to this trip.")
         }
+        // D-13: inline spring + haptic on trip-complete (mark-visited surface).
+        // The spring animates the save button state change; haptic fires on saveCompleted.
+        // No full CelebrationOverlay here — trip-complete is inline-only per D-13 tiered rule.
+        .sensoryFeedback(.success, trigger: viewModel.saveCompleted)
         // Dismiss after successful save.
         .onChange(of: viewModel.saveCompleted) { _, completed in
             if completed {
-                dismiss()
+                withAnimation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.6)) {
+                    dismiss()
+                }
             }
         }
         // Export trip sheet — adaptive multi-waypoint or ordered-list (D-08/D-09).

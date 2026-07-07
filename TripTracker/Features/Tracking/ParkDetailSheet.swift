@@ -22,6 +22,11 @@ struct ParkDetailSheet: View {
 
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    // Celebration state — parks are always milestone-tier (D-13)
+    @State private var showCelebration: Bool = false
+    @State private var celebrationMessage: String = ""
 
     var body: some View {
         NavigationStack {
@@ -56,8 +61,14 @@ struct ParkDetailSheet: View {
                     if !park.isVisited {
                         // D-11: Prominent full-width "Mark as Visited" button
                         Button {
-                            park.isVisited = true
-                            park.visitedAt = .now
+                            // D-13: inline spring + haptic; parks are always milestone-tier (D-13)
+                            withAnimation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.6)) {
+                                park.isVisited = true
+                                park.visitedAt = .now
+                            }
+                            // D-14: park milestone message — "[Park Name] checked off."
+                            celebrationMessage = "\(park.name) checked off."
+                            showCelebration = true
                         } label: {
                             Text("Mark as Visited")
                                 .font(theme.typography.body)
@@ -70,6 +81,8 @@ struct ParkDetailSheet: View {
                             RoundedRectangle(cornerRadius: theme.radii.md, style: .continuous)
                                 .fill(theme.colors.accentMuted)
                         )
+                        // D-13: haptic fires on park visited state change
+                        .sensoryFeedback(.success, trigger: park.isVisited)
                     } else {
                         // Visited state: date display
                         VStack(alignment: .leading, spacing: theme.spacing.xs) {
@@ -105,6 +118,8 @@ struct ParkDetailSheet: View {
                     .foregroundStyle(theme.colors.accent)
                 }
             }
+            // D-13/D-14: full passport stamp for park milestones — "[Park Name] checked off."
+            .celebrationOverlay(isPresented: $showCelebration, message: celebrationMessage)
         }
     }
 }
