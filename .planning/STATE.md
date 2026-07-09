@@ -4,8 +4,8 @@ milestone: v1.0
 milestone_name: milestone
 status: Awaiting next milestone
 stopped_at: Phase 9 UI-SPEC approved
-last_updated: "2026-07-07T02:23:19.257Z"
-last_activity: 2026-07-07 — Milestone v1.0 completed and archived
+last_updated: "2026-07-09T01:34:15.976Z"
+last_activity: 2026-07-09 — Completed quick task 260708-skj: repo structure cleanup
 progress:
   total_phases: 9
   completed_phases: 9
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-05-23)
 Phase: Milestone v1.0 complete
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-07-07 — Milestone v1.0 completed and archived
+Last activity: 2026-07-09 — Completed quick task 260708-skj: repo structure cleanup
 
 ## Performance Metrics
 
@@ -90,6 +90,12 @@ Recent decisions affecting current work:
 - Open question (Phase 2): Does iOS 26 beta add SwiftUI Map native clustering? Check SDK release notes at implementation time.
 - Open question (Phase 4): Does TikTok serve useful Open Graph data to `LPMetadataProvider`? Requires empirical test with real TikTok URLs on device.
 - Phase 3 note: Register NPS API key at developer.nps.gov before executing 03-02 (DEMO_KEY has 30 req/hr / 50 req/day limit — fine for dev, register for production headroom).
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 260708-skj | Repo structure cleanup: trim CLAUDE.md, symlink AGENTS.md, archive legacy docs, shared Xcode scheme, remove cruft, commit privacy manifest | 2026-07-09 | 92f14ea | [260708-skj-repo-structure-cleanup-trim-claude-md-sy](./quick/260708-skj-repo-structure-cleanup-trim-claude-md-sy/) |
 
 ## Deferred Items
 
