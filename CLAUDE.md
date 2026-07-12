@@ -262,3 +262,9 @@ Do not make direct repo edits outside a GSD workflow unless the user explicitly 
 > Profile not yet configured. Run `/gsd-profile-user` to generate your developer profile.
 > This section is managed by `generate-claude-profile` -- do not edit manually.
 <!-- GSD:profile-end -->
+
+## Brain (Obsidian knowledge base — Claude only)
+
+Durable knowledge from this project goes in my Obsidian brain under the [[TripTracker]] MOC, tagged `triptracker`. Global conventions — format, when to read/write — are in `~/.claude/CLAUDE.md`.
+
+Worth capturing here: product/scope decisions and their rationale (this project is still shaping itself — decision history matters most), MapKit and CloudKit-first learnings, import-parsing gotchas, approaches tried and rejected. Learnings that apply beyond this app become atomic notes linked from every relevant MOC, not buried here.
