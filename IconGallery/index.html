@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ten visual directions for the TripTracker app icon, with rationale, design language, and color palettes.">
+  <title>TripTracker — Icon Field Guide</title>
+  <style>
+    :root {
+      --paper: #f1ecdf;
+      --paper-light: #faf6ed;
+      --ink: #183126;
+      --ink-soft: #4f6258;
+      --rule: rgba(24, 49, 38, 0.19);
+      --forest: #1f4a35;
+      --route: #de744e;
+      --gold: #d6a54e;
+      --night: #101c18;
+      --shadow: 0 28px 70px rgba(21, 40, 31, 0.16);
+      --serif: "Iowan Old Style", "Baskerville", "Palatino Linotype", Palatino, serif;
+      --sans: "Avenir Next", Avenir, "Gill Sans", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 16% 4%, rgba(214, 165, 78, 0.16), transparent 23rem),
+        radial-gradient(circle at 88% 38%, rgba(73, 115, 87, 0.12), transparent 30rem),
+        var(--paper);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.24;
+      z-index: 20;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.08'/%3E%3C/svg%3E");
+      mix-blend-mode: multiply;
+    }
+
+    a { color: inherit; }
+    button { font: inherit; }
+    img { display: block; max-width: 100%; }
+
+    .shell {
+      width: min(1480px, calc(100% - 44px));
+      margin: 0 auto;
+    }
+
+    .masthead {
+      min-height: 94vh;
+      display: grid;
+      align-items: center;
+      position: relative;
+      padding: 52px 0 86px;
+      overflow: clip;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .masthead::after {
+      content: "";
+      position: absolute;
+      width: min(64vw, 820px);
+      aspect-ratio: 1;
+      right: -14vw;
+      top: 4vh;
+      border: 1px solid rgba(24, 49, 38, 0.13);
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 70px rgba(24, 49, 38, 0.028),
+        0 0 0 140px rgba(24, 49, 38, 0.018);
+      pointer-events: none;
+    }
+
+    .topline {
+      position: absolute;
+      top: 30px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      letter-spacing: 0.17em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .brand-mark { display: flex; align-items: center; gap: 11px; }
+
+    .brand-mark::before {
+      content: "";
+      width: 22px;
+      height: 22px;
+      border: 1.5px solid currentColor;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--route) 0 3px, transparent 4px);
+    }
+
+    .edition { color: var(--ink-soft); }
+
+    .hero-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(330px, 0.72fr);
+      gap: clamp(50px, 8vw, 140px);
+      align-items: end;
+      padding-top: 80px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      gap: 9px;
+      align-items: center;
+      margin: 0 0 28px;
+      color: var(--route);
+      font-size: 0.73rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before { content: ""; width: 42px; height: 2px; background: currentColor; }
+
+    h1 {
+      margin: 0;
+      max-width: 920px;
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: clamp(4.6rem, 10vw, 9.6rem);
+      line-height: 0.79;
+      letter-spacing: -0.066em;
+    }
+
+    h1 em {
+      display: block;
+      padding-left: clamp(25px, 7vw, 115px);
+      color: var(--forest);
+      font-weight: 400;
+    }
+
+    .hero-copy {
+      position: relative;
+      padding: 32px 0 6px 32px;
+      border-left: 1px solid var(--rule);
+    }
+
+    .hero-copy::before {
+      content: "10";
+      position: absolute;
+      top: -78px;
+      right: 0;
+      color: rgba(24, 49, 38, 0.085);
+      font-family: var(--serif);
+      font-size: 9rem;
+      line-height: 1;
+      z-index: -1;
+    }
+
+    .hero-copy p { margin: 0 0 28px; color: var(--ink-soft); font-size: clamp(1.02rem, 1.5vw, 1.22rem); }
+
+    .hero-note {
+      display: grid;
+      grid-template-columns: 46px 1fr;
+      gap: 15px;
+      align-items: center;
+      padding-top: 24px;
+      border-top: 1px solid var(--rule);
+      color: var(--ink);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .route-glyph { width: 46px; height: 46px; }
+
+    .controls-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      background: color-mix(in srgb, var(--paper) 89%, transparent);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .controls {
+      min-height: 74px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-group { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .filter-button,
+    .view-button {
+      border: 1px solid var(--rule);
+      color: var(--ink-soft);
+      background: transparent;
+      padding: 9px 14px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.73rem;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+    }
+
+    .filter-button:hover,
+    .view-button:hover { transform: translateY(-1px); color: var(--ink); }
+
+    .filter-button[aria-pressed="true"],
+    .view-button[aria-pressed="true"] { background: var(--ink); color: var(--paper-light); border-color: var(--ink); }
+
+    .gallery { padding: 92px 0 120px; }
+
+    .section-intro {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      align-items: end;
+      margin-bottom: 78px;
+    }
+
+    .section-intro h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: clamp(2.8rem, 5vw, 5.5rem);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+    }
+
+    .section-intro p { max-width: 560px; margin: 0 0 7px auto; color: var(--ink-soft); }
+
+    .concepts { display: grid; gap: 128px; }
+
+    .concept {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr);
+      gap: clamp(42px, 6vw, 100px);
+      align-items: center;
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+
+    .concept:nth-child(even) { grid-template-columns: minmax(320px, 0.88fr) minmax(0, 1.12fr); }
+    .concept:nth-child(even) .art-panel { order: 2; }
+    .concept.is-hidden { display: none; }
+
+    .art-panel {
+      position: relative;
+      padding: clamp(18px, 3vw, 38px);
+      background: var(--night);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .art-panel::before {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(255,255,255,0.17);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .art-panel::after {
+      content: attr(data-index);
+      position: absolute;
+      right: 27px;
+      bottom: -0.18em;
+      color: rgba(255,255,255,0.09);
+      font-family: var(--serif);
+      font-size: clamp(7rem, 15vw, 13rem);
+      line-height: 1;
+      z-index: -1;
+    }
+
+    .art-button {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: zoom-in;
+      position: relative;
+    }
+
+    .art-button img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      transition: transform 600ms cubic-bezier(.2,.75,.2,1), filter 300ms ease;
+    }
+
+    .art-button:hover img { transform: scale(1.018); filter: saturate(1.04); }
+
+    .art-hint {
+      position: absolute;
+      left: 26px;
+      bottom: 24px;
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 11px;
+      color: #fff;
+      background: rgba(8, 20, 15, 0.68);
+      border: 1px solid rgba(255,255,255,0.2);
+      backdrop-filter: blur(12px);
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(5px);
+      transition: 180ms ease;
+    }
+
+    .art-button:hover .art-hint,
+    .art-button:focus-visible .art-hint { opacity: 1; transform: none; }
+
+    .concept-copy { padding: 10px 0; }
+
+    .concept-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 22px;
+      color: var(--route);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .recommendation {
+      padding: 5px 9px 4px;
+      color: var(--ink);
+      background: rgba(214, 165, 78, 0.22);
+      border: 1px solid rgba(159, 111, 29, 0.25);
+      border-radius: 999px;
+      letter-spacing: 0.08em;
+    }
+
+    .concept h3 {
+      margin: 0 0 18px;
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: clamp(2.65rem, 4.6vw, 5rem);
+      line-height: 0.92;
+      letter-spacing: -0.045em;
+    }
+
+    .thesis { margin: 0 0 28px; color: var(--ink-soft); font-size: 1.04rem; }
+
+    .language {
+      margin: 0 0 28px;
+      padding: 24px 0;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .language dt {
+      margin-bottom: 9px;
+      font-size: 0.69rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .language dd { margin: 0; color: var(--ink-soft); }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
+
+    .tag {
+      padding: 4px 8px;
+      border: 1px solid var(--rule);
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .palette-label {
+      margin: 0 0 12px;
+      color: var(--ink-soft);
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .palette { display: flex; gap: 8px; }
+
+    .swatch {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(24, 49, 38, 0.18);
+      box-shadow: inset 0 0 0 3px rgba(255,255,255,0.13);
+      cursor: help;
+      transition: transform 160ms ease;
+    }
+
+    .swatch:hover { transform: scale(1.13); }
+
+    .scale-test {
+      display: flex;
+      align-items: end;
+      gap: 13px;
+      margin-left: auto;
+    }
+
+    .scale-test img { border-radius: 22.5%; box-shadow: 0 7px 16px rgba(15, 30, 23, 0.2); }
+    .scale-test img:first-child { width: 32px; height: 32px; }
+    .scale-test img:last-child { width: 64px; height: 64px; }
+
+    .concept-footer { display: flex; align-items: end; justify-content: space-between; gap: 20px; }
+
+    .gallery.compact .concepts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 38px; }
+    .gallery.compact .concept { display: block; }
+    .gallery.compact .concept.is-hidden { display: none; }
+    .gallery.compact .concept .art-panel { order: 0; }
+    .gallery.compact .concept-copy { padding-top: 28px; }
+    .gallery.compact .concept h3 { font-size: clamp(2.3rem, 4vw, 3.6rem); }
+
+    .closing {
+      color: #f2eee3;
+      background: var(--night);
+      padding: 110px 0 100px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .closing::after {
+      content: "";
+      position: absolute;
+      width: 58vw;
+      height: 58vw;
+      max-width: 740px;
+      max-height: 740px;
+      right: -18vw;
+      top: -31vw;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 50%;
+      box-shadow: 0 0 0 72px rgba(255,255,255,0.025), 0 0 0 144px rgba(255,255,255,0.018);
+    }
+
+    .closing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; position: relative; z-index: 1; }
+
+    .closing h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(3.4rem, 6.4vw, 7.2rem);
+      font-weight: 400;
+      line-height: 0.9;
+      letter-spacing: -0.05em;
+    }
+
+    .closing-copy { max-width: 600px; align-self: end; color: #aab8af; }
+    .closing-copy strong { color: #f2eee3; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      place-items: center;
+      padding: 28px;
+      background: rgba(8, 17, 13, 0.89);
+      backdrop-filter: blur(22px);
+    }
+
+    .modal[open] { display: grid; }
+
+    .modal-inner { width: min(86vh, 900px); position: relative; }
+    .modal img { width: 100%; box-shadow: 0 40px 100px rgba(0,0,0,0.48); }
+
+    .modal-close {
+      position: absolute;
+      top: -48px;
+      right: 0;
+      border: 0;
+      color: white;
+      background: transparent;
+      cursor: pointer;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .reveal { opacity: 0; transform: translateY(26px); }
+    .reveal.in-view { opacity: 1; transform: none; transition: opacity 700ms ease, transform 700ms cubic-bezier(.2,.75,.25,1); }
+
+    @media (max-width: 900px) {
+      .masthead { min-height: 760px; }
+      .hero-grid, .section-intro, .concept, .concept:nth-child(even), .closing-grid { grid-template-columns: 1fr; }
+      .hero-copy { max-width: 620px; }
+      .concept:nth-child(even) .art-panel { order: 0; }
+      .concepts { gap: 90px; }
+      .gallery.compact .concepts { grid-template-columns: 1fr; }
+      .controls { align-items: flex-start; padding: 12px 0; }
+      .section-intro p { margin-left: 0; }
+    }
+
+    @media (max-width: 620px) {
+      .shell { width: min(100% - 26px, 1480px); }
+      .masthead { min-height: 700px; padding-bottom: 60px; }
+      .topline { font-size: 0.61rem; }
+      .edition { display: none; }
+      h1 { font-size: clamp(4.2rem, 25vw, 6.4rem); }
+      h1 em { padding-left: 0; }
+      .hero-grid { gap: 40px; }
+      .hero-copy { padding-left: 20px; }
+      .controls { display: block; }
+      .filter-group { margin-bottom: 9px; }
+      .view-group { display: none; }
+      .gallery { padding-top: 68px; }
+      .concepts { gap: 76px; }
+      .concept h3 { font-size: 3.15rem; }
+      .concept-footer { align-items: center; }
+      .scale-test img:last-child { display: none; }
+      .closing { padding: 78px 0; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell topline">
+      <div class="brand-mark">TripTracker</div>
+      <div class="edition">Icon exploration · Field guide 01</div>
+    </div>
+    <div class="shell hero-grid">
+      <div>
+        <p class="eyebrow">Identity directions</p>
+        <h1>Find the <em>mark.</em></h1>
+      </div>
+      <div class="hero-copy">
+        <p>Ten icon ideas for an app that turns scattered saves into real adventures—and keeps the places worth remembering.</p>
+        <div class="hero-note">
+          <svg class="route-glyph" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 39c5-12 11-7 14-19s11-9 20-13" fill="none" stroke="#de744e" stroke-width="2"/><circle cx="7" cy="39" r="3" fill="#f1ecdf" stroke="#183126"/><circle cx="41" cy="7" r="3" fill="#de744e"/></svg>
+          <span>Save places · Build adventures · Remember trips</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="controls-wrap" aria-label="Gallery controls">
+    <div class="shell controls">
+      <div class="filter-group" aria-label="Filter concepts">
+        <button class="filter-button" data-filter="all" aria-pressed="true">All 10</button>
+        <button class="filter-button" data-filter="map">Map-led</button>
+        <button class="filter-button" data-filter="symbol">Symbol-led</button>
+        <button class="filter-button" data-filter="story">Story-led</button>
+      </div>
+      <div class="view-group" aria-label="Gallery layout">
+        <button class="view-button" data-view="editorial" aria-pressed="true">Field notes</button>
+        <button class="view-button" data-view="compact" aria-pressed="false">Contact sheet</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="gallery" id="gallery">
+    <div class="shell">
+      <div class="section-intro reveal">
+        <h2>Ten routes<br>to one identity.</h2>
+        <p>Each concept emphasizes a different part of the product promise. Tap any image to inspect it, and use the tiny previews to judge whether the silhouette survives at actual home-screen scale.</p>
+      </div>
+
+      <div class="concepts">
+        <article class="concept reveal" data-category="map" id="concept-1">
+          <div class="art-panel" data-index="01"><button class="art-button" data-image="assets/01-folded-atlas.png" aria-label="Enlarge Folded Atlas concept"><img src="assets/01-folded-atlas.png" alt="A folded green topographic map shaped like mountains with a cream route and gold waypoint"><span class="art-hint">Inspect concept</span></button></div>
+          <div class="concept-copy">
+            <div class="concept-meta"><span>Direction 01 · Map-led</span><span class="recommendation">Strong product signal</span></div>
+            <h3>Folded Atlas</h3>
+            <p class="thesis">The clearest expression of the whole loop: a map you own, terrain you want to experience, and a route that turns intention into movement.</p>
+            <dl class="language"><dt>Design language</dt><dd>Paper-fold geometry gives the database a tactile, collectible quality. The mountain crown adds adventure without pushing the brand into extreme-sports territory.<div class="tag-row"><span class="tag">Tactile</span><span class="tag">Map-first</span><span class="tag">Outdoors</span></div></dd></dl>
+            <div class="concept-footer"><div><p class="palette-label">Forest · Moss · Paper · Sand</p><div class="palette"><span class="swatch" style="background:#173a28" title="#173A28 Pine"></span><span class="swatch" style="background:#6fa773" title="#6FA773 Moss"></span><span class="swatch" style="background:#f2f4ee" title="#F2F4EE Paper"></span><span class="swatch" style="background:#dca85f" title="#DCA85F Sand"></span></div></div><div class="scale-test" aria-label="Icon at 32 and 64 pixels"><img src="assets/01-folded-atlas.png" alt=""><img src="assets/01-folded-atlas.png" alt=""></div></div>
+          </div>
+        </article>
+
+        <article class="concept reveal" data-category="symbol" id="concept-2">
+          <div class="art-panel" data-index="02"><button class="art-button" data-image="assets/02-contour-loop.png" aria-label="Enlarge Contour Loop concept"><img src="assets/02-contour-loop.png" alt="Nested pale blue contour forms on navy with two coral route points"><span class="art-hint">Inspect concept</span></button></div>
+          <div class="concept-copy">
+            <div class="concept-meta"><span>Direction 02 · Symbol-led</span><span class="recommendation">Best scalable mark</span></div>
+            <h3>Contour Loop</h3>
+            <p class="thesis">A personal atlas reduced to its most ownable pieces: region, route, and waypoint. It reads geographic without leaning on a generic pin.</p>
+            <dl class="language"><dt>Design language</dt><dd>Broad nested contours feel calm and intelligent. Two coral points introduce a subtle social connection—places linked across one shared journey.<div class="tag-row"><span class="tag">Abstract</span><span class="tag">Scalable</span><span class="tag">Geographic</span></div></dd></dl>
+            <div class="concept-footer"><div><p class="palette-label">Night · Coast · Ice · Coral</p><div class="palette"><span class="swatch" style="background:#0b1320" title="#0B1320 Night"></span><span class="swatch" style="background:#6e96cc" title="#6E96CC Coast"></span><span class="swatch" style="background:#dce5f0" title="#DCE5F0 Ice"></span><span class="swatch" style="background:#e08763" title="#E08763 Coral"></span></div></div><div class="scale-test"><img src="assets/02-contour-loop.png" alt=""><img src="assets/02-contour-loop.png" alt=""></div></div>
+          </div>
+        </article>
+
+        <article class="concept reveal" data-category="story" id="concept-3">
+          <div class="art-panel" data-index="03"><button class="art-button" data-image="assets/03-saved-pass.png" aria-label="Enlarge Saved Pass concept"><img src="assets/03-saved-pass.png" alt="A warm bookmark silhouette containing a canyon road and mountain pass"><span class="art-hint">Inspect concept</span></button></div>
+          <div class="concept-copy">
+            <div class="concept-meta"><span>Direction 03 · Story-led</span></div>
+            <h3>Saved Pass</h3>
+            <p class="thesis">A bookmark becomes a landscape: the strongest visual metaphor for moving a place from “saved someday” to “I went there.”</p>
+            <dl class="language"><dt>Design language</dt><dd>Warm editorial illustration makes the brand feel human and curious. The ribbon notch is recognizable, while the road prevents it from being mistaken for a reading product.<div class="tag-row"><span class="tag">Warm</span><span class="tag">Save-to-go</span><span class="tag">Editorial</span></div></dd></dl>
+            <div class="concept-footer"><div><p class="palette-label">Ochre · Cream · Earth · Sage</p><div class="palette"><span class="swatch" style="background:#b07a2e" title="#B07A2E Ochre"></span><span class="swatch" style="background:#f6eedb" title="#F6EEDB Cream"></span><span class="swatch" style="background:#3a2a12" title="#3A2A12 Earth"></span><span class="swatch" style="background:#607c5c" title="#607C5C Sage"></span></div></div><div class="scale-test"><img src="assets/03-saved-pass.png" alt=""><img src="assets/03-saved-pass.png" alt=""></div></div>
+          </div>
+        </article>
+
+        <article class="concept reveal" data-category="symbol" id="concept-4">
+          <div class="art-panel" data-index="04"><button class="art-button" data-image="assets/04-personal-world.png" aria-label="Enlarge Personal World concept"><img src="assets/04-personal-world.png" alt="A circular coral and blue abstract world crossed by a white path and glowing destination"><span class="art-hint">Inspect concept</span></button></div>
+          <div class="concept-copy">
+            <div class="concept-meta"><span>Direction 04 · Symbol-led</span></div>
+            <h3>Personal World</h3>
+            <p class="thesis">A curated world rather than a literal globe—global enough for bucket-list travel, personal enough for the local places around the corner.</p>
+            <dl class="language"><dt>Design language</dt><dd>Sculpted bands create motion and depth with no airplane-orbit cliché. The tiny bookmark notch quietly brings the saved-place foundation back into the mark.<div class="tag-row"><span class="tag">Global</span><span class="tag">Premium</span><span class="tag">Motion</span></div></dd></dl>
+            <div class="concept-footer"><div><p class="palette-label">Navy · Dusk · Clay · Sky</p><div class="palette"><span class="swatch" style="background:#0e1a2a" title="#0E1A2A Navy"></span><span class="swatch" style="background:#b5503a" title="#B5503A Dusk"></span><span class="swatch" style="background:#dd8770" title="#DD8770 Clay"></span><span class="swatch" style="background:#eef2f7" title="#EEF2F7 Sky"></span></div></div><div class="scale-test"><img src="assets/04-personal-world.png" alt=""><img src="assets/04-personal-world.png" alt=""></div></div>
+          </div>
+        </article>
+
+        <article class="concept reveal" data-category="story" id="concept-5">
+          <div class="art-panel" data-index="05"><button class="art-button" data-image="assets/05-route-constellation.png" aria-label="Enlarge Route Constellation concept"><img src="assets/05-route-constellation.png" alt="Five glowing waypoints form a route above a dark forest mountain landscape"><span class="art-hint">Inspect concept</span></button></div>
+          <div class="concept-copy">
+            <div class="concept-meta"><span>Direction 05 · Story-led</span></div>
+            <h3>Route Constellation</h3>
+            <p class="thesis">Scattered discoveries become one coherent trip. The mark makes planning feel like connecting a personal constellation of possibilities.</p>
+            <dl class="language"><dt>Design language</dt><dd>A nocturnal, emotional direction with a sense of anticipation. It is the most cinematic concept, trading some small-scale simplicity for atmosphere.<div class="tag-row"><span class="tag">Emotional</span><span class="tag">Connected</span><span class="tag">Night mode</span></div></dd></dl>
+            <div class="concept-footer"><div><p class="palette-label">Forest night · Sage · Mist · Ember</p><div class="palette"><span class="swatch" style="background:#0f1a12" title="#0F1A12 Forest night"></span><span class="swatch" style="background:#93b391" title="#93B391 Sage"></span><span class="swatch" style="background:#dde7de" title="#DDE7DE Mist"></span><span class="swatch" style="background:#e08763" title="#E08763 Ember"></span></div></div><div class="scale-test"><img src="assets/05-route-constellation.png" alt=""><img src="assets/05-route-constellation.png" alt=""></div></div>
+          </div>
+        </article>
+
+        <article class="concept reveal" data-category="story" id="concept-6">
+          <div class="art-panel" data-index="06"><button class="art-button" data-image="assets/06-landscape-thread.png" aria-label="Enlarge Landscape Thread concept"><img src="assets/06-landscape-thread.png" alt="A cream road threads from a warm canyon into layered sage mountains"><span class="art-hint">Inspect concept</span></button></div>
+          <div class="concept-copy">
+            <div class="concept-meta"><span>Direction 06 · Story-led</span></div>
+            <h3>Landscape Thread</h3>
+            <p class="thesis">One route threads together very different kinds of adventure—from close-to-home trails to the places that require a real journey.</p>
+            <dl class="language"><dt>Design language</dt><dd>Paper-cut terrain feels crafted and generous. The circular composition is naturally icon-friendly and avoids implying that TripTracker is only for hiking.<div class="tag-row"><span class="tag">Inclusive</span><span class="tag">Paper-cut</span><span class="tag">Journey</span></div></dd></dl>
+            <div class="concept-footer"><div><p class="palette-label">Sage · Pale green · Canyon · Charcoal</p><div class="palette"><span class="swatch" style="background:#607c5c" title="#607C5C Sage"></span><span class="swatch" style="background:#e8efe8" title="#E8EFE8 Pale green"></span><span class="swatch" style="background:#b07a2e" title="#B07A2E Canyon"></span><span class="swatch" style="background:#20302a" title="#20302A Charcoal"></span></div></div><div class="scale-test"><img src="assets/06-landscape-thread.png" alt=""><img src="assets/06-landscape-thread.png" alt=""></div></div>
+          </div>
+        </article>
+
+        <article class="concept reveal" data-category="map" id="concept-7">
+          <div class="art-panel" data-index="07"><button class="art-button" data-image="assets/07-memory-atlas.png" aria-label="Enlarge Memory Atlas concept"><img src="assets/07-memory-atlas.png" alt="Four colored topographic tiles linked by a continuous cream route"><span class="art-hint">Inspect concept</span></button></div>
+          <div class="concept-copy">
+            <div class="concept-meta"><span>Direction 07 · Map-led</span></div>
+            <h3>Memory Atlas</h3>
+            <p class="thesis">The database concept made visible: distinct saved regions become a connected, coherent record of where you want to go and where you have been.</p>
+            <dl class="language"><dt>Design language</dt><dd>Modular tiles signal organization and breadth. The lifted blue tile creates tactility and makes the set feel like collected map cards rather than a generic app grid.<div class="tag-row"><span class="tag">Organized</span><span class="tag">Collectible</span><span class="tag">Multi-region</span></div></dd></dl>
+            <div class="concept-footer"><div><p class="palette-label">Forest · Navy · Sand · Dusk</p><div class="palette"><span class="swatch" style="background:#2f5d3a" title="#2F5D3A Forest"></span><span class="swatch" style="background:#2a4a7a" title="#2A4A7A Navy"></span><span class="swatch" style="background:#b07a2e" title="#B07A2E Sand"></span><span class="swatch" style="background:#b5503a" title="#B5503A Dusk"></span></div></div><div class="scale-test"><img src="assets/07-memory-atlas.png" alt=""><img src="assets/07-memory-atlas.png" alt=""></div></div>
+          </div>
+        </article>
+
+        <article class="concept reveal" data-category="symbol" id="concept-8">
+          <div class="art-panel" data-index="08"><button class="art-button" data-image="assets/08-adventure-shield.png" aria-label="Enlarge Adventure Shield concept"><img src="assets/08-adventure-shield.png" alt="A blue shield enclosing a dramatic mountain valley and winding cream road"><span class="art-hint">Inspect concept</span></button></div>
+          <div class="concept-copy">
+            <div class="concept-meta"><span>Direction 08 · Symbol-led</span></div>
+            <h3>Adventure Shield</h3>
+            <p class="thesis">A private, trusted home for “my places.” The shield shape adds ownership and permanence to a product holding personal travel history.</p>
+            <dl class="language"><dt>Design language</dt><dd>Bold enamel depth gives this the most traditional app-icon silhouette. It feels dependable and outdoors-forward, though more badge-like than the broader social-hybrid vision.<div class="tag-row"><span class="tag">Trust</span><span class="tag">Bold</span><span class="tag">Private atlas</span></div></dd></dl>
+            <div class="concept-footer"><div><p class="palette-label">Deep navy · Coast · Cream · Amber</p><div class="palette"><span class="swatch" style="background:#131f33" title="#131F33 Deep navy"></span><span class="swatch" style="background:#6e96cc" title="#6E96CC Coast"></span><span class="swatch" style="background:#fbf6e9" title="#FBF6E9 Cream"></span><span class="swatch" style="background:#dca85f" title="#DCA85F Amber"></span></div></div><div class="scale-test"><img src="assets/08-adventure-shield.png" alt=""><img src="assets/08-adventure-shield.png" alt=""></div></div>
+          </div>
+        </article>
+
+        <article class="concept reveal" data-category="story" id="concept-9">
+          <div class="art-panel" data-index="09"><button class="art-button" data-image="assets/09-save-go-remember.png" aria-label="Enlarge Save Go Remember concept"><img src="assets/09-save-go-remember.png" alt="A coral route rises from a waypoint toward a sunset and loops into a ring"><span class="art-hint">Inspect concept</span></button></div>
+          <div class="concept-copy">
+            <div class="concept-meta"><span>Direction 09 · Story-led</span></div>
+            <h3>Save · Go · Remember</h3>
+            <p class="thesis">The product promise as one continuous gesture: a saved point, a road toward the horizon, and a ring that closes the memory loop.</p>
+            <dl class="language"><dt>Design language</dt><dd>The warm monochrome treatment feels intimate and distinctive. Its simplicity gives it brand potential, while the near-pin shape would need refinement to stay original.<div class="tag-row"><span class="tag">Poetic</span><span class="tag">Lifecycle</span><span class="tag">Dusk</span></div></dd></dl>
+            <div class="concept-footer"><div><p class="palette-label">Ember · Coral · Blush · Clay</p><div class="palette"><span class="swatch" style="background:#1a0e0a" title="#1A0E0A Ember"></span><span class="swatch" style="background:#e08763" title="#E08763 Coral"></span><span class="swatch" style="background:#f2ddd4" title="#F2DDD4 Blush"></span><span class="swatch" style="background:#9a5238" title="#9A5238 Clay"></span></div></div><div class="scale-test"><img src="assets/09-save-go-remember.png" alt=""><img src="assets/09-save-go-remember.png" alt=""></div></div>
+          </div>
+        </article>
+
+        <article class="concept reveal" data-category="map" id="concept-10">
+          <div class="art-panel" data-index="10"><button class="art-button" data-image="assets/10-region-routes.png" aria-label="Enlarge Region Routes concept"><img src="assets/10-region-routes.png" alt="A faceted green and sand map region with branching routes and four destination nodes"><span class="art-hint">Inspect concept</span></button></div>
+          <div class="concept-copy">
+            <div class="concept-meta"><span>Direction 10 · Map-led</span><span class="recommendation">Feature-complete idea</span></div>
+            <h3>Region Routes</h3>
+            <p class="thesis">The core differentiator in one image: filter to a region, see only the places that matter there, and choose the branch that becomes your next adventure.</p>
+            <dl class="language"><dt>Design language</dt><dd>A dimensional region tile speaks directly to geographic organization. The highlighted gold branch introduces planning and choice; simplifying the tiny terrain would make it production-ready.<div class="tag-row"><span class="tag">Core value</span><span class="tag">Planning</span><span class="tag">Regional</span></div></dd></dl>
+            <div class="concept-footer"><div><p class="palette-label">Pine · Forest · Paper · Gold · Coral</p><div class="palette"><span class="swatch" style="background:#1b2a20" title="#1B2A20 Pine"></span><span class="swatch" style="background:#2f5d3a" title="#2F5D3A Forest"></span><span class="swatch" style="background:#f2f4ee" title="#F2F4EE Paper"></span><span class="swatch" style="background:#dca85f" title="#DCA85F Gold"></span><span class="swatch" style="background:#b5503a" title="#B5503A Coral"></span></div></div><div class="scale-test"><img src="assets/10-region-routes.png" alt=""><img src="assets/10-region-routes.png" alt=""></div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="closing">
+    <div class="shell closing-grid">
+      <h2>The strongest path forward.</h2>
+      <div class="closing-copy"><p><strong>Start with 01 or 02.</strong> Folded Atlas communicates the product fastest; Contour Loop has the cleanest long-term brand silhouette. Direction 10 contains the truest product story and is an excellent source for a simplified second round.</p><p>The next pass should test finalists against real home screens, monochrome tinting, dark appearance, and Apple’s icon mask before any production asset replaces the current placeholder.</p></div>
+    </div>
+  </footer>
+
+  <dialog class="modal" id="modal" aria-label="Icon concept preview">
+    <div class="modal-inner">
+      <button class="modal-close" type="button">Close · Esc</button>
+      <img id="modal-image" src="" alt="Enlarged app icon concept">
+    </div>
+  </dialog>
+
+  <script>
+    const gallery = document.querySelector('.gallery');
+    const concepts = [...document.querySelectorAll('.concept')];
+    const filterButtons = [...document.querySelectorAll('.filter-button')];
+    const viewButtons = [...document.querySelectorAll('.view-button')];
+    const modal = document.getElementById('modal');
+    const modalImage = document.getElementById('modal-image');
+    const modalClose = modal.querySelector('.modal-close');
+
+    filterButtons.forEach(button => button.addEventListener('click', () => {
+      const filter = button.dataset.filter;
+      filterButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      concepts.forEach(concept => concept.classList.toggle('is-hidden', filter !== 'all' && concept.dataset.category !== filter));
+    }));
+
+    viewButtons.forEach(button => button.addEventListener('click', () => {
+      const compact = button.dataset.view === 'compact';
+      gallery.classList.toggle('compact', compact);
+      viewButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    }));
+
+    document.querySelectorAll('.art-button').forEach(button => button.addEventListener('click', () => {
+      modalImage.src = button.dataset.image;
+      modalImage.alt = button.querySelector('img').alt;
+      modal.showModal();
+    }));
+
+    modalClose.addEventListener('click', () => modal.close());
+    modal.addEventListener('click', event => { if (event.target === modal) modal.close(); });
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('in-view'); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(element => observer.observe(element));
+  </script>
+</body>
+</html>
