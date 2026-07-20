@@ -39,6 +39,7 @@ struct SettingsView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var modelContext
     @Environment(SyncStatusManager.self) private var syncStatusManager
+    @Environment(OnboardingState.self) private var onboardingState
 
     // Export state
     @State private var isShowingExporter: Bool = false
@@ -267,6 +268,21 @@ struct SettingsView: View {
                 }
 
                 Section("About") {
+                    Button {
+                        onboardingState.present()
+                    } label: {
+                        Label("Replay Welcome", systemImage: "sparkles.rectangle.stack")
+                            .font(theme.typography.body)
+                            .foregroundStyle(theme.colors.accent)
+                    }
+                    .listRowBackground(theme.colors.surface)
+                    .listRowInsets(EdgeInsets(
+                        top: theme.spacing.l,
+                        leading: theme.spacing.l,
+                        bottom: theme.spacing.l,
+                        trailing: theme.spacing.l
+                    ))
+
                     LabeledContent("Version", value: "1.0")
                 }
 
@@ -407,5 +423,6 @@ struct SettingsView: View {
     SettingsView()
         .environment(ThemeManager())
         .environment(SyncStatusManager())
+        .environment(OnboardingState(defaults: UserDefaults(suiteName: "SettingsPreview")!))
         .environment(\.theme, Theme.resolve(preset: .forest, scheme: .light))
 }

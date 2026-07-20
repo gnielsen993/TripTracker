@@ -16,6 +16,7 @@ struct Theme: Sendable {
     let typography: ThemeTypography
     let spacing: ThemeSpacing
     let radii: ThemeRadii
+    let motion: ThemeMotion
 
     static func resolve(preset: ThemePreset, scheme: ColorScheme) -> Theme {
         let anchors = preset.anchors(for: scheme)
@@ -25,7 +26,8 @@ struct Theme: Sendable {
             colors: ThemeColors(anchors: anchors, scheme: scheme),
             typography: .standard,
             spacing: .standard,
-            radii: .standard
+            radii: .standard,
+            motion: .standard
         )
     }
 }
@@ -96,8 +98,39 @@ struct ThemeSpacing: Sendable {
     let iconSmall: CGFloat
     /// Icon size token for large icons (e.g., cluster bubbles, section headers). Value: 48 pt.
     let iconLarge: CGFloat
+    /// Branded launch/entry mark size. Mirrored by the native launch storyboard.
+    let brandMark: CGFloat
+    /// Maximum width for the delayed-start progress treatment.
+    let brandProgress: CGFloat
 
-    static let standard = ThemeSpacing(xs: 4, s: 8, m: 12, l: 16, xl: 24, xxl: 32, iconSmall: 20, iconLarge: 48)
+    static let standard = ThemeSpacing(
+        xs: 4,
+        s: 8,
+        m: 12,
+        l: 16,
+        xl: 24,
+        xxl: 32,
+        iconSmall: 20,
+        iconLarge: 48,
+        brandMark: 152,
+        brandProgress: 220
+    )
+}
+
+struct ThemeMotion: Sendable {
+    let quick: Double
+    let standard: Double
+    let entranceSettle: Double
+    let entranceReveal: Double
+    let entranceInitialScale: CGFloat
+
+    static let standard = ThemeMotion(
+        quick: 0.18,
+        standard: 0.28,
+        entranceSettle: 0.42,
+        entranceReveal: 0.32,
+        entranceInitialScale: 0.96
+    )
 }
 
 struct ThemeRadii: Sendable {

@@ -23,12 +23,51 @@ final class TripTrackerUITests: XCTestCase {
     }
 
     @MainActor
-    func testExample() throws {
-        // UI tests must launch the application that they test.
+    func testFirstRunWelcomeLeadsIntoAddPlace() throws {
         let app = XCUIApplication()
+        app.launchArguments.append("-ui-testing-present-onboarding")
         app.launch()
 
-        // Use XCTAssert and related functions to verify your tests produce the correct results.
+        XCTAssertTrue(app.staticTexts["Save what calls you"].waitForExistence(timeout: 5))
+
+        app.buttons["Continue"].tap()
+        XCTAssertTrue(app.staticTexts["Turn pins into a real plan"].waitForExistence(timeout: 2))
+
+        app.buttons["Continue"].tap()
+        XCTAssertTrue(app.staticTexts["Remember where you've been"].waitForExistence(timeout: 2))
+
+        app.buttons["Save my first place"].tap()
+        XCTAssertTrue(app.navigationBars["Add Place"].waitForExistence(timeout: 3))
+    }
+
+    @MainActor
+    func testDelayedStartupShowsSubtleProgressThenReturningMap() throws {
+        let app = XCUIApplication()
+        app.launchArguments += [
+            "-ui-testing-complete-onboarding",
+            // XCTest attaches after launch, so keep the deterministic test-only
+            // startup task active long enough to observe both entry states.
+            "-ui-testing-startup-delay=5"
+        ]
+        app.launch()
+
+        XCTAssertTrue(app.otherElements["triptracker-brand-entry"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.progressIndicators["Preparing your atlas"].waitForExistence(timeout: 2))
+        XCTAssertTrue(app.tabBars.buttons["Map"].waitForExistence(timeout: 7))
+    }
+
+    @MainActor
+    func testStartupFailureRetriesIntoMainInterface() throws {
+        let app = XCUIApplication()
+        app.launchArguments += [
+            "-ui-testing-complete-onboarding",
+            "-ui-testing-startup-failure"
+        ]
+        app.launch()
+
+        XCTAssertTrue(app.staticTexts["TripTracker couldn't finish starting"].waitForExistence(timeout: 3))
+        app.buttons["Try Again"].tap()
+        XCTAssertTrue(app.tabBars.buttons["Map"].waitForExistence(timeout: 4))
     }
 
     @MainActor
