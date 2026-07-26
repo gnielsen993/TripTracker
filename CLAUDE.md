@@ -41,18 +41,31 @@ ecosystem but TripTracker does **not** depend on it — local theme only.)
 Slow-moving facts. Update this table in the same commit when a fact
 changes.
 
-| Fact | Value | Last updated |
+Verified against `TripTracker.xcodeproj/project.pbxproj` and the filesystem.
+If something here contradicts what you observe in the repo, trust the repo and
+fix this table.
+
+| Fact | Value | Last verified |
 |------|-------|--------------|
-| Repo / target name | `TripTracker` | 2026-05-12 |
-| Product stage | Fresh SwiftUI starter + planning docs | 2026-05-12 |
-| Current milestone | v0.1 foundation / triage | 2026-05-12 |
+| Repo / Xcode project / scheme / target name | `TripTracker` | 2026-07-26 |
+| Product stage | **Implemented app** — 87 app Swift files across Capture / Places / Map / Planner / Settings / Onboarding, plus a share extension | 2026-07-26 |
+| Current milestone | v1.0 — see `docs/releases/v1.0.md` | 2026-07-26 |
 | Product frame | Adventure database + trip planner | 2026-05-12 |
 | MVP user loop | Save place → organize → plan simple adventure | 2026-05-12 |
-| Bundle ID | `lauterstar.TripTracker` locked as generic internal ID | 2026-05-12 |
-| Target iOS | 26.x floor for now | 2026-05-12 |
-| Swift / UI | SwiftUI, generated Swift 5 project; decide Swift 6 before implementation | 2026-05-12 |
+| Bundle ID | `lauterstar.TripTracker` locked as generic internal ID | 2026-07-26 |
+| Deployment target | iOS 26.2 (`IPHONEOS_DEPLOYMENT_TARGET`) | 2026-07-26 |
+| Swift language version | **6.0** (`SWIFT_VERSION`) — the "decide Swift 6" question below is settled | 2026-07-26 |
+| `MARKETING_VERSION` | 1.0 | 2026-07-26 |
+| Extra target | `TripTrackerShareExtension` (share-sheet capture) | 2026-07-26 |
 | Design system | Local app-owned theme (tokens + presets + picker). Adventure palettes (Forest, Navy, Sand, Sage, Stone, Dusk). System + manual light/dark. Do **not** depend on shared `../DesignKit`. | 2026-05-14 |
 | Persistence direction | CloudKit/SIWA-first; local cache only for user-owned data | 2026-05-12 |
+| Secrets | `Secrets.xcconfig` is git-ignored; `Secrets.example.xcconfig` is the committed placeholder | 2026-07-26 |
+| Marketing website | None. Do not add a website step to the release flow. | 2026-07-26 |
+
+> This table was stale until 2026-07-26 — it described a "fresh SwiftUI starter"
+> long after the app was built, and still posed Swift 6 as an open question after
+> the project had moved to 6.0. A stale §0.1 misleads every future session, which
+> is exactly what it exists to prevent. Update it in the same commit as the change.
 
 ---
 
@@ -199,12 +212,20 @@ additive and versioned.
 ## 5) Definition of done
 
 A task is done when:
-- code compiles or docs are directly inspected
+- repo state was synchronized first (`git fetch --prune` + `git pull --ff-only`,
+  preserving dirty local work before pulling)
+- code compiles (§8 for the verified command)
+- behavior is verified — state which of {build, test, simulator run} you actually
+  ran. A build alone is not "verified" for a behavior change (§9.8)
 - behavior/decision is recorded in the right doc
 - privacy/data implications are called out if relevant
 - no project setting is silently changed
-- AGENTS.md and CLAUDE.md stay mirrored for rules changes
-- release notes are updated for significant app behavior changes
+- §0.1 is updated in the same commit if any fact in it changed
+- release notes are updated for significant app behavior changes (§9.7)
+- work is committed atomically (§9.3) and pushed unless Gabe says not to (§9.6)
+
+> `AGENTS.md` is a **symlink** to this file, so the two cannot drift and there is
+> nothing to keep "mirrored" — never recreate it as a regular file.
 
 ---
 
@@ -219,6 +240,128 @@ Choose the smallest vertical slice that proves the product loop:
 
 Account/SIWA and CloudKit are expected foundation work. Ask before
 adding payments, live AI calls, Google Places, or major third-party SDKs.
+
+---
+
+## 8) Commands
+
+- **Build:** `xcodebuild -scheme TripTracker -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -quiet build`
+- **Test:** same command with `test` instead of `build`.
+- **Bundle id:** `lauterstar.TripTracker` (for `xcrun simctl uninstall <device-id> lauterstar.TripTracker`).
+- **Pick an unambiguous simulator.** The deployment target is iOS 26.2, so the
+  destination must run a 26.x runtime. `iPhone 17 Pro` is verified and appears
+  exactly once. Do **not** use `iPhone 16` — that name is installed under both
+  iOS 18.4 and 18.5, and xcodebuild does not disambiguate: it hard-fails with
+  `error: Unable to find a device matching the provided destination specifier`.
+  Check with `xcrun simctl list devices available`; for a duplicated name you
+  actually need, address it by `id:<UDID>`.
+- `-quiet` suppresses `** BUILD SUCCEEDED **`, so **exit status is the signal**.
+  Drop `-quiet` only when diagnosing a failure.
+- **Secrets:** the build reads `Secrets.xcconfig`, which is git-ignored. On a
+  fresh clone, copy `Secrets.example.xcconfig` to `Secrets.xcconfig` and fill in
+  real values. Never commit the former (§9.9 blocks it).
+
+---
+
+## 9) Session-derived rules
+
+### 9.1 Logging — `os.Logger`, never `print()`
+Diagnostics go through `os.Logger` with a subsystem/category, never `print()` /
+`debugPrint()` in committed code. `os.Logger` is levelled, filterable in
+Console.app / `log stream`, privacy-aware, and compiled out of the hot path when
+not collected — so it needs no `#if DEBUG` guard. Interpolate diagnostic values
+as `privacy: .public`; **never** interpolate saved-place data, coordinates,
+notes, or trip dates without `.private` — §1 treats those as private user data.
+The codebase is at zero `print()` calls today; keep it there.
+
+### 9.2 File size cap (~400 lines)
+When a view or service crosses ~400 lines, split by concern into sibling files.
+Smells: multiple unrelated `MARK`s, several `@State` groups each driving a
+distinct sub-section, or one view owning more than two independent data paths.
+
+Eight files are already over and stay editable (the hook warns rather than
+blocks): `ItineraryDraftView` (635), `MultiDaySetupView` (572),
+`SavedPlacesMapView` (570), `OnboardingView` (508), `ImportConfirmView` (486),
+`RegionResolver` (451), `SettingsView` (428), `KMZParser` (425). Factor them
+down when you next work in them rather than growing them further.
+
+### 9.3 Commit discipline — one feature or one grouped batch per commit
+Each feature lands in its own commit; small unrelated changes group into one
+coherent commit. Never bundle a large feature with unrelated fixes — regressions
+are only bisectable when commits are atomic. Prefixes: `feat:` (user-visible
+capability), `fix:` (bug/reliability), `chore:` / `docs:` (infra/docs),
+`design:` (visual direction, already in use here). Work directly on `main` for
+normal changes; branch only for risky or large work.
+
+### 9.4 Never tolerate Finder-dupe files (`X 2.swift`)
+Synchronized folder groups compile every `.swift` in the folder, so a
+byte-identical `X 2.swift` dupe causes "invalid redeclaration" and blocks the
+whole target. If one shows up as `??` in `git status`, confirm with `diff` and
+delete it before anything else.
+
+### 9.5 New `.swift` files auto-register — don't hand-edit `project.pbxproj`
+Dropping a file into an existing target folder is enough; it compiles on the
+next build. Only edit `project.pbxproj` for a new top-level folder or a
+target-membership change.
+
+### 9.6 Split-machine sync discipline
+Work happens across multiple machines. Pull at the beginning, push at the end.
+Do not start from stale local state, and do not leave verified work on one
+machine unless Gabe explicitly says not to push.
+
+> This repo's `core.hooksPath` was found pointing at the dead pre-move
+> `/Users/gabrielnielsen/Desktop/TripTracker/.git/hooks` on 2026-07-26 — meaning
+> no git hook could ever fire here. Local git config survives a repo move as a
+> stale absolute and is invisible to `git status`. Re-run `bash
+> scripts/install-hooks.sh` on any clone you are unsure about.
+
+### 9.7 Release log — `docs/releases/v{current}.md`
+Per-version notes live in `docs/releases/`, keyed off `MARKETING_VERSION` in
+`TripTracker.xcodeproj/project.pbxproj`. For every significant change: check the
+version, create `v{version}.md` from `docs/releases/TEMPLATE.md` if missing,
+append under the right section, and land it **in the same commit as the code**.
+Never mutate a shipped version's file — open the next one. Skip the log for
+self-explanatory refactors and doc-only edits.
+
+### 9.8 You are the implementer — don't hand back work you can do
+If a step is doable with your own tools (editing files, `xcodebuild` / `xcrun` /
+git, search), **do it**. Only delegate what genuinely needs the human:
+interactive auth, physical-device actions, App Store Connect, or a decision
+that is Gabe's to make — and say *why*, with exact steps (suggest the
+`! <command>` prefix for shell he can run in-session). Don't end a turn at
+"you should now build/commit…" when you could have done it.
+
+### 9.9 Pre-commit hook — mechanical enforcement
+`.githooks/pre-commit` enforces the subset of these rules a script can check.
+**Hooks are per-clone** — `core.hooksPath` is local config and does not travel
+with `git clone` or `git pull`, so every clone on every machine runs the
+installer once:
+
+```bash
+bash scripts/install-hooks.sh
+```
+
+| Check | Behavior |
+|-------|----------|
+| Newly added Finder-dupe files (`X 2.swift`, …) — §9.4 | block |
+| Staging `Secrets.xcconfig` or `GoogleService-Info.plist` — §1 Privacy | block |
+| `print()` / `debugPrint()` in added lines — §9.1 | block |
+| Hardcoded color / numeric `cornerRadius` outside `TripTracker/Theme/` — §1 Design | block |
+| **New** `.swift` file over 400 lines — §9.2 | block |
+| **Modified** `.swift` file over 400 lines — §9.2 | warn only |
+
+Scoped to `TripTracker/` and `TripTrackerShareExtension/`. Only *added* lines
+are inspected, so existing code is never retroactively blocked. `TripTracker/Theme/`
+is color-exempt because it *defines* the tokens everything else consumes. For a
+one-off legitimate case elsewhere, append `// token-exempt: <reason>` — the
+reason is mandatory, a bare `// token-exempt` suppresses nothing. Emergency
+bypass is `git commit --no-verify`; if the hook is wrong, fix it that session.
+
+### 9.10 Propose rules/tools when redundancy proves itself
+Hit the same friction a 2nd time, repeat a multi-step manual sequence that could
+be one command, or notice a stale rule — surface it before moving on. Bar:
+recurrence (≥2×), not first encounter. Propose (trigger observed, proposed text,
+where it'd live); Gabe approves before it lands.
 
 <!-- GSD:project-start source:PROJECT.md -->
 ## Project
