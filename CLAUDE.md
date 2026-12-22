@@ -245,14 +245,14 @@ adding payments, live AI calls, Google Places, or major third-party SDKs.
 
 ## 8) Commands
 
-- **Build:** `xcodebuild -scheme TripTracker -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -quiet build`
+- **Build:** `xcodebuild -scheme TripTracker -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -quiet build`
 - **Test:** same command with `test` instead of `build`.
 - **Bundle id:** `lauterstar.TripTracker` (for `xcrun simctl uninstall <device-id> lauterstar.TripTracker`).
 - **Pick an unambiguous simulator.** The deployment target is iOS 26.2, so the
-  destination must run a 26.x runtime. `iPhone 17 Pro` is verified and appears
-  exactly once. Do **not** use `iPhone 16` — that name is installed under both
-  iOS 18.4 and 18.5, and xcodebuild does not disambiguate: it hard-fails with
-  `error: Unable to find a device matching the provided destination specifier`.
+  destination must run iOS 26.2 or later. `iPhone 18 Pro` (iOS 27.3) exists
+  exactly once here, verified 2026-12-21. A missing or duplicated name fails with
+  `error: Unable to find a device matching the provided destination specifier`,
+  and an Xcode update can remove a runtime and take its simulators with it.
   Check with `xcrun simctl list devices available`; for a duplicated name you
   actually need, address it by `id:<UDID>`.
 - `-quiet` suppresses `** BUILD SUCCEEDED **`, so **exit status is the signal**.

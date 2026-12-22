@@ -168,8 +168,8 @@ cp Secrets.example.xcconfig Secrets.xcconfig
 # then fill in NPS_API_KEY (defaults to DEMO_KEY for dev)
 
 # Build / test from CLI
-xcodebuild -scheme TripTracker -destination 'platform=iOS Simulator,name=iPhone 16' build
-xcodebuild -scheme TripTracker -destination 'platform=iOS Simulator,name=iPhone 16' test
+xcodebuild -scheme TripTracker -destination 'platform=iOS Simulator,name=iPhone 18 Pro' build
+xcodebuild -scheme TripTracker -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test
 ```
 
 The shared `TripTracker` scheme is committed under
