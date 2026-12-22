@@ -447,7 +447,7 @@ private struct DemoPin: View {
     }
 }
 
-private struct AdventureRoute: Shape {
+private nonisolated struct AdventureRoute: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
         path.move(to: CGPoint(x: rect.minX, y: rect.maxY * 0.72))
