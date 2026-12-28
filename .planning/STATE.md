@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-05-23)
 Phase: Milestone v1.0 complete
 Plan: —
 Status: Awaiting next milestone
-Last activity: 2026-07-19 — Completed quick task 260719-q96: branded native launch and entry flow
+Last activity: 2026-12-27 - Completed quick task 261227-vx5: visited-places globe and place page mockups
 
 ## Performance Metrics
 
