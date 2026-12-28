@@ -1,0 +1,18 @@
+Sample photos from Wikimedia Commons, public domain or CC0.
+Park boundaries: National Park Service, Land Resources Division.
+
+mock-zion-angels.jpg: File:Zion National Park, United States (Unsplash o29VqE0bOCc).jpg (CC0)
+mock-zion-road.jpg: File:Zion National Park - HCP - October 02, 2022 - 018 - Zion Canyon Scenic Drive.jpg (CC0)
+mock-zion-river.jpg: File:Zion National Park - HCP - October 02, 2022 - 067 - Emerald Pools Trail.jpg (CC0)
+mock-zion-alcove.jpg: File:Alcove in The Narrows (5204965203).jpg (Public domain)
+mock-zion-climbers.jpg: File:Rock climbers explore Zion Canyon's vertical world. (9876cc79-155d-451f-6787-965306bb02d5).jpg (Public domain)
+mock-zion-pano.jpg: File:Sandcastles in the Sky (6766263171).jpg (Public domain)
+mock-zion-snowtree.jpg: File:Snow in Zion (6881891151).jpg (Public domain)
+mock-zion-fog.jpg: File:Summer Fog (8119675630).jpg (Public domain)
+mock-zion-squirrel.jpg: File:Overfed Rock Squirrel (5985912710).jpg (Public domain)
+mock-zion-snowfall.jpg: File:Snowmelt often creates winter waterfalls like this one from Echo Canyon, above Weeping Rock. (9872efca-155d-451f-6701-0662b790ff5d).jpg (Public domain)
+mock-zion-narrows.jpg: File:Remember to keep this beautiful river clean by using the restroom before starting your hike and packing out all of your trash. (96ed950b-155d-451f-6740-c3e0b38e4082).jpg (Public domain)
+mock-zion-cactus.jpg: File:Zion National Park - HCP - October 02, 2022 - 002.jpg (CC0)
+mock-bryce.jpg: File:Bryce Canyon National Park Service.jpg (Public domain)
+mock-capitolreef.jpg: File:View of the Waterpocket Fold from the Fremont Gorge Overlook (9ac7f17d-fb12-4cad-81d5-2e6936c41d68).JPG (Public domain)
+mock-arches.jpg: File:Arches National Park Delicate Arch at night.jpg (Public domain)
