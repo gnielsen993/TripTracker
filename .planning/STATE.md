@@ -95,6 +95,7 @@ Recent decisions affecting current work:
 
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
+| 261227-vx5 | Mock up the visited-places globe and the Zion place page in three collage styles (branch design/visited-places) | 2026-12-27 | 68c537f | [261227-vx5-visited-places-globe-and-place-page-mock](./quick/261227-vx5-visited-places-globe-and-place-page-mock/) |
 | 260719-q96 | Add a native Folded Atlas launch and token-driven startup entry flow | 2026-07-19 | this commit | [260719-q96-branded-launch-entry](./quick/260719-q96-branded-launch-entry/) |
 | 260719-p4h | Build an immersive first-run onboarding with real Add Place handoff | 2026-07-19 | this commit | [260719-p4h-immersive-onboarding](./quick/260719-p4h-immersive-onboarding/) |
 | 260716-t82 | Promote Folded Atlas concept 01 as the current production AppIcon | 2026-07-16 | this commit | [260716-t82-promote-folded-atlas-app-icon](./quick/260716-t82-promote-folded-atlas-app-icon/) |
